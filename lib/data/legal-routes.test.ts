@@ -36,6 +36,11 @@ if (!privacyPage.includes('PrivacyPolicyContent')
   throw new Error('Privacy Policy is missing bilingual local-storage disclosures');
 }
 console.log('Passed: /privacy documents local storage in Indonesian and English');
+if (!privacyContent.includes('Pencarian English diteruskan ke Quran Foundation hanya jika route production diaktifkan')
+  || !privacyContent.includes('English search phrases are forwarded to Quran Foundation only when the production route is enabled')) {
+  throw new Error('Privacy Policy does not describe conditional forwarding for English verse searches');
+}
+console.log('Passed: /privacy describes conditional Quran Foundation forwarding in both languages');
 
 // Test 3: Verify /tentang page exists and has dependencies table
 const tentangPath = path.join(projectRoot, 'app/tentang/page.tsx');
