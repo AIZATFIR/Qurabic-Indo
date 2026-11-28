@@ -577,7 +577,7 @@ export function useQuranAudio({ surahNumber, totalAyahs, autoScroll = true, getA
       navigator.mediaSession.setActionHandler('nexttrack', nextAyah);
       navigator.mediaSession.setActionHandler('previoustrack', prevAyah);
     } catch { /* MediaSession is optional. */ }
-  }, [currentAyah, surahNumber, selectedQari, isReadingTranslation, translationLanguage, resume, pause, nextAyah, prevAyah]);
+  }, [currentAyah, surahNumber, selectedQari, availableQaris, isReadingTranslation, translationLanguage, resume, pause, nextAyah, prevAyah]);
 
   return { currentAyah, playbackState, isPlaying: playbackState === 'playing', isLoading: playbackState === 'loading', currentTime, duration, progress: readLiveProgress(), readLiveProgress, repeatMode, repeatCount, autoNext, error, translationAudioUnavailable, selectedQari, setSelectedQari, currentQariMeta: availableQaris.find(q => q.id === selectedQari) || availableQaris[0] || AVAILABLE_QARIS[0], availableQaris, translationVoiceMode, setTranslationVoiceMode, translationVoiceOptions: TRANSLATION_VOICE_OPTIONS, isHumanTranslationAvailableForCurrentAyah: currentAyah === null || isHumanTranslationAvailable(surahNumber, translationLanguage, currentAyah), handsfreeMode, isTranslationReadingEnabled: handsfreeMode !== 'off', isReadingTranslation, setHandsfreeMode, toggleTranslationReading, setTranslationReadingEnabled, playAyah, togglePlayPause, pause, resume, nextAyah, prevAyah, setRepeatMode, setRepeatCount, cycleRepeatMode, setAutoNext, toggleAutoNext, seek, stop };
 }
