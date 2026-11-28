@@ -138,3 +138,9 @@ Capacitor saat ini membuka situs Vercel pada origin HTTPS. Service worker menyim
 - Commit `247676a` menambahkan pengungkapan Indonesia dan English pada halaman sumber bahwa catatan makna sebagian partikel dibantu AI dan belum ditelaah ahli. Deployment Vercel untuk commit tersebut berstatus `success`; Playwright Chromium pada halaman production lulus 1/1 untuk tautan sumber dan pengungkapan ini.
 - Sebanyak 114 berkas JSON di `lib/data/wbw/` masih terlacak Git. Tidak ada ekspor WBW yang dihapus pada perubahan ini; syarat lisensi distribusinya tetap belum terselesaikan.
 - Status rilis Play Store tetap belum siap: variabel upload keystore/password/alias dan `QURABIC_ANDROID_VERSION_CODE` tidak tersedia di lingkungan ini, `adb devices -l` tidak menemukan perangkat, serta akses QF production dan edge rate limit belum aktif. Tidak ada AAB bertanda tangan atau verifikasi closed test pada perangkat nyata.
+
+## Revalidasi disclosure pencarian (29 November 2026)
+
+- Commit `4551ca6` memperjelas kebijakan privasi ID/EN dan draf Data safety: kueri pencarian dikirim ke server Qurabic; pencarian English diteruskan ke Quran Foundation hanya jika route production aktif. Route sekarang menolak di gate WAF sebelum upstream, sehingga kueri English belum diteruskan ke Quran Foundation.
+- TypeScript dan `lib/data/legal-routes.test.ts` lulus. Playwright Chromium pada production memeriksa halaman `/privacy` dalam bahasa Indonesia dan English: 2/2 lulus. Deployment commit `4551ca6` berstatus `success`.
+- Draf Data safety tetap belum siap dikirim sebelum traffic APK release, retensi log Vercel, dan perilaku SDK pada perangkat diuji.
