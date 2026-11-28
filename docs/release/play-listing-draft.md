@@ -1,6 +1,6 @@
 # Play Store listing draft
 
-**Status:** Draft only. Do not submit until the named source rights, final app behavior, support contact, Data safety answers, and device tests are confirmed. No claim below establishes that every lexical entry has been independently reviewed.
+**Status:** Archived earlier draft; do not paste this copy into Play Console. Use the current localized draft in [play-store-listing-draft.md](play-store-listing-draft.md). This file stays for comparison. Neither draft is approved for submission until source rights, final app behavior, support contact, Data safety answers, and device tests are confirmed.
 
 ## App name
 
