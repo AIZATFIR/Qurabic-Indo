@@ -62,6 +62,7 @@ test('about page links to distinct classical and broader Arabic lexicons', async
   await page.goto('/tentang', { waitUntil: 'domcontentloaded' });
   await expect(page.getByRole('link', { name: 'Al-Mufradāt fī Gharīb al-Qur’ān · al-Rāghib al-Iṣfahānī' })).toHaveAttribute('href', /sites\.dlib\.nyu\.edu/);
   await expect(page.getByRole('link', { name: 'Qabas · Birzeit University' })).toHaveAttribute('href', 'https://sina.birzeit.edu/qabas');
+  await expect(page.getByText(/catatan makna Qurabic untuk sebagian partikel dibantu AI dan belum ditelaah ahli/i)).toBeVisible();
   await expect(page.getByRole('link', { name: 'QuranEnc · English translation audio' })).toHaveAttribute('href', 'https://quranenc.com/en/audio');
   await expect(page.getByText(/hak audio belum dikonfirmasi|audio ini belum dipakai Qurabic/i)).toBeVisible();
   await expect(page.getByRole('link', { name: 'Kemenag RI · Al-Qur’an Digital (Bimas Islam)' })).toHaveAttribute('href', 'https://bimasislam.kemenag.go.id/al-quran');
