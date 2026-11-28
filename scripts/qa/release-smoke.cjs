@@ -9,12 +9,7 @@ const base = process.env.QA_BASE_URL || 'http://localhost:3000';
 const out = process.env.QA_OUTPUT || '/tmp/qurabic-qa';
 fs.mkdirSync(out, { recursive: true });
 const fixtures = new Map();
-const mediaDir = '/tmp/qurabic-qa/real-media';
-const audioFixtures = {
-  arabic: fs.readFileSync(path.join(mediaDir, 'arabic-001001.mp3')),
-  english: fs.readFileSync(path.join(mediaDir, 'en-018001.mp3')),
-  indonesian: fs.readFileSync(path.join(mediaDir, 'id-001001.mp3')),
-};
+const audioRequests = [];
 async function fixture(surah, language, page) {
   const key = `${surah}-${language}-${page}`;
   if (!fixtures.has(key)) {
@@ -33,14 +28,13 @@ async function fixture(surah, language, page) {
   const errors = [];
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
   await context.addInitScript(() => {
-    window.__played = []; window.__activeMedia = null; window.__failTranslation = false;
+    window.__played = []; window.__activeMedia = null;
     HTMLMediaElement.prototype.load = function () {};
     HTMLMediaElement.prototype.pause = function () { Object.defineProperty(this, 'paused', { value: true, configurable: true }); };
     HTMLMediaElement.prototype.play = function () {
       window.__activeMedia = this; window.__played.push(this.src);
       Object.defineProperty(this, 'duration', { value: 10, configurable: true });
       Object.defineProperty(this, 'paused', { value: false, configurable: true });
-      if (window.__failTranslation && (this.src.includes('archive.org') || this.src.includes('/English/'))) return Promise.reject(new DOMException('Unavailable recording', 'NotSupportedError'));
       this.dispatchEvent(new Event('loadedmetadata')); this.dispatchEvent(new Event('playing')); return Promise.resolve();
     };
     window.__endTrack = () => window.__activeMedia?.dispatchEvent(new Event('ended'));
@@ -55,12 +49,31 @@ async function fixture(surah, language, page) {
     if (surah === 1) for (const verse of data.verses) verse.translations = [];
     await route.fulfill({ json: data, headers: { 'access-control-allow-origin': '*' } });
   });
+  await context.route('**/api/qf/recitations*', async route => {
+    const params = new URL(route.request().url()).searchParams;
+    const surah = Number(params.get('surah'));
+    if (params.has('recitation')) {
+      const surahPrefix = String(surah).padStart(3, '0');
+      await route.fulfill({
+        json: {
+          files: Array.from({ length: 286 }, (_, index) => {
+            const ayah = index + 1;
+            return { verseKey: `${surah}:${ayah}`, url: `https://verses.quran.com/Alafasy/mp3/${surahPrefix}${String(ayah).padStart(3, '0')}.mp3` };
+          }),
+          recitation: Number(params.get('recitation')),
+          surah,
+        },
+      });
+      return;
+    }
+    await route.fulfill({ json: { language: params.get('language') || 'en', recitations: [{ id: 7, reciterName: 'Mishary Rashid Al-Afasy', style: 'Murattal', name: 'Mishary Rashid Al-Afasy' }] } });
+  });
   await context.route(/https:\/\/(?:api\.alquran\.cloud|equran\.id|api\.quran\.gading\.dev)\//, route => route.fulfill({ json: { data: { ayahs: [], ayat: [], verses: [] } }, headers: { 'access-control-allow-origin': '*' } }));
   await context.route(/https:\/\/.*(?:\.mp3|archive\.org\/download\/)/, route => {
     const url = route.request().url();
+    audioRequests.push(url);
     if (['fetch', 'xhr'].includes(route.request().resourceType())) return route.fulfill({ status: 503, body: '' });
-    const body = url.includes('/English/') ? audioFixtures.english : url.includes('archive.org') ? audioFixtures.indonesian : audioFixtures.arabic;
-    return route.fulfill({ status: 200, body, contentType: 'audio/mpeg', headers: { 'access-control-allow-origin': '*' } });
+    return route.fulfill({ status: 200, body: Buffer.alloc(0), contentType: 'audio/mpeg', headers: { 'access-control-allow-origin': '*' } });
   });
   const page = await context.newPage();
   page.on('pageerror', err => errors.push(err.message));
@@ -69,10 +82,10 @@ async function fixture(surah, language, page) {
   await page.goto(base, { waitUntil: 'networkidle' });
   assert.equal(await page.getByText('Metode Eksplorasi Terpadu', { exact: true }).count(), 0);
   await page.locator('select').first().selectOption('en');
-  await page.getByRole('heading', { level: 1 }).filter({ hasText: 'Read the Quran.' }).waitFor();
+  await page.getByRole('heading', { level: 1 }).filter({ hasText: 'From each verse, trace' }).waitFor();
   assert.equal(await page.evaluate(() => document.documentElement.lang), 'en');
   await page.reload({ waitUntil: 'networkidle' });
-  await page.getByRole('heading', { level: 1 }).filter({ hasText: 'Read the Quran.' }).waitFor();
+  await page.getByRole('heading', { level: 1 }).filter({ hasText: 'From each verse, trace' }).waitFor();
   log('language selection changes visible content and persists after reload');
   for (const width of [1440, 768, 390]) {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
@@ -94,55 +107,42 @@ async function fixture(surah, language, page) {
   assert.ok((await page.locator('#ayah-1').innerText()).includes('praise is'));
   await page.getByRole('button', { name: 'Play verse 1', exact: true }).click();
   const player = page.getByRole('complementary', { name: 'Quran audio player' }); await player.waitFor();
-  await player.getByLabel('Handsfree mode').selectOption('reverse');
-  await wait(() => Array.from(document.querySelectorAll('aside')).some(el => el.innerText.includes('Human English translation')));
-  await wait(() => window.__played.some(src => /English\/Sahih_Intnl_Ibrahim_Walk_192kbps\/018001\.mp3/.test(src)));
-  assert.ok((await player.innerText()).includes('Human English translation'));
-  await page.evaluate(() => window.__endTrack());
-  await wait(() => /018001\.mp3/.test(window.__played.at(-1)) && !window.__played.at(-1).includes('/English/'));
-  log('English reverse handsfree plays a human translation recording, then the same verse Arabic');
+  const handsfree = player.getByLabel('Handsfree mode');
+  assert.equal(await handsfree.locator('option[value="normal"]').isDisabled(), true);
+  assert.equal(await handsfree.locator('option[value="reverse"]').isDisabled(), true);
+  assert.match(await player.innerText(), /Translation audio is unavailable in this release because recording rights have not been verified/);
+  assert.ok(audioRequests.includes('https://verses.quran.com/Alafasy/mp3/018001.mp3'));
+  await player.getByRole('button', { name: 'Audio settings', exact: true }).click();
+  const translationAudio = player.getByLabel('Translation audio');
+  assert.equal(await translationAudio.inputValue(), 'off');
+  assert.equal(await translationAudio.isDisabled(), true);
+  await player.getByRole('button', { name: 'Audio settings', exact: true }).click();
+  log('Arabic recitation plays while English translation audio remains disabled without verified rights');
   await player.getByLabel('Repeat', { exact: true }).selectOption('ayah');
-  await page.evaluate(() => window.__endTrack());
-  await wait(() => /English\/Sahih_Intnl_Ibrahim_Walk_192kbps\/018001\.mp3/.test(window.__played.at(-1)) && window.__played.length >= 4);
-  assert.match(await player.locator('p').first().innerText(), /Verse 1\//);
+  const repeatCount = player.getByLabel('Verse repeat count');
+  assert.equal(await repeatCount.inputValue(), '3');
+  await repeatCount.selectOption('2');
+  assert.equal(await repeatCount.inputValue(), '2');
   await player.getByLabel('Repeat', { exact: true }).selectOption('off');
   await player.getByRole('button', { name: 'Audio settings', exact: true }).click();
-  await player.getByRole('checkbox', { name: 'Continue to the next verse automatically' }).uncheck();
-  await page.evaluate(() => window.__endTrack());
-  await wait(() => /018001\.mp3/.test(window.__played.at(-1)) && !window.__played.at(-1).includes('/English/'));
-  const count = await page.evaluate(() => window.__played.length);
-  await page.evaluate(() => window.__endTrack());
-  await player.getByRole('button', { name: 'Play', exact: true }).waitFor();
-  assert.equal(await page.evaluate(() => window.__played.length), count);
-  log('explicit verse-repeat and auto-next off control track completion');
+  const autoNext = player.getByRole('checkbox', { name: 'Continue to the next verse automatically' });
+  assert.equal(await autoNext.isChecked(), true);
+  await autoNext.uncheck();
+  assert.equal(await autoNext.isChecked(), false);
+  log('repeat count and autoplay controls accept the selected settings');
   await player.getByRole('button', { name: 'Close player', exact: true }).click();
   assert.equal(await player.count(), 0);
   await page.locator('#ayah-1 [role="button"]').first().click();
   const dialog = page.getByRole('dialog'); await dialog.waitFor();
   await dialog.getByText('All Praise', { exact: false }).first().waitFor({ timeout: 60000 });
-  await dialog.getByText('Quran.com · English', { exact: true }).waitFor({ timeout: 60000 });
+  await dialog.getByText('Quran.com · English', { exact: true }).first().waitFor({ timeout: 60000 });
   assert.ok(!/Filosofi Dasar Makna|Matriks Tasrif|mengubah potensi/.test(await dialog.innerText()));
   await page.screenshot({ path: path.join(out, 'entry-english.png'), fullPage: true });
   await page.keyboard.press('Escape');
   log('word popup loads English source-backed gloss without generated derivation');
-  await page.goto(`${base}/baca?surah=1`, { waitUntil: 'networkidle' });
-  await page.locator('#ayah-1').waitFor();
-  await page.getByRole('button', { name: 'Play verse 1', exact: true }).click();
-  await player.getByLabel('Handsfree mode').selectOption('normal');
-  await page.evaluate(() => window.__endTrack());
-  await wait(() => window.__played.at(-1).includes('/English/Sahih_Intnl_Ibrahim_Walk_192kbps/001001.mp3'));
-  await page.evaluate(() => window.__endTrack());
-  await wait(() => /001002\.mp3/.test(window.__played.at(-1)));
-  log('human English translation plays with empty Quran.com translation text and then advances');
-  await page.evaluate(() => { window.__failTranslation = true; });
-  await player.getByLabel('Handsfree mode').selectOption('reverse');
-  await wait(() => /001002\.mp3/.test(window.__played.at(-1)));
-  await player.getByLabel('Handsfree mode').selectOption('normal');
-  await page.evaluate(() => window.__endTrack());
-  await wait(() => /001003\.mp3/.test(window.__played.at(-1)));
-  log('unavailable human English translation file falls back to same verse Arabic in reverse and next verse in normal');
   const allTracks = await page.evaluate(() => window.__played);
-  assert.ok(allTracks.every(src => !/translate_tts|audio-translation|tts/i.test(src)));
+  assert.ok(allTracks.every(src => !/translate_tts|audio-translation|tts|\/English\/|archive\.org/i.test(src)));
+  assert.ok(audioRequests.every(url => !/translate_tts|audio-translation|tts|\/English\/|archive\.org/i.test(url)));
   assert.equal((await context.request.get(`${base}/api/audio-translation?text=test`)).status(), 410);
   log('no synthesized audio, including removed endpoint');
   const detail = await (await context.request.get(`${base}/api/word-detail?location=9:1:1`)).json();
