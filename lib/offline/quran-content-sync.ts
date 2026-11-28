@@ -85,6 +85,12 @@ async function requestContentSync(payload: Record<string, string>, signal?: Abor
     throw new Error('Quran sync returned an unreadable response.');
   }
   if (!response.ok) {
+    const code = data && typeof data === 'object' && 'code' in data && typeof data.code === 'string'
+      ? data.code
+      : '';
+    if (code === 'EDGE_RATE_LIMIT_REQUIRED') {
+      throw new Error('Offline sync is not configured.');
+    }
     const message = data && typeof data === 'object' && 'error' in data && typeof data.error === 'string'
       ? data.error
       : 'Quran sync could not be completed.';
