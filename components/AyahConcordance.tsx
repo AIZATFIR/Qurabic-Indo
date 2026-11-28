@@ -82,12 +82,15 @@ export default function AyahConcordance({
 
   useEffect(() => {
     isMounted.current = true;
+    const controllers = englishControllers.current;
+    const pending = englishPending.current;
+    const attempted = englishAttempted.current;
     return () => {
       isMounted.current = false;
-      for (const controller of englishControllers.current) controller.abort();
-      englishControllers.current.clear();
-      englishPending.current.clear();
-      englishAttempted.current.clear();
+      for (const controller of controllers) controller.abort();
+      controllers.clear();
+      pending.clear();
+      attempted.clear();
     };
   }, []);
 

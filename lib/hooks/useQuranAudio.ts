@@ -433,7 +433,8 @@ export function useQuranAudio({ surahNumber, totalAyahs, autoScroll = true, getA
       prefsRef.current.translationVoiceMode = voice;
       localStorage.setItem('qurabic_audio_translation_voice', voice);
     } catch { /* Storage may be unavailable. */ }
-    return () => { wantsPlaybackRef.current = false; requestRef.current++; cleanupTrackRef.current(); audio.pause(); audio.removeAttribute('src'); audio.load(); unregisterAudio(); audioRef.current = null; };
+    const activeRequestRef = requestRef;
+    return () => { wantsPlaybackRef.current = false; activeRequestRef.current++; cleanupTrackRef.current(); audio.pause(); audio.removeAttribute('src'); audio.load(); unregisterAudio(); audioRef.current = null; };
   }, []);
   useEffect(() => {
     const controller = new AbortController();

@@ -183,18 +183,21 @@ export default function VirtualQuranSearchResults({
   const showVerseReciterFallback = verseReciterFallback
     && audio.selectedQari === 'alafasy'
     && (audio.playbackState === 'loading' || audio.playbackState === 'playing' || audio.playbackState === 'paused');
+  const currentReciterIsSurahLevel = audio.currentQariMeta.isSurahLevel;
+  const setSelectedQari = audio.setSelectedQari;
+  const playAyah = audio.playAyah;
 
   const playRequestedAyah = useCallback((ayah: number) => {
-    if (audio.currentQariMeta.isSurahLevel) {
+    if (currentReciterIsSurahLevel) {
       // Search results promise a specific verse, so use a per-verse reciter
       // when the saved choice only has full-surah recordings.
-      audio.setSelectedQari('alafasy', { persist: false, restartPlayback: false });
+      setSelectedQari('alafasy', { persist: false, restartPlayback: false });
       setVerseReciterFallback(true);
     } else {
       setVerseReciterFallback(false);
     }
-    audio.playAyah(ayah);
-  }, [audio.currentQariMeta.isSurahLevel, audio.playAyah, audio.setSelectedQari]);
+    playAyah(ayah);
+  }, [currentReciterIsSurahLevel, playAyah, setSelectedQari]);
 
   useEffect(() => {
     if (!pendingPlayback || pendingPlayback.surah !== playbackSurah) return;
@@ -355,7 +358,7 @@ export default function VirtualQuranSearchResults({
       initialRoots.forEach((root) => list.push({ type: 'root', data: root }));
     }
     return list;
-  }, [activeFilter, matchingSurahs, initialRoots, liveRoot, ayahResults]);
+  }, [activeFilter, matchingSurahs, initialRoots, ayahResults]);
 
   return (
     <section aria-labelledby="search-results-heading" className="space-y-6 font-sans">

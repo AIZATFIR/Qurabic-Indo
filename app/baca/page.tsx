@@ -305,6 +305,7 @@ function BacaQuranPageContent() {
   }, [loading, ayahQuery, ayahs.length, selectedSurah, currentSurahMeta.ayahsCount, selectAndJumpAyah]);
 
   const hasStartedUrlPlaybackRef = useRef<string | null>(null);
+  const playAyahFromUrl = audio.playAyah;
   useEffect(() => {
     if (playQuery !== '1') {
       hasStartedUrlPlaybackRef.current = null;
@@ -316,8 +317,8 @@ function BacaQuranPageContent() {
     const key = `${selectedSurah}:${ayah}`;
     if (hasStartedUrlPlaybackRef.current === key) return;
     hasStartedUrlPlaybackRef.current = key;
-    audio.playAyah(ayah);
-  }, [loading, playQuery, ayahQuery, ayahs.length, currentSurahMeta.ayahsCount, selectedSurah, audio.playAyah]);
+    playAyahFromUrl(ayah);
+  }, [loading, playQuery, ayahQuery, ayahs.length, currentSurahMeta.ayahsCount, selectedSurah, playAyahFromUrl]);
 
   useEffect(() => {
     if (playQuery !== '1' || !ayahQuery || audio.playbackState !== 'playing') return;

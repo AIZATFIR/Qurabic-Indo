@@ -104,12 +104,15 @@ export default function RootDetailView({ root: initialRoot, lemmaSamples: initia
   const familyLemmas = statistics.lemmaDistribution;
   const familyPageSize = 6;
   const familyPageCount = Math.ceil(familyLemmas.length / familyPageSize);
-  const visibleFamilyLemmas = familyLemmas.slice(familyPage * familyPageSize, (familyPage + 1) * familyPageSize);
-  const visibleSamples = visibleFamilyLemmas.flatMap((lemma) => {
+  const visibleFamilyLemmas = useMemo(
+    () => familyLemmas.slice(familyPage * familyPageSize, (familyPage + 1) * familyPageSize),
+    [familyLemmas, familyPage],
+  );
+  const visibleSamples = useMemo(() => visibleFamilyLemmas.flatMap((lemma) => {
     const key = `${lemma.pos}:${lemma.lemmaBw}`;
     const sample = lemmaSamples[key];
     return sample ? [{ key, sample }] : [];
-  });
+  }), [visibleFamilyLemmas, lemmaSamples]);
   const visibleGlossSignature = visibleSamples.map(({ key, sample }) => `${key}:${sample.coordinate}`).join('|');
   const firstQabasLemmaId = familyLemmas
     .map((lemma) => lemmaSamples[`${lemma.pos}:${lemma.lemmaBw}`]?.qabasLemmaId)
@@ -194,16 +197,19 @@ export default function RootDetailView({ root: initialRoot, lemmaSamples: initia
       })
       .finally(() => { if (active) setLemmaGlossLoading(false); });
     return () => { active = false; controller.abort(); };
-  }, [initialRoot.id, language, visibleGlossSignature, retryLemmaGloss]);
+  }, [initialRoot.id, language, visibleGlossSignature, visibleSamples, retryLemmaGloss]);
 
   useEffect(() => {
     englishMounted.current = true;
+    const controllers = englishControllers.current;
+    const pending = englishPending.current;
+    const attempted = englishAttempted.current;
     return () => {
       englishMounted.current = false;
-      for (const controller of englishControllers.current) controller.abort();
-      englishControllers.current.clear();
-      englishPending.current.clear();
-      englishAttempted.current.clear();
+      for (const controller of controllers) controller.abort();
+      controllers.clear();
+      pending.clear();
+      attempted.clear();
     };
   }, []);
 

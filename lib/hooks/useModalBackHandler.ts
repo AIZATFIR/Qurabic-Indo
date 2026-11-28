@@ -84,15 +84,18 @@ export function useModalBackHandler(
 
     return () => {
       window.removeEventListener('popstate', handlePopState);
+      const effectGeneration = effectGenerationRef;
+      const historyPushed = isHistoryPushedRef;
+      const initialPathname = initialPathnameRef;
 
       // Cleanup is also replayed by StrictMode. Defer traversal so a synchronous
       // remount can cancel it before an asynchronous popstate closes the new modal.
       queueMicrotask(() => {
-        if (effectGenerationRef.current !== generation) return;
-        if (isHistoryPushedRef.current &&
-            window.location.pathname === initialPathnameRef.current &&
+        if (effectGeneration.current !== generation) return;
+        if (historyPushed.current &&
+            window.location.pathname === initialPathname.current &&
             window.history.state?.__qurabic_modal_top === modalKey) {
-          isHistoryPushedRef.current = false;
+          historyPushed.current = false;
           try { window.history.back(); } catch {}
         }
       });

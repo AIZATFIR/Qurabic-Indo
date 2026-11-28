@@ -124,3 +124,11 @@ Capacitor saat ini membuka situs Vercel pada origin HTTPS. Service worker menyim
 - `scripts/qa/release-smoke.cjs` sebelumnya mengharuskan tiga berkas MP3 di `/tmp` yang tidak tersedia dan mengasumsikan audio terjemahan dapat diputar. Skrip kini memakai media lifecycle mock, menguji tilawah Arab, kontrol repeat/autoplay, dan memastikan audio terjemahan tetap nonaktif selama hak belum diverifikasi. Jalur ini bukan bukti decoder atau mutu audio nyata. Smoke test lokal lulus setelah pembaruan.
 - Tidak ada ekspor WBW lama yang dihapus. Ekspor tersebut tetap ada dan terpisah dari perubahan smoke test.
 - Belum ada keystore upload, kredensial signing, atau `QURABIC_ANDROID_VERSION_CODE` di environment; AAB bertanda tangan belum dapat dibuat. Tidak ada perangkat Android tersambung untuk uji install/offline native.
+
+## Revalidasi codebase (29 November 2026)
+
+- Commit `56531e4` untuk transparansi sumber audio QuranEnc sudah selesai dideploy Vercel (`success`). Halaman sumber kini mencatat audio English Rowwad sebagai kandidat riset saja: terms QuranEnc yang tersedia mencakup teks, belum menetapkan hak audio, dan tidak ada audio terjemahan Indonesianya.
+- ESLint langsung pada `app`, `components`, dan `lib` turun dari 13 warning menjadi 1; sisa warning adalah thumbnail eksternal `<img>` di `components/VideoCard.tsx`. `tsc --noEmit --incremental false` lulus.
+- Production build lokal dengan satu worker dan heap 1,5 GiB lulus, menghasilkan 22/22 halaman; build mengeluarkan satu warning `<img>` yang sama.
+- Playwright pada build production lokal menjalankan tiga suite terkait: 17 tes, 16 lulus, 1 dilewati (cache on-demand khusus Vercel). Cakupan meliputi pemutaran dari hasil pencarian, paginasi hasil, bahasa English/Indonesia, detail akar, modal, dan halaman sumber. Tes yang sama sempat sensitif terhadap cold-start server development; pada production build tes pemutaran lulus.
+- Perubahan lint ini belum dikomit. Tidak ada secret signing, API, atau WAF yang ditambahkan; rate limiting production, akses QF, AAB bertanda tangan, dan uji perangkat tetap menjadi gerbang terbuka.
