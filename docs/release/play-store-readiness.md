@@ -132,3 +132,9 @@ Capacitor saat ini membuka situs Vercel pada origin HTTPS. Service worker menyim
 - Production build lokal dengan satu worker dan heap 1,5 GiB lulus, menghasilkan 22/22 halaman; build mengeluarkan satu warning `<img>` yang sama.
 - Playwright pada build production lokal menjalankan tiga suite terkait: 17 tes, 16 lulus, 1 dilewati (cache on-demand khusus Vercel). Cakupan meliputi pemutaran dari hasil pencarian, paginasi hasil, bahasa English/Indonesia, detail akar, modal, dan halaman sumber. Tes yang sama sempat sensitif terhadap cold-start server development; pada production build tes pemutaran lulus.
 - Perubahan lint ini belum dikomit. Tidak ada secret signing, API, atau WAF yang ditambahkan; rate limiting production, akses QF, AAB bertanda tangan, dan uji perangkat tetap menjadi gerbang terbuka.
+
+## Revalidasi sumber partikel dan status Play Store (29 November 2026)
+
+- Commit `247676a` menambahkan pengungkapan Indonesia dan English pada halaman sumber bahwa catatan makna sebagian partikel dibantu AI dan belum ditelaah ahli. Deployment Vercel untuk commit tersebut berstatus `success`; Playwright Chromium pada halaman production lulus 1/1 untuk tautan sumber dan pengungkapan ini.
+- Sebanyak 114 berkas JSON di `lib/data/wbw/` masih terlacak Git. Tidak ada ekspor WBW yang dihapus pada perubahan ini; syarat lisensi distribusinya tetap belum terselesaikan.
+- Status rilis Play Store tetap belum siap: variabel upload keystore/password/alias dan `QURABIC_ANDROID_VERSION_CODE` tidak tersedia di lingkungan ini, `adb devices -l` tidak menemukan perangkat, serta akses QF production dan edge rate limit belum aktif. Tidak ada AAB bertanda tangan atau verifikasi closed test pada perangkat nyata.
