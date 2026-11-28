@@ -2,6 +2,14 @@
 
 Status ini mencatat bukti dari repository pada 28 November 2026. Ia bukan pernyataan bahwa aplikasi sudah siap dipublikasikan.
 
+## Pemeriksaan terbaru (29 November 2026, setelah `0780788`)
+
+- Commit `5093e1d` menambahkan bacaan akar/partikel al-quran.fr Edition 1.6 yang berlisensi CC BY 4.0, dengan atribusi dan pengungkapan bahwa penyusunan dibantu AI lalu ditinjau penulis manusia. Pencocokan exact memberi 1.540 entri kategori akar dan 44 entri partikel; ini bukan cakupan lengkap semua akar atau semua kata Arab.
+- Commit `0780788` merapatkan kontrol header baca untuk lebar 320–360 px dan membuat kontrol mode fokus tetap dapat dijangkau pada lebar 320 px. Build Next.js lokal lulus pada heap 1,5 GiB/satu worker. Empat tes Playwright terkait entri akar/partikel, header ponsel, dan paket offline konsisten lulus pada build lokal; dua tes yang sebelumnya gagal juga lulus ulang terhadap deployment production setelah commit `0780788` selesai di Vercel.
+- Satu suite Playwright production sebelum perbaikan menjalankan 70 kasus: 68 lulus, 2 gagal. Kegagalan paket offline berasal dari tes yang tidak mematikan status `navigator.onLine`; kegagalan header berasal dari overflow 5–7 px pada 360 px. Kedua skenario diperbaiki dan diuji ulang pada deployment terbaru (2/2 lulus). Ini belum merupakan satu kali pengulangan penuh 70 kasus pada deployment terbaru.
+- Status Vercel untuk `0780788` selesai `success`. Namun API production `/api/content-sync`, `/api/qf/recitations?language=en`, dan `/api/search/ayah?q=mercy&language=en` masih menjawab HTTP 503 `EDGE_RATE_LIMIT_REQUIRED`; fitur sinkronisasi offline, katalog audio, dan pencarian ayat English belum siap digunakan di production.
+- `adb` ditemukan di Android SDK, tetapi `adb devices -l` tidak mencantumkan perangkat. Semua variabel Android upload signing dan version code serta kredensial Quran Foundation tetap tidak tersedia di lingkungan ini. AAB lokal yang ada belum ditandatangani (`jarsigner`: `jar is unsigned`); jangan unggah ke Play Console.
+
 ## Revalidasi deployment dan data (28 November 2026, setelah `d4922cf`)
 
 - Commit `d4922cf` (`Add sourced offline word gloss fallback`) sudah berada di `origin/main`; pemeriksaan GitHub untuk Vercel berstatus sukses. Vercel production menyajikan `/api/word-glosses`, service worker cache v2, dan `/data/maqam-glosses.json`. File glos publik memuat 77.429 koordinat unik tanpa glos kosong. Contoh koordinat `2:2:3` memberi stem gloss English `no;not;non-`, sedangkan `18:3:2` memberi `in`.
