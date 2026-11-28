@@ -9,6 +9,7 @@
 import { VerseOccurrence } from '../types/morphology';
 import { LinguisticExplanation } from '../morphology/linguistic-explanation-service';
 import { GrammarDerivation } from '../morphology/grammar-derivation-service';
+import type { AlQuranReading } from './al-quran-root-readings';
 
 export type LexicalStatus =
   | 'verified'              // Verified classical entry with discrete structured senses
@@ -224,6 +225,7 @@ export interface WordStudyViewModel {
       id: string;
       en: string;
     };
+    quranicReadings?: AlQuranReading[];
     classicalCitation?: {
       book: string;
       bookArabic?: string;

@@ -9,6 +9,7 @@ import { CURATED_WORD_DICTIONARY, getWordDetailedExplanation } from '../search/w
 import { getQuranicParticleInfo } from './particles-dictionary';
 import { VerseOccurrence, DerivativeWord } from '../types/morphology';
 import { getLaneRootRecord, getLaneEntryForLemma, getLaneLemmaRecord } from '../lexicon/lane-loader';
+import { getAlQuranRootReading, getAlQuranWordReadings, type AlQuranReading } from '../lexicon/al-quran-root-readings';
 import { LexicalLookupResult, LaneRootLexicon } from '../lexicon/types';
 import { transliterateArabic, isRawBuckwalterRoot } from './transliteration';
 import { getAuthenticWordMeaning, getRootTranslationProfile } from './root-dictionary';
@@ -46,6 +47,7 @@ export interface WordDetailModel {
     sourceCitation: string;
   };
   lexicon?: LexicalLookupResult;
+  quranicReadings?: AlQuranReading[];
   context?: {
     surahNumber?: number;
     ayahNumber?: number;
@@ -95,6 +97,7 @@ export interface RootDetailModel {
   nouns: DerivativeWord[];
   occurrences: VerseOccurrence[];
   lexicon?: LaneRootLexicon | null;
+  quranRootReading?: AlQuranReading | null;
 }
 
 /**
@@ -568,6 +571,7 @@ export function getCanonicalWordDetail(
       sourceCitation: translationSourceCitation
     },
     lexicon: lexiconResult,
+    quranicReadings: lemmaArabic ? getAlQuranWordReadings(lemmaArabic) : [],
     context: context ? {
       surahNumber: context.surahNumber,
       ayahNumber: context.ayahNumber,
@@ -730,7 +734,8 @@ export function getCanonicalRootDetail(slug: string, options: { includeOccurrenc
     verbs: enrichedVerbs,
     nouns: enrichedNouns,
     occurrences,
-    lexicon: getLaneRootRecord(rootBw, true)
+    lexicon: getLaneRootRecord(rootBw, true),
+    quranRootReading: getAlQuranRootReading(rootBw)
   };
 }
 

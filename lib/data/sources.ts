@@ -24,7 +24,7 @@ export interface SourceMetadata extends SourceRegistry {
 }
 
 export const SOURCES_REGISTRY: Record<
-  'quranText' | 'translation' | 'wordTranslation' | 'maqamGloss' | 'maqamTextBasis' | 'morphology' | 'particleGloss' | 'editorialWordGloss' | 'lexicon' | 'laneLexicon' | 'quranBilQuran' | 'tajRootIndex' | 'recitation' | 'offlineContent',
+  'quranText' | 'translation' | 'wordTranslation' | 'maqamGloss' | 'maqamTextBasis' | 'morphology' | 'particleGloss' | 'editorialWordGloss' | 'lexicon' | 'laneLexicon' | 'quranBilQuran' | 'quranRootReading' | 'tajRootIndex' | 'recitation' | 'offlineContent',
   SourceMetadata
 > = {
   offlineContent: {
@@ -173,6 +173,20 @@ export const SOURCES_REGISTRY: Record<
     language: 'en',
     description: 'Repositori menyatakan lisensi MIT. README mengaitkan ringkasan akar dengan Lane dan keluarga semantik dengan Lane serta Maqāyīs al-Lugha, tetapi lisensi repositori tidak dengan sendirinya membuktikan hak atas setiap sumber pihak ketiga yang disertakan. Ekspor lokal tidak memberi rujukan halaman per akar atau menjelaskan apakah ringkasan ditulis atau ditelaah manusia maupun AI. Pernyataan bahwa analisis tematik tidak memakai LLM hanya berlaku untuk pipeline tematik. Kutipan al-Mufradat dicatat sebagai sumber terpisah.',
     descriptionEnglish: 'The repository declares an MIT license. Its README credits root summaries to Lane and semantic families to Lane and Maqāyīs al-Lugha, but the repository license alone does not establish rights to every third-party source it includes. The local export provides no page citation per root and does not document whether summaries were written or reviewed by people or AI. The no-LLM statement applies only to thematic analysis. Al-Mufradat excerpts are listed as a separate source.',
+  },
+  quranRootReading: {
+    id: 'al-quran-fr-root-dictionary',
+    name: 'al-quran.fr — pembacaan akar Al-Qur’an',
+    nameEnglish: 'al-quran.fr — Quran root reading',
+    shortName: 'al-quran.fr',
+    authority: 'al-quran.fr · AbuIlyass',
+    url: 'https://www.al-quran.fr/etudes/dictionnaire.php',
+    version: 'Open data · Edition 1.6 · 2026-11-05',
+    license: 'CC BY 4.0 · attribution and modification notice required',
+    language: 'en',
+    description: 'Satu pembacaan akar berbasis seluruh pemakaian dalam Al-Qur’an, bukan entri kamus klasik atau kesepakatan ilmiah. Penerbit menyatakan AI membantu draf dan kritik; penulis manusia mengambil keputusan akhir dan meninjau tiap entri sebelum disegel. Teks yang ditampilkan berasal dari versi English asli.',
+    descriptionEnglish: 'One root reading based on Quranic usage, not a classical lexicon entry or scholarly consensus. The publisher says AI assisted drafting and critique; the human author makes the final decisions and rereads each entry before sealing it. Displayed text is from the original English edition.',
+    retrievalDate: '2026-11-29',
   },
   tajRootIndex: {
     id: 'khorsi-taj-al-arus-roots',

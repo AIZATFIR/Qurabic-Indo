@@ -30,6 +30,7 @@ import { getOfflineQuranVerseTranslation } from '@/lib/offline/quran-content-rea
 import { getOfflineMaqamGlosses } from '@/lib/offline/maqam-glosses';
 import { registerQuranAudio } from '@/lib/audio/active-audio-registry';
 import { MAX_QURAN_WORD_GLOSS_LOCATIONS } from '@/lib/api/quran-word-gloss-limits';
+import { AlQuranReadingText } from '@/components/AlQuranReadingText';
 
 interface WordStudyProps {
   study: WordStudyViewModel;
@@ -534,7 +535,24 @@ export default function WordStudy({ study, onClose, isModalMode = false }: WordS
                 : `Harf${morphology.rawTag ? ' · Quranic Arabic Corpus' : ''}`}
             </p>
           )}
-          {morphology.isParticle && lexical.particleMeaning && (
+          {lexical.quranicReadings?.map((reading, index) => (
+            <div key={`${reading.racine}:${reading.categorie}:${index}`} className="mx-auto max-w-2xl border-s-2 border-primary/40 ps-4 text-start">
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <p className="text-sm font-semibold text-ink-secondary">{language === 'en' ? 'Quran-based reading · al-quran.fr' : 'Pembacaan berbasis Al-Qur’an · al-quran.fr'}</p>
+                <button type="button" onClick={() => openSourceDrawer(SOURCES_REGISTRY.quranRootReading.id)} className="inline-flex min-h-11 items-center text-sm text-primary underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">{language === 'en' ? 'Source & method' : 'Sumber & metode'}</button>
+              </div>
+              <AlQuranReadingText text={reading.definition_en.split(/\n\s*\*\*Uses\*\*/)[0]} />
+              <p className="mt-2 text-sm leading-relaxed text-ink-secondary">{language === 'en' ? 'Original English. AI-assisted drafting and critique; human author makes the final decision and reviews each entry. This is not a classical dictionary consensus.' : 'Teks sumber berbahasa Inggris. Draf dan kritik dibantu AI; penulis manusia menetapkan hasil akhir dan meninjau tiap entri. Ini bukan definisi kamus klasik atau kesepakatan ilmiah.'}</p>
+              <details className="mt-2">
+                <summary className="min-h-11 cursor-pointer py-2 text-sm font-medium text-primary focus-visible:outline-primary">{language === 'en' ? 'Examples and full source reading' : 'Contoh dan penjelasan lengkap sumber'}</summary>
+                <div className="space-y-4 py-2">
+                  <AlQuranReadingText text={reading.definition_en.split(/\n\s*\*\*Uses\*\*/)[1] ? `**Uses**${reading.definition_en.split(/\n\s*\*\*Uses\*\*/)[1]}` : reading.definition_en} />
+                  <AlQuranReadingText text={reading.definition_ar} language="ar" />
+                </div>
+              </details>
+            </div>
+          ))}
+          {morphology.isParticle && lexical.particleMeaning && !lexical.quranicReadings?.length && (
             <div className="mx-auto max-w-2xl border-s-2 border-primary/40 ps-4 text-start">
               <p className="text-sm font-medium text-ink-secondary">{t('Catatan berbantuan AI · belum ditelaah ahli', 'AI-assisted note · not scholar-reviewed')}</p>
               <p className="mt-1 text-base leading-relaxed text-ink-primary">

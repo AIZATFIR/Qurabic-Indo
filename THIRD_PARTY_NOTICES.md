@@ -48,6 +48,17 @@ The displayed transcription is attributed to the Perseus Digital Library at Tuft
 - Local index: `lib/lexicon/data/chunks/`
 - Display: keep Edward William Lane, *An Arabic-English Lexicon*, volume/part/page, Perseus, and Alpheios attribution beside excerpts.
 
+## al-quran.fr Root Dictionary, Edition 1.6
+
+The selected records in `lib/lexicon/data/al-quran-root-readings.json` come from the official al-quran.fr Edition 1.6 open-data release. The publisher identifies the English translation and root dictionary as CC BY 4.0. This file is a selection of matching root and lemma entries; source definitions are retained verbatim, while Qurabic adds lookup/category selection and user-interface labels. Root lookup uses exact normalized Arabic matches to QAC roots; lemma lookup uses exact normalized Arabic matches. No unmatched entries are guessed.
+
+- Author: AbuIlyass / al-quran.fr.
+- Source and license: https://www.al-quran.fr/downloads.php · https://creativecommons.org/licenses/by/4.0/.
+- Method and authorship disclosure: https://www.al-quran.fr/apropos/index.php. The publisher says AI assisted drafting and critique; the human author makes final decisions and rereads each entry before sealing it.
+- Upstream `racines.json` SHA-256: `b62e6a9158a55ed0879b1df63a76c17f02e03d16cbd0b9fda151a2cc542d9d19`.
+- Qurabic selected-file SHA-256: `64450d6ae571227825046e3dc4cc7c649df3685836e5cbb05ca7c6fcb67236ad`.
+- Adaptation notice: selected 1,625 source rows for exact local root/lemma matches; source definition text was not edited. Qurabic labels this material as one Quran-based reading, not a classical lexicon or scholarly consensus.
+
 ## Quran.com word-by-word gloss exports
 
 The 117 legacy JSON exports under `lib/data/wbw/` and `lib/data/wbw-*-glosses.json` are retained in the Git repository at the user's request. Current application routes do not read them, and `next.config.js` excludes them from Next.js output tracing. They remain third-party API content; no redistribution grant for this repository copy has been recorded. Do not add them to a release bundle or claim they are open-licensed. Keep the exports until the user requests otherwise; resolve repository redistribution rights before publishing further Git history containing them.

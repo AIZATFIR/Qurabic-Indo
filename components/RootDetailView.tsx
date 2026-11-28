@@ -15,6 +15,7 @@ import { filterOtherArabicForms, type ArramoozForm } from '@/lib/lexicon/arramoo
 import { parseLexiconSenseTokens } from '@/lib/lexicon/lexicon-formatter';
 import { stripArabicHarakat } from '@/lib/search/arabic-normalization';
 import TajRootFormsPanel from '@/components/TajRootFormsPanel';
+import { AlQuranReadingText } from '@/components/AlQuranReadingText';
 
 export interface RootLemmaSample {
   coordinate: string;
@@ -396,6 +397,21 @@ export default function RootDetailView({ root: initialRoot, lemmaSamples: initia
             <span>{t('Buka proyek sumber · Quran bil-Quran', 'Open source project · Quran bil-Quran')}</span><ExternalLink className="h-4 w-4" aria-hidden="true" />
           </a>
         </details>}
+        {root.quranRootReading && <section className="max-w-4xl space-y-3 border-s-2 border-primary/40 ps-4 sm:ps-5">
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <h3 className="text-lg font-semibold text-ink-primary">{t('Pembacaan akar dalam Al-Qur’an', 'A Quran-based root reading')}</h3>
+            <a href={SOURCES_REGISTRY.quranRootReading.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">al-quran.fr <ExternalLink aria-hidden="true" className="h-4 w-4" /></a>
+          </div>
+          <AlQuranReadingText text={root.quranRootReading.definition_en.split(/\n\s*\*\*Uses\*\*/)[0]} />
+          <p className="text-sm leading-relaxed text-ink-secondary">{t('Teks sumber berbahasa Inggris. Satu pembacaan berbasis pemakaian Al-Qur’an, bukan kamus klasik atau kesepakatan ilmiah. Penyusun menyatakan AI membantu draf dan kritik; penulis manusia meninjau serta menetapkan tiap entri.', 'Original English. One reading based on Quranic usage, not a classical dictionary or scholarly consensus. The publisher says AI assisted drafting and critique; the human author reviews and decides each entry.')}</p>
+          <details>
+            <summary className="min-h-11 cursor-pointer py-2 text-base font-medium text-primary focus-visible:outline-primary">{t('Lihat contoh dan penjelasan sumber', 'Read source examples and explanation')}</summary>
+            <div className="space-y-4 py-2">
+              <AlQuranReadingText text={root.quranRootReading.definition_en.split(/\n\s*\*\*Uses\*\*/)[1] ? `**Uses**${root.quranRootReading.definition_en.split(/\n\s*\*\*Uses\*\*/)[1]}` : root.quranRootReading.definition_en} />
+              <AlQuranReadingText text={root.quranRootReading.definition_ar} language="ar" />
+            </div>
+          </details>
+        </section>}
         {meaningSource && laneDefinition && <details className="max-w-4xl border-l-2 border-primary/40 pl-4 sm:pl-5">
           <summary className="min-h-11 cursor-pointer py-2 text-base font-medium text-ink-secondary focus-visible:outline-primary">{t('Baca entri Lane selengkapnya · bahasa Inggris', 'Read the Lane entry · English')}</summary>
           <p className="text-sm font-medium text-ink-secondary">Edward William Lane, <i>An Arabic-English Lexicon</i></p>

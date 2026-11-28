@@ -344,6 +344,7 @@ export function getWordStudy(
   if (hasEditorialParticleGloss) provenance.push(SOURCES_REGISTRY.particleGloss);
   if (hasUnverifiedEditorialWordGloss) provenance.push(SOURCES_REGISTRY.editorialWordGloss);
   if (lex?.hasLexicalData) provenance.push(SOURCES_REGISTRY.laneLexicon);
+  if (detail.quranicReadings?.length) provenance.push(SOURCES_REGISTRY.quranRootReading);
 
   const effectiveOccItems = detail.relatedOccurrences.length > 0
     ? detail.relatedOccurrences
@@ -414,6 +415,7 @@ export function getWordStudy(
       page: lex?.page,
       meanings: [primaryText],
       particleMeaning: particleMeaningNote,
+      quranicReadings: detail.quranicReadings,
     },
     wordFamily,
     occurrences: {
