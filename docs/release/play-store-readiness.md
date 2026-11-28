@@ -144,3 +144,8 @@ Capacitor saat ini membuka situs Vercel pada origin HTTPS. Service worker menyim
 - Commit `4551ca6` memperjelas kebijakan privasi ID/EN dan draf Data safety: kueri pencarian dikirim ke server Qurabic; pencarian English diteruskan ke Quran Foundation hanya jika route production aktif. Route sekarang menolak di gate WAF sebelum upstream, sehingga kueri English belum diteruskan ke Quran Foundation.
 - TypeScript dan `lib/data/legal-routes.test.ts` lulus. Playwright Chromium pada production memeriksa halaman `/privacy` dalam bahasa Indonesia dan English: 2/2 lulus. Deployment commit `4551ca6` berstatus `success`.
 - Draf Data safety tetap belum siap dikirim sebelum traffic APK release, retensi log Vercel, dan perilaku SDK pada perangkat diuji.
+
+## Pemeriksaan build Android (29 November 2026)
+
+- `:app:assembleDebug --no-daemon --max-workers=1` berhasil setelah `ANDROID_HOME` dan `ANDROID_SDK_ROOT` diarahkan sementara ke SDK lokal; build awal berhenti karena kedua nilai itu tidak disetel dan `android/local.properties` memang tidak ada. Gradle menyelesaikan 114 task sebagai `UP-TO-DATE`, tanpa menulis konfigurasi mesin ke repository.
+- APK debug yang terverifikasi adalah `com.qurabic.indo`, version name `1.0.0`, version code `1`, min SDK `24`, target SDK `36`, ukuran sekitar 32 MB. Ini bukan AAB release bertanda tangan. Tidak ada perangkat yang tersambung (`adb devices -l` kosong), dan kredensial upload signing/version code belum tersedia.
