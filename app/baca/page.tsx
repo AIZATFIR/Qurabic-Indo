@@ -40,7 +40,7 @@ import { useReadingSearch } from '@/lib/hooks/useReadingSearch';
 import OfflineQuranPackActions from '@/components/OfflineQuranPackActions';
 import InstallAppAction from '@/components/InstallAppAction';
 import { getOfflineQuranSurah } from '@/lib/offline/quran-content-reader';
-import { isHumanTranslationAvailable } from '@/lib/api/audio';
+import { HUMAN_TRANSLATION_AUDIO_ENABLED, isHumanTranslationAvailable } from '@/lib/api/audio';
 
 function BacaQuranPageContent() {
   const { language, t } = useLanguage();
@@ -741,6 +741,12 @@ function BacaQuranPageContent() {
                       )}
                     </div>
 
+                    {!HUMAN_TRANSLATION_AUDIO_ENABLED && (
+                      <p role="note" className="text-sm leading-relaxed text-ink-secondary">
+                        {t('Audio terjemahan belum tersedia di rilis ini karena hak rekamannya belum terverifikasi. Tilawah Arab tetap tersedia.', 'Translation audio is unavailable in this release because recording rights have not been verified. Quran recitation remains available.')}
+                      </p>
+                    )}
+
                     {audio.handsfreeMode !== 'off' && !hasHumanTranslationForFocusAyah && (
                       <p className="text-sm text-ink-secondary">
                         {t(`Rekaman terjemahan manusia untuk ayat ${handsfreeFocusAyah} belum tersedia. Tilawah Arab tetap berjalan.`, `Human translation audio for verse ${handsfreeFocusAyah} is unavailable. Arabic recitation remains available.`)}
@@ -749,6 +755,7 @@ function BacaQuranPageContent() {
                     <div className="grid grid-cols-1 gap-1.5">
                       {/* Tombol Panah Kanan: Arab -> Makna (Normal) */}
                       <button
+                        disabled={!HUMAN_TRANSLATION_AUDIO_ENABLED}
                         onClick={() => {
                           audio.setHandsfreeMode('normal');
                           setIsHeaderHandsfreeOpen(false);
@@ -756,7 +763,7 @@ function BacaQuranPageContent() {
                             audio.playAyah(audio.currentAyah || 1);
                           }
                         }}
-                        className={`flex min-h-12 w-full items-center justify-between gap-3 rounded-[var(--radius-control)] border px-3 py-2 text-left transition-colors ${
+                        className={`flex min-h-12 w-full items-center justify-between gap-3 rounded-[var(--radius-control)] border px-3 py-2 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
                           audio.handsfreeMode === 'normal'
                             ? 'bg-primary-subdued border-primary/30 text-primary font-medium'
                             : 'hover:bg-canvas-soft border-transparent text-ink-secondary hover:text-ink-primary'
@@ -776,6 +783,7 @@ function BacaQuranPageContent() {
 
                       {/* Tombol Panah Kiri: Makna -> Arab (Reverse) */}
                       <button
+                        disabled={!HUMAN_TRANSLATION_AUDIO_ENABLED}
                         onClick={() => {
                           audio.setHandsfreeMode('reverse');
                           setIsHeaderHandsfreeOpen(false);
@@ -783,7 +791,7 @@ function BacaQuranPageContent() {
                             audio.playAyah(audio.currentAyah || 1);
                           }
                         }}
-                        className={`flex min-h-12 w-full items-center justify-between gap-3 rounded-[var(--radius-control)] border px-3 py-2 text-left transition-colors ${
+                        className={`flex min-h-12 w-full items-center justify-between gap-3 rounded-[var(--radius-control)] border px-3 py-2 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
                           audio.handsfreeMode === 'reverse'
                             ? 'bg-primary-subdued border-primary/30 text-primary font-medium'
                             : 'hover:bg-canvas-soft border-transparent text-ink-secondary hover:text-ink-primary'

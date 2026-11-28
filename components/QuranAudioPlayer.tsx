@@ -6,7 +6,7 @@ import { UseQuranAudioReturn, HandsfreeMode, RepeatMode } from '@/lib/hooks/useQ
 import { useLanguage } from '@/lib/context/LanguageContext';
 import { cacheAudioForOffline, deleteCachedAudioForUrl, preloadTranslationAudio } from '@/lib/audio/audio-preloader';
 import { fetchQuranFoundationRecitationAudioUrls, getQuranFoundationRecitationAudioUrls } from '@/lib/offline/quran-content-store';
-import { isQuranFoundationAudioUrl } from '@/lib/api/audio';
+import { HUMAN_TRANSLATION_AUDIO_ENABLED, isQuranFoundationAudioUrl } from '@/lib/api/audio';
 import { getSurahByNumber } from '@/lib/data/surah-list';
 
 type PlayerMode = 'expanded' | 'compact' | 'hidden';
@@ -246,16 +246,17 @@ export default function QuranAudioPlayer({ audio, surahNameIndo, surahNameArabic
             <span className="shrink-0">Handsfree</span>
             <select aria-label={t('Mode handsfree', 'Handsfree mode')} value={handsfreeMode} onFocus={warmCurrentTranslation} onChange={event => audio.setHandsfreeMode(event.target.value as HandsfreeMode)} className={selectClass}>
               <option value="off">{t('Mati · tilawah saja', 'Off · recitation only')}</option>
-              <option value="normal">{t('Arab → Terjemahan Indonesia', 'Arabic → English translation')}</option>
-              <option value="reverse">{t('Terjemahan Indonesia → Arab', 'English translation → Arabic')}</option>
+              <option value="normal" disabled={!HUMAN_TRANSLATION_AUDIO_ENABLED}>{t('Arab → Terjemahan Indonesia', 'Arabic → English translation')}</option>
+              <option value="reverse" disabled={!HUMAN_TRANSLATION_AUDIO_ENABLED}>{t('Terjemahan Indonesia → Arab', 'English translation → Arabic')}</option>
             </select>
           </label>
+          {!HUMAN_TRANSLATION_AUDIO_ENABLED && <p role="note" className="mt-2 text-sm leading-relaxed text-ink-secondary">{t('Audio terjemahan belum tersedia di rilis ini karena hak rekamannya belum terverifikasi. Tilawah Arab tetap tersedia.', 'Translation audio is unavailable in this release because recording rights have not been verified. Quran recitation remains available.')}</p>}
           {currentTranslationUnavailable && <p role="status" className="mt-2 text-sm leading-relaxed text-ink-secondary">{t(`Rekaman terjemahan manusia untuk ayat ${currentAyah} tidak tersedia. Tilawah Arab tetap dapat diputar.`, `Human translation audio for verse ${currentAyah} is unavailable. Quran recitation remains available.`)}</p>}
         </div>
         {settingsOpen && <div className="space-y-3 border-t border-hairline px-3 py-3">
           <label className="block text-sm">{t('Audio terjemahan', 'Translation audio')}
-            <select aria-label={t('Audio terjemahan', 'Translation audio')} value={audio.translationVoiceMode} onChange={event => audio.setTranslationVoiceMode(event.target.value as typeof audio.translationVoiceMode)} className={selectClass}>
-              {audio.translationVoiceOptions.map(option => <option key={option.id} value={option.id}>{option.id === 'human' ? t('Rekaman manusia', 'Human recordings') : t('Nonaktif', 'Off')}</option>)}
+            <select aria-label={t('Audio terjemahan', 'Translation audio')} value={audio.translationVoiceMode} disabled={!HUMAN_TRANSLATION_AUDIO_ENABLED} onChange={event => audio.setTranslationVoiceMode(event.target.value as typeof audio.translationVoiceMode)} className={selectClass}>
+              {audio.translationVoiceOptions.map(option => <option key={option.id} value={option.id} disabled={option.id === 'human' && !HUMAN_TRANSLATION_AUDIO_ENABLED}>{option.id === 'human' ? t('Rekaman manusia', 'Human recordings') : t('Nonaktif', 'Off')}</option>)}
             </select>
           </label>
           <label className="block text-sm">{t('Qari', 'Reciter')}

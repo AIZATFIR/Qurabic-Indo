@@ -109,7 +109,7 @@ test('audio tracker moves its thumb with a compositor transform', async ({ page 
   await expect.poll(currentTransform, { timeout: 1500 }).not.toBe(firstTransform);
 });
 
-test('translation playback stays human-only and handles missing Indonesian recordings', async ({ page }) => {
+test('production reader keeps unverified Indonesian translation audio disabled', async ({ page }) => {
   await mockQuranFoundationAudio(page);
   let generatedRequests = 0;
   await page.addInitScript(() => {
@@ -128,14 +128,15 @@ test('translation playback stays human-only and handles missing Indonesian recor
   const player = page.getByLabel('Pemutar audio Al-Qur’an');
   await player.getByRole('button', { name: 'Pengaturan audio' }).click();
   const voiceMode = player.getByRole('combobox', { name: 'Audio terjemahan' });
-  await expect(voiceMode).toHaveValue('human');
+  await expect(voiceMode).toHaveValue('off');
+  await expect(voiceMode).toBeDisabled();
   await expect(voiceMode.locator('option')).toHaveCount(2);
-  await player.getByRole('combobox', { name: 'Mode handsfree' }).selectOption('reverse');
-  await expect(player.getByRole('status')).toContainText(/Rekaman terjemahan manusia(?: untuk ayat \d+)? tidak tersedia/);
+  await expect(player.getByRole('combobox', { name: 'Mode handsfree' }).locator('option[value="reverse"]')).toBeDisabled();
+  await expect(player.getByText(/hak rekamannya belum terverifikasi/)).toBeVisible();
   expect(generatedRequests).toBe(0);
 });
 
-test('English handsfree follows the interface language and respects translation-audio rights', async ({ page }) => {
+test('English handsfree stays unavailable until translation-audio rights are verified', async ({ page }) => {
   await mockQuranFoundationAudio(page);
   const requests: string[] = [];
   await page.addInitScript(() => localStorage.setItem('qurabic_language', 'en'));
@@ -156,11 +157,9 @@ test('English handsfree follows the interface language and respects translation-
   await page.getByRole('heading', { name: /Surah Al-Kahf/ }).waitFor();
   await expect(page.locator('#ayah-1')).toBeVisible();
   await page.getByRole('button', { name: 'Handsfree', exact: true }).click();
-  await page.getByRole('button', { name: /English → Arabic/ }).click();
-  const player = page.getByLabel('Quran audio player');
-  await expect(player).toBeVisible();
-  await expect(player.getByRole('combobox', { name: 'Handsfree mode' })).toHaveValue('reverse');
-  await expect(player.getByRole('status')).toContainText('Human translation audio for verse 1 is unavailable. Quran recitation remains available.');
+  await expect(page.getByRole('button', { name: /Arabic → English/ })).toBeDisabled();
+  await expect(page.getByRole('button', { name: /English → Arabic/ })).toBeDisabled();
+  await expect(page.getByText('Translation audio is unavailable in this release because recording rights have not been verified. Quran recitation remains available.')).toBeVisible();
   expect(requests).toEqual([]);
 });
 

@@ -170,10 +170,12 @@ export const AVAILABLE_QARIS: QariMeta[] = [
 export type TranslationVoiceMode = 'human' | 'off';
 export type TranslationAudioLanguage = 'id' | 'en';
 export type VerseRepeatCount = 0 | 1 | 2 | 3 | 5 | 10;
+export const HUMAN_TRANSLATION_AUDIO_ENABLED = process.env.NODE_ENV !== 'production'
+  || process.env.NEXT_PUBLIC_HUMAN_TRANSLATION_AUDIO_RIGHTS_VERIFIED === 'true';
 export function shouldRepeatVerse(completedPlays: number, totalPlays: VerseRepeatCount): boolean {
   return totalPlays === 0 || completedPlays < totalPlays;
 }
-export const DEFAULT_TRANSLATION_VOICE_MODE: TranslationVoiceMode = 'human';
+export const DEFAULT_TRANSLATION_VOICE_MODE: TranslationVoiceMode = HUMAN_TRANSLATION_AUDIO_ENABLED ? 'human' : 'off';
 // Translation recordings can start slowly on mobile; do not skip a valid human track after only a brief buffer.
 export const AUDIO_STARTUP_TIMEOUT_MS = { arabic: 12000, translation: 10000 } as const;
 
@@ -220,7 +222,7 @@ export function isHumanTranslationAvailable(surahNumber: number, language: Trans
 
 export function isHumanTranslationAvailableInLanguage(surahNumber: number, language: TranslationAudioLanguage = 'id', ayahNumber?: number): boolean {
   // Keep unverified third-party translation recordings out of public builds until their rights are confirmed.
-  if (process.env.NODE_ENV === 'production' && process.env.NEXT_PUBLIC_HUMAN_TRANSLATION_AUDIO_RIGHTS_VERIFIED !== 'true') return false;
+  if (!HUMAN_TRANSLATION_AUDIO_ENABLED) return false;
   // The EveryAyah directory index lists all 6,236 expected per-verse English files.
   if (language === 'en') return surahNumber >= 1 && surahNumber <= 114;
   if (!HUMAN_INDONESIAN_TRANSLATION_AVAILABLE_SURAHS.has(surahNumber)) return false;
