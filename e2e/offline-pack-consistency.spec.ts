@@ -50,6 +50,9 @@ test('reader refuses a Quran pack whose multi-resource sync did not finish', asy
     return route.continue();
   });
 
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'onLine', { configurable: true, value: false });
+  });
   await page.goto('/baca?surah=1', { waitUntil: 'domcontentloaded' });
   await expect(page.getByText(
     'An offline pack is stored, but its previous sync did not finish. Connect to the internet and update the pack before reading offline.',

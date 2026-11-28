@@ -420,7 +420,7 @@ function BacaQuranPageContent() {
         id="reader-headbar"
         className="sticky top-[var(--qurabic-safe-area-top)] z-30 px-3 sm:px-6"
       >
-        <div className={`max-w-7xl mx-auto px-3 sm:px-4 min-h-14 flex items-center justify-between gap-1 sm:gap-2 font-sans rounded-[var(--radius-surface)] border border-hairline/80 bg-canvas-surface/95 shadow-subtle backdrop-blur-md ${focusMode ? 'py-1' : ''}`}>
+        <div className={`max-w-7xl mx-auto px-2.5 sm:px-4 min-h-14 flex items-center justify-between gap-px sm:gap-2 font-sans rounded-[var(--radius-surface)] border border-hairline/80 bg-canvas-surface/95 shadow-subtle backdrop-blur-md ${focusMode ? 'py-1' : ''}`}>
           
           {/* LEFT: Back to Home & Surah Picker */}
           <div className="flex items-center space-x-1.5 shrink-0">
@@ -434,11 +434,11 @@ function BacaQuranPageContent() {
 
             <button
               onClick={() => setIsSurahModalOpen(true)}
-              className="min-h-11 flex items-center space-x-1.5 px-2.5 sm:px-3 py-1.5 rounded-[var(--radius-control)] border border-hairline bg-canvas-soft hover:border-primary/40 text-xs font-semibold text-ink-primary transition-colors group"
+              className="min-h-11 flex items-center space-x-1.5 px-2.5 max-[399px]:px-1.5 sm:px-3 py-1.5 rounded-[var(--radius-control)] border border-hairline bg-canvas-soft hover:border-primary/40 text-xs font-semibold text-ink-primary transition-colors group"
               title={t('Ganti Surah', 'Choose surah')}
             >
               <BookMarked className="w-3.5 h-3.5 text-primary shrink-0" />
-              <span className="font-bold truncate max-w-[110px] xs:max-w-[140px] sm:max-w-none">
+              <span className="font-bold truncate max-w-[80px] max-[399px]:max-w-[68px] sm:max-w-none">
                 {currentSurahMeta.number}. {surahDisplayName}
               </span>
               <span className="font-arabic font-bold text-xs text-primary hidden md:inline" dir="rtl">
@@ -451,7 +451,7 @@ function BacaQuranPageContent() {
           <button
             type="button"
             onClick={() => { setFocusMode(value => !value); setIsMobileControlsOpen(false); }}
-            className="inline-flex min-h-11 min-w-11 items-center gap-2 rounded-[var(--radius-control)] px-2 sm:px-3 text-sm font-medium text-ink-secondary hover:bg-canvas-soft hover:text-ink-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+            className={`inline-flex min-h-11 min-w-11 items-center gap-2 rounded-[var(--radius-control)] px-2 sm:px-3 text-sm font-medium text-ink-secondary hover:bg-canvas-soft hover:text-ink-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${focusMode ? '' : 'max-[359px]:hidden'}`}
             aria-label={focusMode ? t('Keluar dari mode fokus', 'Exit focus mode') : t('Masuk mode fokus', 'Enter focus mode')}
             aria-pressed={focusMode}
           >
@@ -529,6 +529,16 @@ function BacaQuranPageContent() {
                   </div>
 
                   <LanguageSelector />
+
+                  {!focusMode && <button
+                    type="button"
+                    onClick={() => { setFocusMode(true); setIsMobileControlsOpen(false); }}
+                    className="hidden max-[359px]:flex min-h-11 w-full items-center justify-center gap-2 rounded-[var(--radius-control)] border border-hairline bg-canvas-soft px-3 text-sm font-medium text-ink-primary"
+                    aria-label={t('Masuk mode fokus', 'Enter focus mode')}
+                  >
+                    <BookOpen className="h-4 w-4" aria-hidden="true" />
+                    {t('Mode Fokus', 'Focus mode')}
+                  </button>}
 
                   {/* Mode Tadabbur Toggles */}
                   <div className="space-y-2">

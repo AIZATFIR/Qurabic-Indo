@@ -90,6 +90,35 @@ test('focus mode leaves the reader and a compact header visible', async ({ page 
   await expect(page.getByRole('button', { name: 'Lompat Ayat' })).toBeVisible();
 });
 
+test('reader does not create horizontal page overflow on narrow phones', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto('/baca?surah=18', { waitUntil: 'domcontentloaded' });
+  await waitForReader(page);
+
+  for (const width of [320, 360]) {
+    await page.setViewportSize({ width, height: 740 });
+    const dimensions = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      document: document.documentElement.scrollWidth,
+      headerContent: document.querySelector('#reader-headbar > div')?.scrollWidth ?? 0,
+      headerViewport: document.querySelector('#reader-headbar > div')?.clientWidth ?? 0,
+    }));
+    expect(dimensions.document, `horizontal overflow at ${width}px`).toBeLessThanOrEqual(dimensions.viewport);
+    expect(dimensions.headerContent, `header controls overflow at ${width}px`).toBeLessThanOrEqual(dimensions.headerViewport);
+  }
+
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.getByRole('button', { name: 'Pengaturan Tampilan' }).click();
+  await page.getByRole('button', { name: 'Masuk mode fokus' }).click();
+  await expect(page.locator('[data-reader-focus="true"]')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Keluar dari mode fokus' })).toBeVisible();
+  const focusDimensions = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    document: document.documentElement.scrollWidth,
+  }));
+  expect(focusDimensions.document, 'horizontal overflow in narrow focus mode').toBeLessThanOrEqual(focusDimensions.viewport);
+});
+
 test('audio player can shrink to a small control and hide without stopping', async ({ page }) => {
   await mockQuranFoundationAudio(page);
   await mockVerseAudio(page, 1);
