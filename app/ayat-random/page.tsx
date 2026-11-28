@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useLanguage } from '@/lib/context/LanguageContext';
 import { RefreshCw, BookOpen, Volume2, Pause, Loader2, Copy, Check, ArrowLeft, ArrowRight, Layers, Type } from 'lucide-react';
 import Link from 'next/link';
@@ -57,6 +57,7 @@ export default function RandomAyahPage() {
   const currentEnglishTranslation = englishTranslation?.verseKey === currentVerseKey ? englishTranslation : null;
   const englishVerseText = currentEnglishTranslation?.status === 'available' ? currentEnglishTranslation.text : undefined;
   const englishTranslationStatus = currentEnglishTranslation?.status ?? (language === 'en' && ayah ? 'loading' : 'idle');
+  const missingWordMeaning = t('Makna kata belum tersedia dari sumber kata-per-kata.', 'Word gloss unavailable from the word-by-word source.');
   const currentSurahMeta = ayah ? getSurahByNumber(ayah.surahNumber) : undefined;
   const displayedSurahName = language === 'en'
     ? currentSurahMeta?.transliteration || ayah?.surahNameIndo || ''
@@ -98,7 +99,7 @@ export default function RandomAyahPage() {
     return () => { active = false; controller.abort(); };
   }, [language, currentVerseKey]);
 
-  async function fetchRandomAyah() {
+  const fetchRandomAyah = useCallback(async () => {
     // Stop any active audio playback immediately
     if (audioRef.current) {
       audioRef.current.pause();
@@ -133,10 +134,10 @@ export default function RandomAyahPage() {
           position: w.position || 1,
           arabic: w.arabic || '',
           transliteration: w.transliteration || '',
-          meaningIndo: w.meaningIndo || t('Makna kata belum tersedia dari sumber kata-per-kata.', 'Word gloss unavailable from the word-by-word source.'),
+          meaningIndo: typeof w.meaningIndo === 'string' ? w.meaningIndo : '',
           meaningEnglish: typeof w.meaningEnglish === 'string' && w.meaningEnglish.trim()
             ? w.meaningEnglish
-            : t('Makna kata belum tersedia dari sumber kata-per-kata.', 'Word gloss unavailable from the word-by-word source.'),
+            : '',
           audioUrl: w.audioUrl,
           charType: (w.charType === 'end' ? 'end' : 'word') as 'word' | 'end',
           rootLetters: w.rootLetters,
@@ -162,11 +163,11 @@ export default function RandomAyahPage() {
     } finally {
       setLoading(false);
     }
-  }
+  }, []);
 
   useEffect(() => {
-    fetchRandomAyah();
-  }, []);
+    void fetchRandomAyah();
+  }, [fetchRandomAyah]);
 
   const handleCopy = () => {
     if (!ayah) return;
@@ -508,7 +509,7 @@ export default function RandomAyahPage() {
                       fontSize={fontSize}
                       wordArabic={w.arabic}
                       transliteration={w.transliteration}
-                      meaningIndo={language === 'en' ? w.meaningEnglish : w.meaningIndo}
+                      meaningIndo={(language === 'en' ? w.meaningEnglish : w.meaningIndo) || missingWordMeaning}
                       posTag={w.posTag}
                       posDetail={w.posDetail}
                       matchedRootSlug={w.rootSlug}
@@ -549,7 +550,7 @@ export default function RandomAyahPage() {
                     showInlineMeaning={true}
                     wordArabic={w.arabic}
                     transliteration={w.transliteration}
-                    meaningIndo={language === 'en' ? w.meaningEnglish : w.meaningIndo}
+                    meaningIndo={(language === 'en' ? w.meaningEnglish : w.meaningIndo) || missingWordMeaning}
                     posTag={w.posTag}
                     posDetail={w.posDetail}
                     matchedRootSlug={w.rootSlug}
