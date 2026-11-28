@@ -64,6 +64,8 @@ test('about page links to distinct classical and broader Arabic lexicons', async
   await expect(page.getByRole('link', { name: 'Qabas · Birzeit University' })).toHaveAttribute('href', 'https://sina.birzeit.edu/qabas');
   await expect(page.getByRole('link', { name: 'QuranEnc · English translation audio' })).toHaveAttribute('href', 'https://quranenc.com/en/audio');
   await expect(page.getByText(/hak audio belum dikonfirmasi|audio ini belum dipakai Qurabic/i)).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Kemenag RI · Al-Qur’an Digital (Bimas Islam)' })).toHaveAttribute('href', 'https://bimasislam.kemenag.go.id/al-quran');
+  await expect(page.getByText(/audio yang disebut adalah tilawah, bukan narasi terjemahan/i)).toBeVisible();
   await expect(page.getByText(/Qurabic belum menyalin datanya/)).toBeVisible();
 });
 
