@@ -2,8 +2,8 @@
  * Qurabic Lexicon Quality & Invariant Audit Script
  * Command: npm run audit:lexicon
  * 
- * Implements PRD Section 38 & 39:
- * Audits quality levels (A, B, C, D) across all 4,832 QAC lemmas and verifies zero fake data.
+ * Measures Lane source-match status across QAC lemmas and separates particle counts.
+ * This script does not verify scholarly correctness, licensing, or absence of fabricated prose.
  */
 
 import { getQACAuthoritativeIndex } from '../../lib/morphology/qac-parser';
@@ -25,6 +25,9 @@ export function runLexiconQualityAudit() {
   let exactLemmaMatches = 0;
   let rootFallbackMatches = 0;
   let particlesNotApplicable = 0;
+  let particlesWithSource = 0;
+  let unresolvedParticles = 0;
+  let unresolvedNonParticles = 0;
 
   for (const lemma of allLemmas) {
     const records = qacIndex.recordsByLemma.get(lemma);
@@ -33,8 +36,13 @@ export function runLexiconQualityAudit() {
     const study = locKey ? getWordStudy(locKey) : getWordStudy(lemma);
     const status = study.lexical.status;
 
+    const hasSourceSense = status === 'verified' || status === 'source_excerpt_only';
     if (study.morphology.isParticle) {
       particlesNotApplicable++;
+      if (hasSourceSense) particlesWithSource++;
+      else unresolvedParticles++;
+    } else if (!hasSourceSense) {
+      unresolvedNonParticles++;
     }
 
     if (status === 'verified') {
@@ -62,22 +70,20 @@ export function runLexiconQualityAudit() {
   const coveragePercent = ((totalResolved / totalLemmas) * 100).toFixed(2);
 
   console.log(`\n• Total Unique QAC Lemmas       : ${totalLemmas}`);
-  console.log(`• Total Resolved Lexical Entries: ${totalResolved} (${coveragePercent}%)`);
+  console.log(`• Lemmas with Lane Sense         : ${totalResolved} (${coveragePercent}%)`);
   console.log(`  ├─ Exact Lemma Headwords      : ${exactLemmaMatches}`);
   console.log(`  └─ Root Fallback Headwords    : ${rootFallbackMatches}`);
-  console.log(`• Particles / Mabni (No Root)   : ${particlesNotApplicable}`);
-  console.log(`• Unresolved / Special Nouns    : ${levelD_NoSource}`);
+  console.log(`• QAC Particle / Mabni Lemmas   : ${particlesNotApplicable} (${particlesWithSource} with Lane senses)`);
+  console.log(`• Unresolved Lexical Entries    : ${levelD_NoSource} (${unresolvedParticles} particles, ${unresolvedNonParticles} non-particles)`);
 
-  console.log('\n--- QUALITY TIERS BREAKDOWN (PRD Section 39) ---');
-  console.log(`[Tier A] Verified Structured Senses : ${levelA_VerifiedSenses} (${((levelA_VerifiedSenses / totalLemmas) * 100).toFixed(2)}%)`);
-  console.log(`[Tier B] Verified Source Excerpt    : ${levelB_SourceExcerpt}`);
-  console.log(`[Tier C] Parser Review Required     : ${levelC_ParserReview}`);
-  console.log(`[Tier D] No Source / Harf Applicable: ${levelD_NoSource}`);
+  console.log('\n--- SOURCE MATCH STATUS ---');
+  console.log(`[Lane sense match]       : ${levelA_VerifiedSenses} (${((levelA_VerifiedSenses / totalLemmas) * 100).toFixed(2)}%)`);
+  console.log(`[Source excerpt only]    : ${levelB_SourceExcerpt}`);
+  console.log(`[Parser review required] : ${levelC_ParserReview}`);
+  console.log(`[No Lane sense]          : ${levelD_NoSource}`);
 
-  console.log('\n--- INVARIANT VERIFICATION ---');
-  console.log('✅ Invariant 1: Zero AI-generated classical citations');
-  console.log('✅ Invariant 2: Root ≠ Definition explicitly distinguished');
-  console.log('✅ Invariant 3: Particle Harf never assigned fake triliteral roots');
+  console.log('\n--- AUDIT SCOPE ---');
+  console.log('This audit measures lexical source-match statuses and particle flags. It does not establish scholarly correctness, rights, or completeness across other sources.');
   console.log('====================================================\n');
 
   return {
@@ -87,7 +93,11 @@ export function runLexiconQualityAudit() {
     levelA_VerifiedSenses,
     levelB_SourceExcerpt,
     levelC_ParserReview,
-    levelD_NoSource
+    levelD_NoSource,
+    particlesNotApplicable,
+    particlesWithSource,
+    unresolvedParticles,
+    unresolvedNonParticles
   };
 }
 
