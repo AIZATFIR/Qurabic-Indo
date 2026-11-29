@@ -17,3 +17,23 @@ test('offline download explains when server setup prevents syncing', async ({ pa
   await expect(syncAlert).toContainText('Offline sync is not enabled on the app server.');
   await expect(syncAlert).not.toContainText('The pack could not be downloaded.');
 });
+
+test('offline download retries a temporary rate limit before reporting the final response', async ({ page }) => {
+  let attempts = 0;
+  await page.route('**/api/content-sync', (route) => {
+    attempts += 1;
+    if (attempts === 1) {
+      return route.fulfill({ status: 429, headers: { 'Retry-After': '0' }, json: { error: 'Rate limited.' } });
+    }
+    return route.fulfill({
+      status: 503,
+      json: { error: 'Offline sync is not enabled.', code: 'EDGE_RATE_LIMIT_REQUIRED' },
+    });
+  });
+  await page.goto('/baca?surah=18', { waitUntil: 'domcontentloaded' });
+  await page.getByRole('button', { name: 'Pengaturan Tampilan' }).click();
+  await page.getByRole('button', { name: 'Simpan semua surah' }).click();
+
+  await expect.poll(() => attempts).toBe(2);
+  await expect(page.locator('p[role="alert"]')).toContainText('Sinkronisasi offline belum diaktifkan');
+});

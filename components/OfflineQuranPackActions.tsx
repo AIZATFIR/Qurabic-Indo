@@ -47,6 +47,9 @@ function syncErrorMessage(
   if (message.includes('not configured')) {
     return t('Sinkronisasi offline belum diaktifkan pada server aplikasi.', 'Offline sync is not enabled on the app server.');
   }
+  if (message.includes('rate limited')) {
+    return t('Server sedang membatasi unduhan. Coba lagi sebentar.', 'The server is limiting downloads. Please try again shortly.');
+  }
   if (message.includes('Connect to the internet')) {
     return t('Hubungkan perangkat ke internet untuk mengunduh atau memperbarui paket.', 'Connect to the internet to download or update the pack.');
   }

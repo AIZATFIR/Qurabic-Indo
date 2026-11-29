@@ -49,6 +49,36 @@ test('ayah search starts the selected recitation in its compact player', async (
   await expect(page.getByRole('button', { name: 'Jeda', exact: true })).toBeVisible();
 });
 
+test('ayah search plays a verse in another surah from the original tap', async ({ page }) => {
+  await mockQuranFoundationAudio(page);
+  const fulfillAudio = (route: Route) => route.fulfill({
+    status: 200,
+    headers: { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'audio/wav' },
+    body: silentWav(60),
+  });
+  await page.route('**/verses.quran.com/Alafasy/mp3/*.mp3', fulfillAudio);
+  await page.route('**/audio.qurancdn.com/Alafasy/mp3/*.mp3', fulfillAudio);
+  await page.route('**/api/search/ayah**', route => route.fulfill({
+    status: 200,
+    json: { results: [{
+      surah: 18,
+      ayah: 1,
+      arabic: 'الْحَمْدُ لِلَّهِ الَّذِي أَنْزَلَ عَلَىٰ عَبْدِهِ الْكِتَابَ',
+      translationId: 'Segala puji bagi Allah yang telah menurunkan Kitab kepada hamba-Nya.',
+      surahName: 'Al-Kahf',
+      surahNameEnglish: 'Al-Kahf',
+    }] },
+  }));
+  await page.goto('/cari?q=Allah', { waitUntil: 'domcontentloaded' });
+  const playButton = page.getByRole('button', { name: 'Putar Al-Kahf ayat 1', exact: true });
+  await expect(playButton).toBeVisible({ timeout: 15000 });
+  await playButton.click();
+  const player = page.getByRole('complementary', { name: 'Pemutar audio Al-Qur’an' });
+  await expect(player).toBeVisible();
+  await expect(player.getByRole('button', { name: 'Jeda', exact: true })).toBeVisible({ timeout: 15000 });
+  await expect(player.getByText('18:1', { exact: true })).toBeVisible();
+});
+
 test('ayah search appends later pages and retries without losing the first page', async ({ page }) => {
   const firstPage = Array.from({ length: 30 }, (_, index) => ({
     surah: 2,

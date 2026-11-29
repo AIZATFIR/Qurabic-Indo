@@ -21,6 +21,8 @@ import { consumeQuranSnapshotStream } from './quran-snapshot-stream';
 import { SURAH_LIST } from '../data/surah-list';
 
 const MAX_SYNC_PAGES = 100;
+const MAX_CONTENT_SYNC_RATE_LIMIT_RETRIES = 2;
+const CONTENT_SYNC_RATE_LIMIT_WAIT_MS = 65_000;
 // Refresh a day early so an active, connected reader stays inside the source's weekly sync window.
 const MAX_OFFLINE_AGE_MS = 6 * 24 * 60 * 60 * 1000;
 const QURAN_RESOURCE_COUNTS = {
@@ -69,14 +71,53 @@ export interface OfflineSyncResult {
   lastSuccessfulSyncAt: string;
 }
 
-async function requestContentSync(payload: Record<string, string>, signal?: AbortSignal): Promise<Record<string, unknown>> {
-  const response = await fetch('/api/content-sync', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-    body: JSON.stringify(payload),
-    cache: 'no-store',
-    signal,
+function getRateLimitWaitMs(retryAfter: string | null): number {
+  if (retryAfter) {
+    const seconds = Number(retryAfter);
+    if (Number.isFinite(seconds) && seconds >= 0) return seconds * 1_000;
+    const retryAt = Date.parse(retryAfter);
+    if (Number.isFinite(retryAt)) return Math.max(0, retryAt - Date.now());
+  }
+  return CONTENT_SYNC_RATE_LIMIT_WAIT_MS;
+}
+
+function waitForContentSyncRetry(delayMs: number, signal?: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(new DOMException('Offline Quran sync cancelled', 'AbortError'));
+      return;
+    }
+    const timer = setTimeout(() => {
+      signal?.removeEventListener('abort', abort);
+      resolve();
+    }, delayMs);
+    const abort = () => {
+      clearTimeout(timer);
+      signal?.removeEventListener('abort', abort);
+      reject(new DOMException('Offline Quran sync cancelled', 'AbortError'));
+    };
+    signal?.addEventListener('abort', abort, { once: true });
+    if (signal?.aborted) abort();
   });
+}
+
+async function requestContentSync(payload: Record<string, string>, signal?: AbortSignal): Promise<Record<string, unknown>> {
+  let response: Response;
+  for (let attempt = 0; ; attempt += 1) {
+    response = await fetch('/api/content-sync', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(payload),
+      cache: 'no-store',
+      signal,
+    });
+    if (response.status !== 429) break;
+    if (attempt >= MAX_CONTENT_SYNC_RATE_LIMIT_RETRIES) {
+      throw new Error('Quran sync is rate limited. Wait before trying again.');
+    }
+    await response.body?.cancel().catch(() => undefined);
+    await waitForContentSyncRetry(getRateLimitWaitMs(response.headers.get('Retry-After')), signal);
+  }
 
   let data: unknown;
   try {
