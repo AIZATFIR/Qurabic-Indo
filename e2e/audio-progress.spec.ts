@@ -72,7 +72,7 @@ test('audio progress stays continuous between media updates and freezes when pau
     if (!fill) throw new Error('Audio progress fill is missing');
     const samples: Array<{ time: number; value: number }> = [];
     const startedAt = performance.now();
-    return await new Promise<{ frames: number; first: number; last: number; backwards: number; largestStep: number; longestStallMs: number }>((resolve) => {
+    return await new Promise<{ frames: number; first: number; last: number; backwards: number; progressDrift: number; longestStallMs: number }>((resolve) => {
       const sample = () => {
         const transform = new DOMMatrixReadOnly(getComputedStyle(fill).transform);
         samples.push({ time: performance.now(), value: transform.a });
@@ -81,6 +81,10 @@ test('audio progress stays continuous between media updates and freezes when pau
           return;
         }
         const steps = samples.slice(1).map((sample, index) => sample.value - samples[index].value);
+        const first = samples[0];
+        const last = samples.at(-1);
+        const actualProgress = (last?.value ?? 0) - (first?.value ?? 0);
+        const expectedProgress = ((last?.time ?? 0) - (first?.time ?? 0)) / 8_000;
         let longestStallMs = 0;
         let stallStartedAt = samples[0]?.time;
         for (let index = 1; index < samples.length; index++) {
@@ -95,7 +99,7 @@ test('audio progress stays continuous between media updates and freezes when pau
           first: samples[0]?.value ?? 0,
           last: samples.at(-1)?.value ?? 0,
           backwards: steps.filter((step) => step < -0.00001).length,
-          largestStep: Math.max(0, ...steps),
+          progressDrift: Math.abs(actualProgress - expectedProgress),
           longestStallMs,
         });
       };
@@ -105,7 +109,7 @@ test('audio progress stays continuous between media updates and freezes when pau
   expect(playingFrames.frames).toBeGreaterThan(30);
   expect(playingFrames.last).toBeGreaterThan(playingFrames.first);
   expect(playingFrames.backwards).toBe(0);
-  expect(playingFrames.largestStep).toBeLessThan(0.01);
+  expect(playingFrames.progressDrift, JSON.stringify(playingFrames)).toBeLessThan(0.01);
   expect(playingFrames.longestStallMs).toBeLessThan(250);
 
   await page.getByRole('button', { name: /Jeda Tilawah/ }).click();
