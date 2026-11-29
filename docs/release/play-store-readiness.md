@@ -1,6 +1,14 @@
 # Play Store readiness
 
-Status ini mencatat bukti dari repository pada 28 November 2026. Ia bukan pernyataan bahwa aplikasi sudah siap dipublikasikan.
+Status ini mencatat bukti dari repository sampai 30 November 2026. Ia bukan pernyataan bahwa aplikasi sudah siap dipublikasikan.
+
+## Revalidasi terbaru (30 November 2026, setelah `3a53c79`)
+
+- Commit `3a53c79` sudah berada di `origin/main`; pemeriksaan GitHub menunjukkan Vercel `success`. Playwright pada production lulus 4/4 untuk pemulihan hero foto meski preferensi layout lama tersimpan, kartu beranda, tampilan mobile, dan keterangan audio terjemahan. Tes hasil pencarian yang memulai tilawah di pemutar ringkas lulus 1/1.
+- Build Next.js production lokal dan `tsc --noEmit` lulus. Build menghasilkan 22/22 halaman statis; ada satu warning `<img>` lama di `VideoCard.tsx`. Smoke test Chromium pada production mendekode tilawah manusia Al-Afasy dari `verses.quran.com`. Ini bukan verifikasi speaker Android.
+- Pilihan handsfree terjemahan yang tidak tersedia kini disembunyikan; UI hanya memberi keterangan singkat bahwa rekaman manusia belum tersedia. Tidak ada suara sintetis yang digunakan.
+- `:app:assembleRelease` lulus pada Android Gradle dengan satu worker; hanya satu dari 152 task perlu dijalankan ulang. Artefak APK yang tersedia adalah unsigned, berukuran 18.847.678 byte, dengan `com.qurabic.indo`, version code `1`, version name `1.0.0`, min SDK `24`, dan target SDK `36`. AAB lokal bertanggal 28 November masih unsigned.
+- Variabel keystore/password/alias dan version code masih tidak tersedia; `adb devices -l` tidak menemukan perangkat. Belum ada AAB siap unggah atau bukti install/offline/audio di perangkat Android. Status sumber/Quran Foundation dan deklarasi Play Console tetap mengikuti gerbang yang dicatat di bawah.
 
 ## Revalidasi terbaru (29 November 2026)
 
