@@ -2,6 +2,11 @@
 
 Status ini mencatat bukti dari repository sampai 30 November 2026. Ia bukan pernyataan bahwa aplikasi sudah siap dipublikasikan.
 
+## Revalidasi terbaru (30 November 2026, setelah `eebc33d`)
+
+- Vercel berstatus `success`. Tes kualitas data lulus; Playwright pada production lulus 1/1 untuk tiga ringkasan akar bilingual, ejaan root Arab pada halaman, dan tautan QAC yang tepat. Ringkasan baru ditulis sebagai metadata terpisah; file dataset QAC yang diunduh tidak diubah. Sumber: [م ر أ](https://corpus.quran.com/qurandictionary.jsp?q=mrA), [ه أ ت](https://corpus.quran.com/qurandictionary.jsp?q=hAt), dan [د س و](https://corpus.quran.com/qurandictionary.jsp?q=dsw).
+- Gerbang native masih terbuka: upload signing/version code belum tersedia, tidak ada perangkat Android untuk tes, dan API produksi katalog qari, pencarian English, serta Content Sync masih harus melewati WAF. AAB lama yang unsigned bukan artefak rilis.
+
 ## Revalidasi terbaru (30 November 2026, setelah `9907f2d`)
 
 - Commit `9907f2d` berstatus Vercel `success`. Pemeriksaan Playwright pada deployment lulus 4/4 untuk foto hero beranda, tata letak klasik, kartu akar, dan respons English/mobile. Smoke check media production mendekode tilawah manusia Al-Afasy dari `verses.quran.com` (respons ayat aktif HTTP 206) dan memastikan audio terjemahan tanpa izin tetap tersembunyi dengan pemberitahuan singkat. Pemeriksa sumber mencatat URL pada event `playing`, bukan URL prefetch ayat berikutnya. Ini belum membuktikan audio di perangkat Android.
