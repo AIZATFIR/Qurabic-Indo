@@ -4,7 +4,7 @@ Status: draf berbasis inspeksi kode, belum untuk dikirim. Google Play meminta de
 
 ## Pemeriksaan artefak lokal
 
-Pada 28 November 2026, APK release unsigned dibangun tanpa ID AdMob. DEX-nya tidak memuat paket Firebase, Analytics, Crashlytics, Google Ads, atau UMP; manifest-nya hanya meminta internet, status jaringan, dan wake lock. Pemeriksaan kode aktif pada `app`, `components`, `lib/api`, `lib/audio`, dan `lib/offline` juga tidak menemukan integrasi analytics/telemetry. Temuan ini hanya mencakup artefak lokal: aplikasi memuat UI dari Vercel melalui WebView, jadi bundle production, permintaan jaringan nyata, penyimpanan log Vercel, dan peran pemroses penyedia tetap harus diperiksa sebelum formulir Data safety diajukan.
+Pada 30 November 2026, APK release unsigned dibangun tanpa ID AdMob. `aapt dump permissions` pada APK 18.847.678 byte menunjukkan `INTERNET`, `ACCESS_NETWORK_STATE`, `WAKE_LOCK`, dan satu permission receiver internal bernama `com.qurabic.indo.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. Tidak ada permission lokasi, kamera, mikrofon, penyimpanan eksternal, atau advertising ID pada artefak ini. Audit DEX sebelumnya tidak menemukan paket Firebase, Analytics, Crashlytics, Google Ads, atau UMP. Pemeriksaan kode aktif pada `app`, `components`, `lib/api`, `lib/audio`, dan `lib/offline` juga tidak menemukan integrasi analytics/telemetry. Temuan ini hanya mencakup APK lokal yang unsigned dan tanpa AdMob: aplikasi memuat UI dari Vercel melalui WebView, jadi bundle production, permintaan jaringan nyata, penyimpanan log Vercel, dan peran pemroses penyedia tetap harus diperiksa sebelum formulir Data safety diajukan.
 
 ## Alur yang terlihat di kode
 

@@ -9,6 +9,7 @@ Status ini mencatat bukti dari repository sampai 30 November 2026. Ia bukan pern
 - Build Next.js lokal lulus dengan batas heap 1,5 GB; TypeScript dan ESLint pada file perubahan lulus. Ada satu warning `<img>` lama di `VideoCard.tsx`.
 - Status audio publik kini hanya menyatakan rekaman terjemahan manusia belum tersedia; opsi yang tak dapat dipakai tidak tampil dan tidak ada TTS. QAC gloss tambahan untuk tiga akar masih berupa perubahan lokal, lulus uji halaman bilingual, tetapi belum dirilis sambil menunggu klarifikasi hak pakai.
 - Pemeriksaan ulang Android tetap menemukan seluruh variabel signing, version code, QF production, dan WAF tidak tersedia; `adb devices -l` kosong. AAB 18.135.982 byte bertanggal 28 November dan APK release unsigned bukan artefak siap unggah.
+- Audit ulang `aapt dump permissions` pada APK release unsigned menemukan hanya `INTERNET`, `ACCESS_NETWORK_STATE`, `WAKE_LOCK`, serta permission receiver internal; tidak ada permission storage eksternal atau `AD_ID`. Ini membantu inventaris Data safety, tetapi APK ini belum bertanda tangan dan belum merepresentasikan build Play Store final dengan iklan.
 
 ## Revalidasi terbaru (30 November 2026, setelah `3a53c79`)
 
