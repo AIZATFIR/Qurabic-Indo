@@ -2,6 +2,13 @@
 
 Status ini mencatat bukti dari repository sampai 30 November 2026. Ia bukan pernyataan bahwa aplikasi sudah siap dipublikasikan.
 
+## Revalidasi terbaru (30 November 2026, setelah `02692ee`)
+
+- Commit aplikasi `02692ee` sudah masuk `origin/main`; status Vercel `success`. Playwright pada production lulus untuk hero foto pada layout Minimal dan pemberitahuan rekaman audio manusia yang ringkas. `real-media-smoke.cjs` mendekode tilawah Al-Afasy di Chromium production; ini membuktikan jalur browser, belum speaker Android.
+- TypeScript dan ESLint pada file perubahan lulus. Uji fallback audio di Chromium lokal juga lulus.
+- Persyaratan Google Play terbaru yang diverifikasi tetap meminta aplikasi baru dan update menargetkan Android 16 / API 36 sejak 31 Agustus 2026; konfigurasi Android proyek saat ini menargetkan SDK 36. Referensi: [target API Google Play](https://developer.android.com/google/play/requirements/target-sdk).
+- Status rilis native belum berubah: AAB lokal terakhir masih unsigned, variabel upload signing dan version code tidak ada, tidak ada perangkat terhubung, kredensial Quran Foundation production belum ada, dan gate edge rate limit belum diaktifkan. Jangan unggah artefak lokal tersebut.
+
 ## Revalidasi terbaru (30 November 2026, setelah `68e3923` dan `767a489`)
 
 - App commit `68e3923` dan dokumentasi commit `767a489` sudah berada di `origin/main`; keduanya mendapat status Vercel `success`.
