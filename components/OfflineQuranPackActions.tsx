@@ -209,7 +209,9 @@ export default function OfflineQuranPackActions() {
     }
   };
 
-  const progressLabel = progress?.phase === 'snapshot'
+  const progressLabel = progress?.phase === 'rate-limit'
+    ? t('Menunggu batas permintaan sebelum mencoba lagi…', 'Waiting for the rate limit before retrying…')
+    : progress?.phase === 'snapshot'
     ? progress.resourceGroup === 'quran_core'
       ? t('Menyimpan teks Al-Qur’an…', 'Saving Quran text…')
       : progress.resourceGroup === 'recitations'

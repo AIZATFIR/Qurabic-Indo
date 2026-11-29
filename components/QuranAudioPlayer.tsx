@@ -196,7 +196,7 @@ export default function QuranAudioPlayer({ audio, surahNameIndo, surahNameArabic
           <p className="truncate text-sm font-semibold" title={surahNameArabic}>{surahDisplayName} · {t('Ayat', 'Verse')} {currentAyah || 1}/{totalAyahs}</p>
           <p className="truncate text-xs text-ink-secondary" aria-live="polite">
             {isReadingTranslation
-              ? language === 'en' ? t('Terjemahan bahasa Inggris · rekaman manusia', 'English translation · human recording') : t('Terjemahan Indonesia · rekaman manusia', 'Indonesian translation · human recording')
+              ? language === 'en' ? t('Terjemahan Inggris', 'English translation') : t('Terjemahan Indonesia', 'Indonesian translation')
               : language === 'en' ? currentQariMeta.nameEnglish : currentQariMeta.name}
             {' · '}{formatTime(audio.currentTime)} / {formatTime(audio.duration)}
           </p>
@@ -252,7 +252,7 @@ export default function QuranAudioPlayer({ audio, surahNameIndo, surahNameArabic
               </>}
             </select>
           </label>
-          {!HUMAN_TRANSLATION_AUDIO_ENABLED && <p role="status" className="mt-2 text-sm text-ink-secondary">{t('Audio terjemahan manusia tidak tersedia.', 'Translation audio unavailable.')}</p>}
+          {!HUMAN_TRANSLATION_AUDIO_ENABLED && <p role="status" className="mt-2 text-sm text-ink-secondary">{t('Rekaman manusia tidak tersedia.', 'No human recording.')}</p>}
           {currentTranslationUnavailable && HUMAN_TRANSLATION_AUDIO_ENABLED && <p role="status" className="mt-2 text-sm text-ink-secondary">{t('Audio terjemahan ayat ini tidak tersedia.', 'Translation audio unavailable for this verse.')}</p>}
         </div>
         {settingsOpen && <div className="space-y-3 border-t border-hairline px-3 py-3">

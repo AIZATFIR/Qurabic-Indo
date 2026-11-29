@@ -61,7 +61,7 @@ interface SyncEnvelope {
 }
 
 export interface OfflineSyncProgress {
-  phase: 'sync' | 'snapshot';
+  phase: 'sync' | 'snapshot' | 'rate-limit';
   page?: number;
   resourceGroup?: string;
 }
@@ -101,7 +101,12 @@ function waitForContentSyncRetry(delayMs: number, signal?: AbortSignal): Promise
   });
 }
 
-async function requestContentSync(payload: Record<string, string>, signal?: AbortSignal): Promise<Record<string, unknown>> {
+async function requestContentSync(
+  payload: Record<string, string>,
+  page: number,
+  onProgress?: (progress: OfflineSyncProgress) => void,
+  signal?: AbortSignal,
+): Promise<Record<string, unknown>> {
   let response: Response;
   for (let attempt = 0; ; attempt += 1) {
     response = await fetch('/api/content-sync', {
@@ -116,7 +121,9 @@ async function requestContentSync(payload: Record<string, string>, signal?: Abor
       throw new Error('Quran sync is rate limited. Wait before trying again.');
     }
     await response.body?.cancel().catch(() => undefined);
+    onProgress?.({ phase: 'rate-limit', page });
     await waitForContentSyncRetry(getRateLimitWaitMs(response.headers.get('Retry-After')), signal);
+    onProgress?.({ phase: 'sync', page });
   }
 
   let data: unknown;
@@ -435,7 +442,7 @@ async function runOfflineQuranContentSync(
       if (!bootstrap && page === 1) request.sync_token = checkpoint!.syncToken;
       if (cursor) request.cursor = cursor;
 
-      const payload = await requestContentSync(request, signal);
+      const payload = await requestContentSync(request, page, onProgress, signal);
       const envelope = getEnvelope(payload);
       const mutations = Array.isArray(envelope.mutations) ? envelope.mutations : [];
       if (signal?.aborted) throw new DOMException('Offline Quran sync cancelled', 'AbortError');

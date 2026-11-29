@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { DEFAULT_TRANSLATION_VOICE_MODE, getAudioCandidateUrls, getTranslationAudioCandidateUrls, getFirstAudioTrack, getNextAudioTrack, isHumanTranslationAvailable, AVAILABLE_QARIS, QariMeta, TranslationVoiceMode, TRANSLATION_VOICE_OPTIONS, TranslationVoiceOption, AudioTrack, TranslationAudioLanguage, AUDIO_STARTUP_TIMEOUT_MS, shouldRepeatVerse, VerseRepeatCount, isQuranFoundationAudioUrl, shouldUseOfficialQuranFoundationAudio } from '../api/audio';
 import { getQuranFoundationRecitationAudioUrl } from '../offline/quran-content-store';
-import { getCachedAudioUrl, getStoredAudioUrl, preloadNextAudioTrack, waitForPreloadedAudioUrl } from '../audio/audio-preloader';
+import { getCachedAudioUrl, getStoredAudioUrl, preloadNextAudioTrack } from '../audio/audio-preloader';
 import { getAudioProgress, getMonotonicAudioProgress, interpolateAudioProgress, shouldPublishAudioTime } from '../audio/smooth-progress';
 import { registerQuranAudio } from '../audio/active-audio-registry';
 
@@ -260,8 +260,9 @@ export function useQuranAudio({ surahNumber, totalAyahs, autoScroll = true, getA
       const candidateIndex = index;
       const candidateUrl = candidates[candidateIndex];
       let source = getCachedAudioUrl(candidateUrl);
-      if (!source) source = await waitForPreloadedAudioUrl(candidateUrl, 1200);
-      if (!source) source = await getStoredAudioUrl(candidateUrl);
+      // On mobile, keep play() in the original user gesture while online. Async cache
+      // lookups can outlive that gesture and cause WebView/Safari to reject playback.
+      if (!source && !navigator.onLine) source = await getStoredAudioUrl(candidateUrl);
       if (!isCurrent() || candidateIndex !== index || !wantsPlaybackRef.current) return;
       audio.src = source || candidateUrl;
       audio.load();

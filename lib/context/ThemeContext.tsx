@@ -21,7 +21,7 @@ const ThemeContext = createContext<ThemeContextValue>({
 
 const STORAGE_KEY = 'qurabic_theme_preference';
 // Restore the photo-led interface once; later choices in this version persist normally.
-const LAYOUT_STORAGE_KEY = 'qurabic_layout_preference_v4';
+const LAYOUT_STORAGE_KEY = 'qurabic_layout_preference_v5';
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<ThemeType>('blend');
