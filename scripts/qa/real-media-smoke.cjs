@@ -8,7 +8,7 @@ const assert = require('node:assert/strict');
 const base = process.env.QA_BASE_URL || 'http://localhost:3000';
 
 (async () => {
-  const browser = await chromium.launch({ headless: true, args: ['--autoplay-policy=no-user-gesture-required'] });
+  const browser = await chromium.launch({ headless: true });
   try {
     const context = await browser.newContext();
     await context.addInitScript(() => {
