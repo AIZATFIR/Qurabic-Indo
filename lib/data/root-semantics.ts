@@ -30,6 +30,7 @@ export function getQbqRootEntry(rootArabic: string): QBQRootItem | undefined {
 
 export interface RootSemanticProfile {
   titleIndo: string;
+  rootArabicDisplay?: string;
   coreMeaning: string;
   coreMeaningEnglish?: string;
   classicalArabicExcerpt?: string;
@@ -42,10 +43,10 @@ export interface RootSemanticProfile {
     url: string;
     noteIndonesian: string;
     noteEnglish: string;
-    relatedSourceName: string;
-    relatedSourceUrl: string;
-    relatedSourceLabelIndonesian: string;
-    relatedSourceLabelEnglish: string;
+    relatedSourceName?: string;
+    relatedSourceUrl?: string;
+    relatedSourceLabelIndonesian?: string;
+    relatedSourceLabelEnglish?: string;
   };
 }
 
@@ -1036,7 +1037,54 @@ export function getRootSemanticProfile(rootBw: string, rootArabic?: string): Roo
           relatedSourceLabelEnglish: 'Lane · Part 8, p. 3030',
         },
       }
-    : cleanBw === 'l-A-l-A' || dashedId === 'l-A-l-A'
+    : cleanBw === 'm-r-A' || dashedId === 'm-r-A'
+      ? {
+          titleIndo: 'Perempuan, istri, dan laki-laki',
+          rootArabicDisplay: 'م ر أ',
+          coreMeaning: 'Quranic Arabic Corpus mencatat 38 kemunculan dalam enam bentuk di bawah م ر أ. Glos bentuknya mencakup “perempuan/istri”, “laki-laki/orang”, serta satu kata sifat yang diterjemahkan “mudah”. Ini ringkasan bentuk korpus, bukan satu definisi akar.',
+          coreMeaningEnglish: 'The Quranic Arabic Corpus lists 38 occurrences across six forms under م ر أ. Its form glosses include “wife/woman,” “man/person,” and one adjective translated “ease.” This summarizes the corpus forms, not a single root definition.',
+          contextualNote: 'The Quranic Arabic Corpus supplies brief word-form glosses; meanings vary by form. No shared root philosophy is inferred.',
+          meaningsIndonesian: ['Perempuan atau istri', 'Laki-laki atau orang', 'Satu kata sifat dengan glos “mudah”'],
+          meaningSource: {
+            id: 'qac' as const,
+            name: 'Quranic Arabic Corpus',
+            url: 'https://corpus.quran.com/qurandictionary.jsp?q=mrA',
+            noteIndonesian: 'Ringkasan ini mengikuti glos per bentuk dari QAC; bukan definisi kamus klasik atau satu makna dasar yang disimpulkan untuk seluruh akar.',
+            noteEnglish: 'This summary follows QAC’s word-form glosses; it is not a classical dictionary entry or an inferred single core meaning for the root.',
+          },
+        }
+      : cleanBw === 'h-A-t' || dashedId === 'h-A-t'
+        ? {
+            titleIndo: 'Membawa / Mengemukakan',
+            rootArabicDisplay: 'ه أ ت',
+            coreMeaning: 'Quranic Arabic Corpus mencatat هَاتُوا sebagai verba Form I dengan glos “bawa” atau “kemukakan” pada empat ayat.',
+            coreMeaningEnglish: 'The Quranic Arabic Corpus lists هَاتُوا as a Form I verb, glossed “bring” or “bring forth,” in four Quranic occurrences.',
+            contextualNote: 'This is a brief corpus reading of the Quranic form, not a full dictionary entry for the root.',
+            meaningsIndonesian: ['Bawa', 'Kemukakan'],
+            meaningSource: {
+              id: 'qac' as const,
+              name: 'Quranic Arabic Corpus',
+              url: 'https://corpus.quran.com/qurandictionary.jsp?q=hAt',
+              noteIndonesian: 'Glos singkat QAC merujuk pada bentuk هَاتُوا yang tercatat dalam ayat; ini bukan uraian lengkap makna akar di luar korpus.',
+              noteEnglish: 'QAC’s brief gloss refers to the Quranic form هَاتُوا; it is not a full account of the root beyond the corpus.',
+            },
+          }
+        : cleanBw === 'd-s-w' || dashedId === 'd-s-w'
+          ? {
+              titleIndo: 'Mengubur',
+              coreMeaning: 'Quranic Arabic Corpus mencatat satu pemakaian verba دَسَّىٰ pada akar د س و dan memberi glos “mengubur” (QS 91:10).',
+              coreMeaningEnglish: 'The Quranic Arabic Corpus records one occurrence of the verb دَسَّىٰ under root د س و and glosses it “bury” (91:10).',
+              contextualNote: 'This describes the single Quranic form listed by QAC; it does not establish a complete dictionary definition of the root.',
+              meaningsIndonesian: ['Mengubur'],
+              meaningSource: {
+                id: 'qac' as const,
+                name: 'Quranic Arabic Corpus',
+                url: 'https://corpus.quran.com/qurandictionary.jsp?q=dsw',
+                noteIndonesian: 'Sumber memberi glos singkat untuk satu bentuk Al-Qur’an; makna ini dibatasi pada pemakaian yang tercatat.',
+                noteEnglish: 'The source gives a brief gloss for one Quranic form; this meaning is limited to the recorded occurrence.',
+              },
+            }
+          : cleanBw === 'l-A-l-A' || dashedId === 'l-A-l-A'
       ? {
           titleIndo: 'Mutiara',
           coreMeaning: 'Dalam Al-Qur’an, akar empat huruf ini muncul sebagai nomina لُؤْلُؤ (mutiara), enam kali. Tidak ada kata kerja dari akar ini dalam korpus Al-Qur’an.',

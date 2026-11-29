@@ -708,8 +708,8 @@ export function getCanonicalRootDetail(slug: string, options: { includeOccurrenc
 
   return {
     id: matchedRoot.id,
-    rootArabic: matchedRoot.rootArabic,
-    rootArabicJoined: matchedRoot.rootArabicJoined,
+    rootArabic: semanticProfile?.rootArabicDisplay || matchedRoot.rootArabic,
+    rootArabicJoined: semanticProfile?.rootArabicDisplay?.replace(/\s+/g, '') || matchedRoot.rootArabicJoined,
     rootLatin: matchedRoot.rootLatin,
     titleIndo: semanticProfile?.titleIndo || cleanTitle,
     coreMeaning: semanticProfile?.coreMeaning || '',

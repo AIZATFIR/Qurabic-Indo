@@ -1,0 +1,41 @@
+import { expect, test } from '@playwright/test';
+
+const qacRootExamples = [
+  {
+    slug: 'm-r-A',
+    arabic: 'م ر أ',
+    english: 'The Quranic Arabic Corpus lists 38 occurrences across six forms under م ر أ.',
+    indonesian: 'Quranic Arabic Corpus mencatat 38 kemunculan dalam enam bentuk di bawah م ر أ.',
+    source: 'https://corpus.quran.com/qurandictionary.jsp?q=mrA',
+  },
+  {
+    slug: 'h-A-t',
+    arabic: 'ه أ ت',
+    english: 'The Quranic Arabic Corpus lists هَاتُوا as a Form I verb',
+    indonesian: 'Quranic Arabic Corpus mencatat هَاتُوا sebagai verba Form I',
+    source: 'https://corpus.quran.com/qurandictionary.jsp?q=hAt',
+  },
+  {
+    slug: 'd-s-w',
+    arabic: 'د س و',
+    english: 'The Quranic Arabic Corpus records one occurrence of the verb دَسَّىٰ',
+    indonesian: 'Quranic Arabic Corpus mencatat satu pemakaian verba دَسَّىٰ',
+    source: 'https://corpus.quran.com/qurandictionary.jsp?q=dsw',
+  },
+];
+
+test('roots without a Lane entry show their bilingual Quranic Arabic Corpus reading and source', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('qurabic_language', 'en'));
+
+  for (const root of qacRootExamples) {
+    await page.goto(`/akar/${root.slug}`, { waitUntil: 'domcontentloaded' });
+    await expect(page.getByText(root.arabic, { exact: true }).first()).toBeVisible();
+    await expect(page.getByText(root.english, { exact: false })).toBeVisible();
+    const sourceLink = page.getByRole('link', { name: 'Open source · Quranic Arabic Corpus' });
+    await expect(sourceLink).toHaveAttribute('href', root.source);
+
+    await page.getByRole('combobox', { name: 'Language' }).selectOption('id');
+    await expect(page.getByText(root.indonesian, { exact: false })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Buka sumber · Quranic Arabic Corpus' })).toHaveAttribute('href', root.source);
+  }
+});

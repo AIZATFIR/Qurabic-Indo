@@ -5,7 +5,7 @@ import { ROOT_DATABASE } from './roots';
 
 // These roots had only a generated occurrence-count sentence in the root data.
 // They must not present that sentence as a lexical definition.
-const rootsWithoutIndexedDefinition = ['r-A-y', 'm-r-A', 'm-l-A', 'f-A-y', 'm-A-y'];
+const rootsWithoutIndexedDefinition = ['r-A-y', 'm-l-A', 'f-A-y', 'm-A-y'];
 
 for (const rootId of rootsWithoutIndexedDefinition) {
   const root = getCanonicalRootDetail(rootId);
@@ -53,6 +53,21 @@ const maunProfile = getRootSemanticProfile('m-E-n', 'م ع ن');
 assert.ok(maunProfile?.coreMeaningEnglish?.includes('small kindnesses'), 'Root م ع ن should use the cited gloss for مَاعُون');
 assert.ok(maunProfile?.coreMeaning.includes('kebaikan kecil'), 'Root م ع ن should have a readable Indonesian gloss');
 assert.equal(maunProfile?.meaningSource?.url, 'https://corpus.quran.com/qurandictionary.jsp?q=mEn');
+
+for (const root of [
+  { id: 'm-r-A', arabic: 'م ر أ', url: 'https://corpus.quran.com/qurandictionary.jsp?q=mrA', expected: /perempuan|istri|laki-laki|orang/i },
+  { id: 'h-A-t', arabic: 'ه أ ت', url: 'https://corpus.quran.com/qurandictionary.jsp?q=hAt', expected: /bawa|kemukakan/i },
+  { id: 'd-s-w', arabic: 'د س و', url: 'https://corpus.quran.com/qurandictionary.jsp?q=dsw', expected: /mengubur/i },
+]) {
+  const profile = getRootSemanticProfile(root.id, root.arabic);
+  assert.ok(profile?.coreMeaningEnglish, `Root ${root.id} should use a cited Quranic Arabic Corpus gloss`);
+  assert.match(profile?.coreMeaning || '', root.expected, `Root ${root.id} should have a clear Indonesian summary`);
+  assert.equal(profile?.meaningSource?.url, root.url, `Root ${root.id} should link to its exact corpus entry`);
+  const rootDetail = getCanonicalRootDetail(root.id, { includeOccurrences: false });
+  assert.equal(rootDetail?.rootArabic, root.arabic, `Root ${root.id} should display the Arabic spelling used by its corpus source`);
+  assert.equal(rootDetail?.coreMeaning, profile?.coreMeaning, `Root ${root.id} should render the same sourced Indonesian summary`);
+  assert.equal(rootDetail?.meaningSource?.url, root.url, `Root ${root.id} should preserve its source link in root detail`);
+}
 
 assert.equal(getQbqRootEntry('ا ل ه')?.meaningEn.startsWith('Allah ('), true, 'Alif in the corpus root should match the hamza-on-alif spelling in the sourced QBQ gloss');
 
