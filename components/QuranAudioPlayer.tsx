@@ -63,10 +63,10 @@ export default function QuranAudioPlayer({ audio, surahNameIndo, surahNameArabic
   const qariDescription = (qari: typeof currentQariMeta) => t(qari.descriptionId, qari.descriptionEn);
   const toggleLabel = isPlaying || isLoading ? t('Jeda', 'Pause') : t('Putar', 'Play');
   const audioErrorText = audio.error === 'AUDIO_AUTOPLAY_BLOCKED'
-    ? t('Browser memblokir putar otomatis. Tekan Putar untuk memulai audio.', 'Your browser blocked automatic playback. Press Play to start audio.')
+    ? t('Tekan Putar untuk memulai audio.', 'Press Play to start audio.')
     : audio.error === 'RECITATION_UNAVAILABLE'
-      ? t('Rekaman tilawah tidak dapat dimuat. Periksa koneksi lalu tekan Putar untuk mencoba lagi.', 'The recitation could not be loaded. Check your connection and press Play to try again.')
-      : t('Audio tidak dapat dimulai. Periksa koneksi, lalu tekan Putar.', 'Audio could not start. Check your connection, then press Play to retry.');
+      ? t('Audio qari tidak tersedia. Coba lagi.', 'Recitation unavailable. Try again.')
+      : t('Audio gagal dimulai. Coba lagi.', 'Audio failed to start. Try again.');
   const controlClass = 'inline-flex min-h-11 min-w-11 items-center justify-center text-ink-secondary hover:bg-canvas-soft hover:text-ink-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-40';
   const selectClass = 'min-h-11 w-full border-b border-hairline bg-canvas-surface py-2 text-sm text-ink-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary';
   const warmCurrentTranslation = () => {
@@ -304,7 +304,7 @@ export default function QuranAudioPlayer({ audio, surahNameIndo, surahNameArabic
             {offlineStatus === 'deleteError' && <p role="alert" className="text-sm text-red-700 dark:text-red-300">{t('Audio offline tidak dapat dihapus. Coba lagi.', 'Offline audio could not be removed. Please retry.')}</p>}
           </div>
         </div>}
-        {translationAudioUnavailable && <p role="status" className="border-t border-hairline px-3 py-2 text-sm leading-relaxed text-ink-secondary">{t('Rekaman terjemahan manusia tidak termuat untuk ayat ini; tilawah Arab tetap berjalan.', 'Human translation audio did not load for this verse; Quran recitation continues.')}</p>}
+        {translationAudioUnavailable && <p role="status" className="border-t border-hairline px-3 py-2 text-sm leading-relaxed text-ink-secondary">{t('Rekaman manusia tidak tersedia untuk ayat ini.', 'No human recording for this verse.')}</p>}
         {audio.error && <p role="alert" className="border-t border-hairline px-3 py-2 text-sm leading-relaxed text-red-700 dark:text-red-300">{audioErrorText}</p>}
       </>
       </>}
