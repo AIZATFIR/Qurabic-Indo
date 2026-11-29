@@ -744,7 +744,7 @@ function BacaQuranPageContent() {
 
                     {!HUMAN_TRANSLATION_AUDIO_ENABLED && (
                       <p role="note" className="text-sm leading-relaxed text-ink-secondary">
-                        {t('Audio terjemahan belum tersedia. Tilawah Arab tetap bisa diputar.', 'Translation audio unavailable. Quran recitation is available.')}
+                        {t('Audio terjemahan manusia tidak tersedia. Tilawah Arab tetap bisa diputar.', 'Human translation audio is unavailable. Quran recitation is available.')}
                       </p>
                     )}
 

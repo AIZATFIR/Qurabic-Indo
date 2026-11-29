@@ -250,7 +250,7 @@ export default function QuranAudioPlayer({ audio, surahNameIndo, surahNameArabic
               <option value="reverse" disabled={!HUMAN_TRANSLATION_AUDIO_ENABLED}>{t('Terjemahan Indonesia → Arab', 'English translation → Arabic')}</option>
             </select>
           </label>
-          {!HUMAN_TRANSLATION_AUDIO_ENABLED && <p role="note" className="mt-2 text-sm leading-relaxed text-ink-secondary">{t('Audio terjemahan belum tersedia. Tilawah Arab tetap bisa diputar.', 'Translation audio unavailable. Quran recitation is available.')}</p>}
+          {!HUMAN_TRANSLATION_AUDIO_ENABLED && <p role="note" className="mt-2 text-sm leading-relaxed text-ink-secondary">{t('Audio terjemahan manusia tidak tersedia. Tilawah Arab tetap bisa diputar.', 'Human translation audio is unavailable. Quran recitation is available.')}</p>}
           {currentTranslationUnavailable && <p role="status" className="mt-2 text-sm leading-relaxed text-ink-secondary">{t(`Rekaman terjemahan manusia untuk ayat ${currentAyah} tidak tersedia. Tilawah Arab tetap dapat diputar.`, `Human translation audio for verse ${currentAyah} is unavailable. Quran recitation remains available.`)}</p>}
         </div>
         {settingsOpen && <div className="space-y-3 border-t border-hairline px-3 py-3">
