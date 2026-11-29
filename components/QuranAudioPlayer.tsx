@@ -246,19 +246,21 @@ export default function QuranAudioPlayer({ audio, surahNameIndo, surahNameArabic
             <span className="shrink-0">Handsfree</span>
             <select aria-label={t('Mode handsfree', 'Handsfree mode')} value={handsfreeMode} onFocus={warmCurrentTranslation} onChange={event => audio.setHandsfreeMode(event.target.value as HandsfreeMode)} className={selectClass}>
               <option value="off">{t('Mati · tilawah saja', 'Off · recitation only')}</option>
-              <option value="normal" disabled={!HUMAN_TRANSLATION_AUDIO_ENABLED}>{t('Arab → Terjemahan Indonesia', 'Arabic → English translation')}</option>
-              <option value="reverse" disabled={!HUMAN_TRANSLATION_AUDIO_ENABLED}>{t('Terjemahan Indonesia → Arab', 'English translation → Arabic')}</option>
+              {HUMAN_TRANSLATION_AUDIO_ENABLED && <>
+                <option value="normal">{t('Arab → Terjemahan Indonesia', 'Arabic → English translation')}</option>
+                <option value="reverse">{t('Terjemahan Indonesia → Arab', 'English translation → Arabic')}</option>
+              </>}
             </select>
           </label>
-          {!HUMAN_TRANSLATION_AUDIO_ENABLED && <p role="note" className="mt-2 text-sm leading-relaxed text-ink-secondary">{t('Audio terjemahan belum tersedia.', 'Translation audio is unavailable.')}</p>}
-          {currentTranslationUnavailable && <p role="status" className="mt-2 text-sm leading-relaxed text-ink-secondary">{t('Audio terjemahan belum tersedia.', 'Translation audio is unavailable.')}</p>}
+          {!HUMAN_TRANSLATION_AUDIO_ENABLED && <p role="note" className="mt-2 text-sm text-ink-secondary">{t('Rekaman terjemahan belum tersedia.', 'No human translation recording is available.')}</p>}
+          {currentTranslationUnavailable && HUMAN_TRANSLATION_AUDIO_ENABLED && <p role="status" className="mt-2 text-sm text-ink-secondary">{t('Rekaman manusia tidak tersedia untuk ayat ini.', 'No human recording for this verse.')}</p>}
         </div>
         {settingsOpen && <div className="space-y-3 border-t border-hairline px-3 py-3">
-          <label className="block text-sm">{t('Audio terjemahan', 'Translation audio')}
+          {HUMAN_TRANSLATION_AUDIO_ENABLED && <label className="block text-sm">{t('Audio terjemahan', 'Translation audio')}
             <select aria-label={t('Audio terjemahan', 'Translation audio')} value={audio.translationVoiceMode} disabled={!HUMAN_TRANSLATION_AUDIO_ENABLED} onChange={event => audio.setTranslationVoiceMode(event.target.value as typeof audio.translationVoiceMode)} className={selectClass}>
               {audio.translationVoiceOptions.map(option => <option key={option.id} value={option.id} disabled={option.id === 'human' && !HUMAN_TRANSLATION_AUDIO_ENABLED}>{option.id === 'human' ? t('Rekaman manusia', 'Human recordings') : t('Nonaktif', 'Off')}</option>)}
             </select>
-          </label>
+          </label>}
           <label className="block text-sm">{t('Qari', 'Reciter')}
             <select aria-label={t('Qari', 'Reciter')} value={audio.selectedQari} onChange={event => audio.setSelectedQari(event.target.value)} className={selectClass}>
               {audio.availableQaris.map(qari => <option key={qari.id} value={qari.id}>{language === 'en' ? qari.nameEnglish : qari.name} · {qariDescription(qari)}</option>)}
@@ -267,7 +269,7 @@ export default function QuranAudioPlayer({ audio, surahNameIndo, surahNameArabic
           <p className="text-sm text-ink-secondary">{qariDescription(currentQariMeta)}</p>
           {currentQariMeta.isSurahLevel && <p className="text-sm leading-relaxed text-ink-secondary">{t('Rekaman qari ini tersedia per surat penuh. Pilih qari lain untuk handsfree dan ulangi per ayat.', 'This reciter has full-surah recordings. Choose another reciter for handsfree and verse repeat.')}</p>}
           <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={audio.autoNext} onChange={event => audio.setAutoNext(event.target.checked)} className="h-4 w-4 accent-primary" />{t('Lanjut otomatis ke ayat berikutnya', 'Continue to the next verse automatically')}</label>
-          <p className="text-sm leading-relaxed text-ink-secondary">{t('Unduh tilawah Al-Afasy dari Quran Foundation ke penyimpanan aplikasi. Qari lain dan rekaman terjemahan diputar lewat internet.', 'Download Al-Afasy recitation from Quran Foundation to app storage. Other reciters and translation recordings stream online.')}</p>
+          <p className="text-sm text-ink-secondary">{t('Tilawah Al-Afasy bisa disimpan untuk diputar offline.', 'Save Al-Afasy recitation for offline listening.')}</p>
           {!offlineDownloadSupported && <p className="text-sm leading-relaxed text-ink-secondary">{t('Pilih Al-Afasy untuk mengunduh tilawah offline.', 'Select Al-Afasy to download recitation for offline listening.')}</p>}
           <div className="space-y-2 border-t border-hairline pt-3">
             <button type="button" onClick={() => void saveCurrentAyahOffline()} disabled={!offlineDownloadSupported || !currentAyah || offlineStatus === 'saving' || offlineStatus === 'deleting'} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-hairline px-3 text-sm font-medium hover:bg-canvas-soft disabled:opacity-50">

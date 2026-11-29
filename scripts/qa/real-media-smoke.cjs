@@ -26,16 +26,15 @@ const base = process.env.QA_BASE_URL || 'http://localhost:3000';
     const player = page.getByRole('complementary', { name: 'Quran audio player' });
     await player.waitFor();
     await player.getByRole('button', { name: 'Audio settings', exact: true }).click();
-    const translationAudio = player.getByLabel('Translation audio');
-    assert.equal(await translationAudio.isDisabled(), true, 'production must keep unverified spoken translation audio unavailable');
-    await player.getByText('Translation audio is unavailable.', { exact: true }).waitFor({ state: 'visible' });
+    assert.equal(await player.getByLabel('Translation audio').count(), 0, 'production must not expose unavailable spoken translation audio controls');
+    await player.getByText('No human translation recording is available.', { exact: true }).waitFor({ state: 'visible' });
     await player.getByRole('button', { name: 'Audio settings', exact: true }).click();
 
     await page.waitForFunction(() => Array.from(document.querySelectorAll('aside')).some(element => /0:0[1-9] \/ 0:/.test(element.innerText)), undefined, { timeout: 30000 });
     assert.ok(audioRequests.some(url => /^https:\/\/(?:verses\.quran\.com|verses\.quran\.foundation|audio\.qurancdn\.com|everyayah\.com)\//i.test(url)), 'no approved human recitation host was requested');
     assert.equal(errors.length, 0, errors.join('\n'));
     console.log('PASS real human Al-Afasy recitation decoded and advanced in Chromium');
-    console.log('PASS production kept unverified translation audio disabled');
+    console.log('PASS unavailable translation audio controls stayed hidden');
     console.log(`PASS recitation requested from ${new URL(audioRequests[0]).hostname}`);
   } finally {
     await browser.close();

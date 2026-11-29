@@ -14,9 +14,8 @@ test('production reader disables translation handsfree until recording rights ar
   await page.getByRole('button', { name: 'Audio settings' }).click();
 
   const handsfree = page.getByRole('combobox', { name: 'Handsfree mode' });
-  await expect(handsfree.locator('option[value="normal"]')).toBeDisabled();
-  await expect(handsfree.locator('option[value="reverse"]')).toBeDisabled();
-  await expect(page.getByRole('combobox', { name: 'Translation audio' })).toHaveValue('off');
-  await expect(page.getByRole('combobox', { name: 'Translation audio' })).toBeDisabled();
-  await expect(page.getByText('Translation audio is unavailable.')).toBeVisible();
+  await expect(handsfree.locator('option')).toHaveCount(1);
+  await expect(handsfree.locator('option').first()).toHaveText('Off · recitation only');
+  await expect(page.getByRole('combobox', { name: 'Translation audio' })).toHaveCount(0);
+  await expect(page.getByText('No human translation recording is available.')).toBeVisible();
 });
