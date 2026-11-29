@@ -252,8 +252,8 @@ export default function QuranAudioPlayer({ audio, surahNameIndo, surahNameArabic
               </>}
             </select>
           </label>
-          {!HUMAN_TRANSLATION_AUDIO_ENABLED && <p role="status" className="mt-2 text-sm text-ink-secondary">{t('Rekaman manusia tidak tersedia.', 'No human recording.')}</p>}
-          {currentTranslationUnavailable && HUMAN_TRANSLATION_AUDIO_ENABLED && <p role="status" className="mt-2 text-sm text-ink-secondary">{t('Rekaman manusia tidak tersedia untuk ayat ini.', 'No human recording for this verse.')}</p>}
+          {!HUMAN_TRANSLATION_AUDIO_ENABLED && <p role="status" className="mt-2 text-sm text-ink-secondary">{t('Audio terjemahan belum tersedia.', 'Translation audio unavailable.')}</p>}
+          {currentTranslationUnavailable && HUMAN_TRANSLATION_AUDIO_ENABLED && <p role="status" className="mt-2 text-sm text-ink-secondary">{t('Audio terjemahan ayat ini tidak tersedia.', 'Translation audio unavailable for this verse.')}</p>}
         </div>
         {settingsOpen && <div className="space-y-3 border-t border-hairline px-3 py-3">
           {HUMAN_TRANSLATION_AUDIO_ENABLED && <label className="block text-sm">{t('Audio terjemahan', 'Translation audio')}
@@ -306,7 +306,7 @@ export default function QuranAudioPlayer({ audio, surahNameIndo, surahNameArabic
             {offlineStatus === 'deleteError' && <p role="alert" className="text-sm text-red-700 dark:text-red-300">{t('Audio offline tidak dapat dihapus. Coba lagi.', 'Offline audio could not be removed. Please retry.')}</p>}
           </div>
         </div>}
-        {translationAudioUnavailable && <p role="status" className="border-t border-hairline px-3 py-2 text-sm text-ink-secondary">{t('Rekaman manusia tidak tersedia.', 'Human recording unavailable.')}</p>}
+        {translationAudioUnavailable && <p role="status" className="border-t border-hairline px-3 py-2 text-sm text-ink-secondary">{t('Audio terjemahan tidak tersedia.', 'Translation audio unavailable.')}</p>}
         {audio.error && <p role="alert" className="border-t border-hairline px-3 py-2 text-sm leading-relaxed text-red-700 dark:text-red-300">{audioErrorText}</p>}
       </>
       </>}
