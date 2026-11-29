@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { ContentSyncError, requestQuranContentSync } from '@/lib/quran-foundation/content-sync';
-import { isVercelWafRateLimitEnabled } from '@/lib/api/vercel-waf-rate-limit';
+import { checkQurabicProxyRateLimit } from '@/lib/api/vercel-waf-rate-limit';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -52,9 +52,9 @@ function stream(response: Response) {
 }
 
 export async function POST(request: NextRequest) {
-  if (!isVercelWafRateLimitEnabled()) {
-    return json({ error: 'Sinkronisasi belum diaktifkan karena pembatas laju edge belum disetel.', code: 'EDGE_RATE_LIMIT_REQUIRED' }, 503);
-  }
+  const rateLimit = await checkQurabicProxyRateLimit(request);
+  if (rateLimit === 'unavailable') return json({ error: 'Sinkronisasi belum diaktifkan karena pembatas laju edge belum disetel.', code: 'EDGE_RATE_LIMIT_REQUIRED' }, 503);
+  if (rateLimit === 'limited') return json({ error: 'Terlalu banyak permintaan sinkronisasi. Coba lagi sebentar.' }, 429);
   if (isRateLimited(request)) {
     return json({ error: 'Terlalu banyak permintaan sinkronisasi. Coba lagi sebentar.' }, 429);
   }

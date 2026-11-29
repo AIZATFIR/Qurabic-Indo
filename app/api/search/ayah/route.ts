@@ -3,7 +3,7 @@ import { getQurabicDb } from '@/lib/db/client';
 import { getSurahByNumber } from '@/lib/data/surah-list';
 import { requestQuranChapterTranslations } from '@/lib/quran-foundation/content-sync';
 import { isQuranFoundationSearchConfigured, searchQuranFoundation } from '@/lib/quran-foundation/search';
-import { isVercelWafRateLimitEnabled } from '@/lib/api/vercel-waf-rate-limit';
+import { checkQurabicProxyRateLimit } from '@/lib/api/vercel-waf-rate-limit';
 
 export const dynamic = 'force-dynamic';
 
@@ -107,11 +107,15 @@ export async function GET(request: NextRequest) {
   const query = (request.nextUrl.searchParams.get('q') || '').trim();
   if (query.length < 2 || query.length > 80) return NextResponse.json({ results: [] });
   const language = request.nextUrl.searchParams.get('language') === 'en' ? 'en' : 'id';
-  if (language === 'en' && !isVercelWafRateLimitEnabled()) {
-    return NextResponse.json({
-      error: 'English verse search is unavailable until edge rate limiting is configured.',
-      code: 'EDGE_RATE_LIMIT_REQUIRED',
-    }, { status: 503, headers: { 'Cache-Control': 'private, no-store, max-age=0' } });
+  if (language === 'en') {
+    const rateLimit = await checkQurabicProxyRateLimit(request);
+    if (rateLimit === 'unavailable') {
+      return NextResponse.json({
+        error: 'English verse search is unavailable until edge rate limiting is configured.',
+        code: 'EDGE_RATE_LIMIT_REQUIRED',
+      }, { status: 503, headers: { 'Cache-Control': 'private, no-store, max-age=0' } });
+    }
+    if (rateLimit === 'limited') return NextResponse.json({ error: 'Search is temporarily rate limited.' }, { status: 429 });
   }
   const requestedPage = Number(request.nextUrl.searchParams.get('page') || '1');
   const page = Number.isInteger(requestedPage) ? Math.max(1, Math.min(requestedPage, 1000)) : 1;

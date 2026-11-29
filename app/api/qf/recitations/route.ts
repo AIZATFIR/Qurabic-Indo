@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getQuranFoundationAyahAudio, isQuranFoundationAudioApiConfigured, listQuranFoundationRecitations } from '@/lib/quran-foundation/recitations';
-import { isVercelWafRateLimitEnabled } from '@/lib/api/vercel-waf-rate-limit';
+import { checkQurabicProxyRateLimit } from '@/lib/api/vercel-waf-rate-limit';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -29,9 +29,9 @@ function json(data: unknown, status = 200) {
 }
 
 export async function GET(request: NextRequest) {
-  if (!isVercelWafRateLimitEnabled()) {
-    return json({ error: 'Quran Foundation audio is unavailable until edge rate limiting is configured.', code: 'EDGE_RATE_LIMIT_REQUIRED' }, 503);
-  }
+  const rateLimit = await checkQurabicProxyRateLimit(request);
+  if (rateLimit === 'unavailable') return json({ error: 'Quran Foundation audio is unavailable until edge rate limiting is configured.', code: 'EDGE_RATE_LIMIT_REQUIRED' }, 503);
+  if (rateLimit === 'limited') return json({ error: 'Too many audio requests.' }, 429);
   if (isRateLimited(request)) return json({ error: 'Too many audio requests.' }, 429);
   if (!isQuranFoundationAudioApiConfigured()) {
     return json({ error: 'Quran Foundation audio scope is not configured.', code: 'QF_AUDIO_NOT_CONFIGURED' }, 503);

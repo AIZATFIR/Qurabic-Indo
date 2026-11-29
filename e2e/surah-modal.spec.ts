@@ -114,7 +114,7 @@ test('audio tracker moves its thumb with a compositor transform', async ({ page 
   await expect.poll(currentTransform, { timeout: 1500 }).not.toBe(firstTransform);
 });
 
-test('production reader keeps unverified Indonesian translation audio disabled', async ({ page }) => {
+test('production reader hides unverified Indonesian translation audio and explains why', async ({ page }) => {
   await mockQuranFoundationAudio(page);
   let generatedRequests = 0;
   await page.addInitScript(() => {
@@ -133,15 +133,13 @@ test('production reader keeps unverified Indonesian translation audio disabled',
   const player = page.getByLabel('Pemutar audio Al-Qur’an');
   await player.getByRole('button', { name: 'Pengaturan audio' }).click();
   const voiceMode = player.getByRole('combobox', { name: 'Audio terjemahan' });
-  await expect(voiceMode).toHaveValue('off');
-  await expect(voiceMode).toBeDisabled();
-  await expect(voiceMode.locator('option')).toHaveCount(2);
-  await expect(player.getByRole('combobox', { name: 'Mode handsfree' }).locator('option[value="reverse"]')).toBeDisabled();
-  await expect(player.getByText(/Audio terjemahan manusia belum ada/)).toBeVisible();
+  await expect(voiceMode).toHaveCount(0);
+  await expect(player.getByRole('combobox', { name: 'Mode handsfree' }).locator('option')).toHaveCount(1);
+  await expect(player.getByRole('status').filter({ hasText: 'Rekaman manusia tidak tersedia.' })).toBeVisible();
   expect(generatedRequests).toBe(0);
 });
 
-test('English handsfree stays unavailable until translation-audio rights are verified', async ({ page }) => {
+test('English handsfree hides unavailable controls and does not request translation audio', async ({ page }) => {
   await mockQuranFoundationAudio(page);
   const requests: string[] = [];
   await page.addInitScript(() => localStorage.setItem('qurabic_language', 'en'));
@@ -162,9 +160,9 @@ test('English handsfree stays unavailable until translation-audio rights are ver
   await page.getByRole('heading', { name: /Surah Al-Kahf/ }).waitFor();
   await expect(page.locator('#ayah-1')).toBeVisible();
   await page.getByRole('button', { name: 'Handsfree', exact: true }).click();
-  await expect(page.getByRole('button', { name: /Arabic → English/ })).toBeDisabled();
-  await expect(page.getByRole('button', { name: /English → Arabic/ })).toBeDisabled();
-  await expect(page.getByText('Translation audio is unavailable.')).toBeVisible();
+  await expect(page.getByRole('button', { name: /Arabic → English/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /English → Arabic/ })).toHaveCount(0);
+  await expect(page.getByRole('status').filter({ hasText: 'No human recording.' })).toBeVisible();
   expect(requests).toEqual([]);
 });
 

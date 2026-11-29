@@ -226,7 +226,7 @@ test('verse audio can be saved to persistent app storage', async ({ page }) => {
   await player.getByRole('button', { name: 'Pengaturan audio' }).click();
   await player.getByRole('checkbox').uncheck();
   await player.getByRole('button', { name: 'Simpan ayat 1 offline' }).click();
-  await expect(player.getByRole('status')).toContainText('tersimpan');
+  await expect(player.locator('p[role="status"]').filter({ hasText: 'tersimpan' })).toBeVisible();
   const cached = await page.evaluate(async () => {
     const keys = await caches.keys();
     const cache = await caches.open(keys.find(key => key === 'qurabic-audio-cache-v1')!);
@@ -255,7 +255,7 @@ test('short surahs can be saved one verse at a time before playback', async ({ p
   const player = page.getByLabel('Pemutar audio Al-Qur’an');
   await player.getByRole('button', { name: 'Pengaturan audio' }).click();
   await player.getByRole('button', { name: 'Simpan seluruh surah · 4 ayat' }).click();
-  await expect(player.getByRole('status')).toContainText('tersimpan');
+  await expect(player.locator('p[role="status"]').filter({ hasText: 'tersimpan' })).toBeVisible();
   const count = await page.evaluate(async () => {
     const cache = await caches.open('qurabic-audio-cache-v1');
     return (await cache.keys()).filter(request => /11200[1-4]\.mp3$/.test(request.url)).length;
