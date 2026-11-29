@@ -8,6 +8,7 @@ Status ini mencatat bukti dari repository sampai 30 November 2026. Ia bukan pern
 - Regression test audio lulus 9/9. Playwright lokal dan production lulus untuk skenario katalog QF tersedia tetapi route ayat gagal 503; browser tetap meminta audio ayat langsung dari CDN. `tsc --noEmit` dan production build Next.js lulus, menghasilkan 22 halaman statis. Satu warning `<img>` lama di `VideoCard.tsx` masih ada.
 - Ini membuktikan jalur pemutaran browser, bukan suara speaker atau Android fisik. `adb` tidak tersedia di PATH untuk sesi ini.
 - Uji offline Chromium production: setelah reader pernah terbuka online dan Service Worker mengontrol halaman, reload `/baca?surah=18&ayah=1` tanpa jaringan tetap menampilkan shell dan pesan jelas bahwa teks belum tersedia karena belum ada paket offline. Ini menguji fallback tanpa paket, bukan pembacaan paket tersimpan atau WebView Android.
+- Tes Playwright tambahan memakai fixture paket konsisten untuk tujuh ayat, memutus jaringan, lalu memastikan kata Arab dan terjemahan yang tersimpan tetap tampil. Ini memverifikasi renderer IndexedDB offline; tidak memverifikasi unduhan Content Sync production atau WebView native. Rinciannya ada di [`e2e/offline-reader.spec.ts`](../../e2e/offline-reader.spec.ts).
 - Gerbang Play Store tetap terbuka: variabel keystore/password/alias/version code, kredensial Quran Foundation, dan konfigurasi WAF masih tidak tersedia. AAB lokal 18.135.982 byte bertanggal 28 November masih unsigned; jangan unggah artefak itu.
 
 ## Revalidasi terbaru (30 November 2026, setelah `02692ee`)
