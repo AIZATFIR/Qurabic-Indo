@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import ClassicIlluminatedQuranHero from './ClassicIlluminatedQuranHero';
 import { ArrowRight, Search } from 'lucide-react';
 import { useLanguage } from '@/lib/context/LanguageContext';
@@ -24,9 +25,12 @@ export default function IlluminatedQuranHero({ onOpenSearch, lastSearch }: Illum
   return (
     <header
       className={`relative isolate my-6 sm:my-10 overflow-hidden transition-colors ${framed ? 'px-5 py-6 sm:px-10 sm:py-12' : 'py-8 sm:py-16'}`}
-      style={framed ? { borderRadius: 'var(--radius-surface)', backgroundColor: modern ? 'var(--color-primary)' : 'var(--color-primary-subdued)', color: modern ? '#FFFFFF' : 'var(--color-ink-primary)' } : undefined}
+      style={framed ? { borderRadius: 'var(--radius-surface)', color: modern ? '#FFFFFF' : 'var(--color-ink-primary)' } : undefined}
     >
-      {framed && <span aria-hidden="true" lang="ar" dir="rtl" className={`pointer-events-none absolute -right-2 top-1/2 hidden -translate-y-1/2 select-none font-arabic text-[10rem] leading-none lg:block ${modern ? 'text-white/10' : 'text-primary/10'}`}>اقرأ</span>}
+      <Image src="/images/quran.jpg" alt="" fill priority sizes="100vw" className="-z-20 object-cover object-[50%_42%]" />
+      <div aria-hidden="true" className="absolute inset-0 -z-10" style={{ background: modern
+        ? 'radial-gradient(ellipse 90% 82% at 50% 42%, rgba(7,22,16,.76), rgba(7,22,16,.9) 72%, #071610)'
+        : 'radial-gradient(ellipse 90% 78% at 50% 40%, rgba(249,246,239,.46), rgba(249,246,239,.72) 67%, var(--bg-page))' }} />
       <div className="relative max-w-3xl">
         <h1 className={`max-w-2xl text-3xl sm:text-[2.65rem] font-semibold tracking-tight leading-[1.16] ${modern ? 'text-white' : 'text-ink-primary'}`}>
           {t("Baca Al-Qur'an.", 'Read the Quran.')}<br />

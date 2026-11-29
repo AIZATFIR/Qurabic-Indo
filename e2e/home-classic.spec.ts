@@ -29,6 +29,13 @@ test('restored classic layout takes precedence over the interim saved minimal pr
   expect(imageCoversHero).toBe(true);
 });
 
+test('the minimal homepage keeps the Quran manuscript photo behind its hero', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('qurabic_layout_preference_v4', 'minimal'));
+  await page.goto('/');
+  const hero = page.getByRole('heading', { name: /Baca Al-Qur'an|Read the Quran/i }).locator('xpath=ancestor::header[1]');
+  await expect(hero.locator('img[src*="quran.jpg"]')).toBeVisible();
+});
+
 test('classic homepage presents popular roots as distinct study cards', async ({ page }) => {
   await page.goto('/');
   const rootCards = page.locator('section[aria-labelledby="roots-heading"] article');
