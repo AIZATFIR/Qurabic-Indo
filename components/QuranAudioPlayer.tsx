@@ -242,17 +242,14 @@ export default function QuranAudioPlayer({ audio, surahNameIndo, surahNameArabic
           </select>
         </label>}
         <div className="border-t border-hairline px-3 py-2">
-          <label className="flex items-center gap-3 text-sm">
+          {HUMAN_TRANSLATION_AUDIO_ENABLED ? <label className="flex items-center gap-3 text-sm">
             <span className="shrink-0">Handsfree</span>
             <select aria-label={t('Mode handsfree', 'Handsfree mode')} value={handsfreeMode} onFocus={warmCurrentTranslation} onChange={event => audio.setHandsfreeMode(event.target.value as HandsfreeMode)} className={selectClass}>
               <option value="off">{t('Mati · tilawah saja', 'Off · recitation only')}</option>
-              {HUMAN_TRANSLATION_AUDIO_ENABLED && <>
-                <option value="normal">{t('Arab → Terjemahan Indonesia', 'Arabic → English translation')}</option>
-                <option value="reverse">{t('Terjemahan Indonesia → Arab', 'English translation → Arabic')}</option>
-              </>}
+              <option value="normal">{t('Arab → Terjemahan Indonesia', 'Arabic → English translation')}</option>
+              <option value="reverse">{t('Terjemahan Indonesia → Arab', 'English translation → Arabic')}</option>
             </select>
-          </label>
-          {!HUMAN_TRANSLATION_AUDIO_ENABLED && <p role="status" className="mt-2 text-sm text-ink-secondary">{t('Rekaman manusia tidak tersedia.', 'No human recording.')}</p>}
+          </label> : <p role="status" className="text-sm text-ink-secondary">{t('Belum ada rekaman manusia.', 'No human recording.')}</p>}
           {currentTranslationUnavailable && HUMAN_TRANSLATION_AUDIO_ENABLED && <p role="status" className="mt-2 text-sm text-ink-secondary">{t('Audio terjemahan ayat ini tidak tersedia.', 'Translation audio unavailable for this verse.')}</p>}
         </div>
         {settingsOpen && <div className="space-y-3 border-t border-hairline px-3 py-3">

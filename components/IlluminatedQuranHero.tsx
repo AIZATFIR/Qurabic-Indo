@@ -30,7 +30,7 @@ export default function IlluminatedQuranHero({ onOpenSearch, lastSearch }: Illum
       <Image src="/images/quran.jpg" alt="" fill priority sizes="100vw" className="-z-20 object-cover object-[50%_42%]" />
       <div aria-hidden="true" className="absolute inset-0 -z-10" style={{ background: modern
         ? 'radial-gradient(ellipse 90% 82% at 50% 42%, rgba(7,22,16,.76), rgba(7,22,16,.9) 72%, #071610)'
-        : 'radial-gradient(ellipse 90% 78% at 50% 40%, rgba(249,246,239,.46), rgba(249,246,239,.72) 67%, var(--bg-page))' }} />
+        : 'radial-gradient(ellipse 90% 78% at 50% 40%, rgba(249,246,239,.28), rgba(249,246,239,.58) 67%, var(--bg-page))' }} />
       <div className="relative max-w-3xl">
         <h1 className={`max-w-2xl text-3xl sm:text-[2.65rem] font-semibold tracking-tight leading-[1.16] ${modern ? 'text-white' : 'text-ink-primary'}`}>
           {t("Baca Al-Qur'an.", 'Read the Quran.')}<br />
