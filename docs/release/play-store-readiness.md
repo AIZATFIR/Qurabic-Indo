@@ -2,6 +2,13 @@
 
 Status ini mencatat bukti dari repository sampai 30 November 2026. Ia bukan pernyataan bahwa aplikasi sudah siap dipublikasikan.
 
+## Revalidasi terbaru (30 November 2026, setelah `52ce3fd`)
+
+- Commit `52ce3fd` sudah berada di `origin/main`; status Vercel `success`. Playback Al-Afasy kini melewati route ayat Quran Foundation dan memakai CDN langsung. Route katalog QF production tetap menjawab HTTP 503, tetapi tidak lagi menghalangi tilawah Al-Afasy.
+- Regression test audio lulus 9/9. Playwright lokal dan production lulus untuk skenario katalog QF tersedia tetapi route ayat gagal 503; browser tetap meminta audio ayat langsung dari CDN. `tsc --noEmit` dan production build Next.js lulus, menghasilkan 22 halaman statis. Satu warning `<img>` lama di `VideoCard.tsx` masih ada.
+- Ini membuktikan jalur pemutaran browser, bukan suara speaker atau Android fisik. `adb` tidak tersedia di PATH untuk sesi ini.
+- Gerbang Play Store tetap terbuka: variabel keystore/password/alias/version code, kredensial Quran Foundation, dan konfigurasi WAF masih tidak tersedia. AAB lokal 18.135.982 byte bertanggal 28 November masih unsigned; jangan unggah artefak itu.
+
 ## Revalidasi terbaru (30 November 2026, setelah `02692ee`)
 
 - Commit aplikasi `02692ee` sudah masuk `origin/main`; status Vercel `success`. Playwright pada production lulus untuk hero foto pada layout Minimal dan pemberitahuan rekaman audio manusia yang ringkas. `real-media-smoke.cjs` mendekode tilawah Al-Afasy di Chromium production; ini membuktikan jalur browser, belum speaker Android.
