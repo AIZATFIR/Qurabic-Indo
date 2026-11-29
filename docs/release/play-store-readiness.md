@@ -2,6 +2,13 @@
 
 Status ini mencatat bukti dari repository sampai 30 November 2026. Ia bukan pernyataan bahwa aplikasi sudah siap dipublikasikan.
 
+## Revalidasi terbaru (30 November 2026, setelah `1a6d49a`)
+
+- Commit `1a6d49a` sudah dipush ke `origin/main`; pemeriksaan GitHub melaporkan Vercel `success`. Playwright lokal lulus 4/4 untuk foto hero, layout beranda, kartu akar, dan mobile/English. Browser production pada Indonesian Al-Kahf ayat 1 memutar tilawah Al-Afasy (`0:01 / 0:11`) dan menampilkan notifikasi ringkas bahwa rekaman terjemahan manusia belum ada. Ini bukan uji perangkat Android.
+- `tsc --noEmit` lulus. `assembleDebug` selesai dengan 158 task `UP-TO-DATE`; APK lokal tetap berumur 28 November, jadi perintah itu tidak menghasilkan APK baru. Metadata yang diperiksa: `com.qurabic.indo`, version code `1`, min SDK `24`, target SDK `36`; tidak ada perangkat pada `adb devices -l`.
+- Cek production terbaru: GET `/api/qf/recitations?language=en` dan `/api/search/ayah?q=mercy&language=en` masih HTTP 503. Jangan klaim katalog qari dinamis, pencarian English, atau sinkronisasi paket offline siap di production.
+- Lingkungan saat ini tidak memiliki variabel upload signing/version code atau Quran Foundation, tidak ada upload keystore di repo Android, dan tidak ada perangkat uji. AAB bertanda tangan dan verifikasi install/offline/audio native tetap belum tersedia; aplikasi belum siap diunggah ke Play Console.
+
 ## Revalidasi terbaru (30 November 2026, setelah `eebc33d`)
 
 - Vercel berstatus `success`. Tes kualitas data lulus; Playwright pada production lulus 1/1 untuk tiga ringkasan akar bilingual, ejaan root Arab pada halaman, dan tautan QAC yang tepat. Ringkasan baru ditulis sebagai metadata terpisah; file dataset QAC yang diunduh tidak diubah. Sumber: [م ر أ](https://corpus.quran.com/qurandictionary.jsp?q=mrA), [ه أ ت](https://corpus.quran.com/qurandictionary.jsp?q=hAt), dan [د س و](https://corpus.quran.com/qurandictionary.jsp?q=dsw).
