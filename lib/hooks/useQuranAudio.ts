@@ -340,8 +340,7 @@ export function useQuranAudio({ surahNumber, totalAyahs, autoScroll = true, getA
         .catch(() => {
           if (!isCurrent() || !wantsPlaybackRef.current) return;
           if (selectedQari.qfRecitationId === 7) {
-            candidates = getAudioCandidateUrls(prefs.surahNumber, track.ayahNumber, 'alafasy')
-              .filter(isQuranFoundationAudioUrl);
+            candidates = getAudioCandidateUrls(prefs.surahNumber, track.ayahNumber, 'alafasy');
             index = 0;
             failedIndex = -1;
             loadTrack();

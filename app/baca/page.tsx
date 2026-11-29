@@ -744,13 +744,13 @@ function BacaQuranPageContent() {
 
                     {!HUMAN_TRANSLATION_AUDIO_ENABLED && (
                       <p role="note" className="text-sm leading-relaxed text-ink-secondary">
-                        {t('Audio terjemahan manusia tidak tersedia. Tilawah Arab tetap bisa diputar.', 'Human translation audio is unavailable. Quran recitation is available.')}
+                        {t('Audio terjemahan belum tersedia.', 'Translation audio is unavailable.')}
                       </p>
                     )}
 
                     {audio.handsfreeMode !== 'off' && !hasHumanTranslationForFocusAyah && (
                       <p className="text-sm text-ink-secondary">
-                        {t(`Rekaman terjemahan manusia untuk ayat ${handsfreeFocusAyah} belum tersedia. Tilawah Arab tetap berjalan.`, `Human translation audio for verse ${handsfreeFocusAyah} is unavailable. Arabic recitation remains available.`)}
+                        {t('Audio terjemahan belum tersedia.', 'Translation audio is unavailable.')}
                       </p>
                     )}
                     <div className="grid grid-cols-1 gap-1.5">
