@@ -2,6 +2,13 @@
 
 Status ini mencatat bukti dari repository sampai 30 November 2026. Ia bukan pernyataan bahwa aplikasi sudah siap dipublikasikan.
 
+## Revalidasi terbaru (30 November 2026, setelah `9907f2d`)
+
+- Commit `9907f2d` berstatus Vercel `success`. Pemeriksaan Playwright pada deployment lulus 4/4 untuk foto hero beranda, tata letak klasik, kartu akar, dan respons English/mobile. Smoke check media production mendekode tilawah manusia Al-Afasy dari `verses.quran.com` (respons ayat aktif HTTP 206) dan memastikan audio terjemahan tanpa izin tetap tersembunyi dengan pemberitahuan singkat. Pemeriksa sumber mencatat URL pada event `playing`, bukan URL prefetch ayat berikutnya. Ini belum membuktikan audio di perangkat Android.
+- Pemeriksaan langsung ulang masih mendapat HTTP 503 `EDGE_RATE_LIMIT_REQUIRED` dari `/api/qf/recitations?language=en`, `/api/search/ayah?q=mercy&language=en`, dan `POST /api/content-sync`. Katalog qari dinamis, pencarian ayat English, dan unduhan paket offline belum siap di production; jangan klaim fitur itu tersedia sampai limiter Vercel aktif dan endpoint diuji ulang.
+- `adb devices -l` kosong dan emulator Android SDK tidak terpasang. Upload keystore, password, alias, version code, serta variabel `ANDROID_HOME`/`ANDROID_SDK_ROOT` tidak tersedia. Artefak lokal tertanggal 28 November terdiri dari APK release unsigned dan AAB lama unsigned; tidak satu pun siap diunggah.
+- Kode target SDK 36 memenuhi ketentuan Google Play untuk aplikasi baru per 31 Agustus 2026. Per 30 September 2026, aplikasi yang tersedia melalui Play di Indonesia juga harus terdaftar oleh developer terverifikasi; status akun dan registrasi paket hanya dapat diperiksa di Play Console. Jika akun developer personal dibuat setelah 13 November 2023, Google mensyaratkan closed test dengan sedikitnya 12 tester tetap ikut selama 14 hari sebelum meminta akses produksi. Rujukan: [target API](https://support.google.com/googleplay/android-developer/answer/11926878?hl=en), [verifikasi developer](https://support.google.com/android-developer-console/answer/16561738?hl=en), [registrasi package](https://support.google.com/googleplay/android-developer/answer/16984799?hl=en), dan [syarat closed test](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en).
+
 ## Revalidasi terbaru (30 November 2026, setelah `52ce3fd`)
 
 - Commit `52ce3fd` sudah berada di `origin/main`; status Vercel `success`. Playback Al-Afasy kini melewati route ayat Quran Foundation dan memakai CDN langsung. Route katalog QF production tetap menjawab HTTP 503, tetapi tidak lagi menghalangi tilawah Al-Afasy.

@@ -11,7 +11,17 @@ const base = process.env.QA_BASE_URL || 'http://localhost:3000';
   const browser = await chromium.launch({ headless: true, args: ['--autoplay-policy=no-user-gesture-required'] });
   try {
     const context = await browser.newContext();
-    await context.addInitScript(() => localStorage.setItem('qurabic_language', 'en'));
+    await context.addInitScript(() => {
+      localStorage.setItem('qurabic_language', 'en');
+      (window).__qurabicActiveAudioUrl = '';
+      const originalPlay = HTMLMediaElement.prototype.play;
+      HTMLMediaElement.prototype.play = function (...args) {
+        this.addEventListener('playing', () => {
+          (window).__qurabicActiveAudioUrl = this.currentSrc || this.src;
+        }, { once: true });
+        return originalPlay.apply(this, args);
+      };
+    });
     const page = await context.newPage();
     const audioRequests = [];
     const errors = [];
@@ -32,10 +42,13 @@ const base = process.env.QA_BASE_URL || 'http://localhost:3000';
 
     await page.waitForFunction(() => Array.from(document.querySelectorAll('aside')).some(element => /0:0[1-9] \/ 0:/.test(element.innerText)), undefined, { timeout: 30000 });
     assert.ok(audioRequests.some(url => /^https:\/\/(?:verses\.quran\.com|verses\.quran\.foundation|audio\.qurancdn\.com|everyayah\.com)\//i.test(url)), 'no approved human recitation host was requested');
+    const activeAudioUrl = await page.evaluate(() => (window).__qurabicActiveAudioUrl);
+    const activeAudioHost = new URL(activeAudioUrl).hostname;
+    assert.ok(['verses.quran.com', 'verses.quran.foundation', 'audio.qurancdn.com', 'quranicaudio.com', 'download.quranicaudio.com'].includes(activeAudioHost), `active recitation used an unverified host: ${activeAudioHost}`);
     assert.equal(errors.length, 0, errors.join('\n'));
     console.log('PASS real human Al-Afasy recitation decoded and advanced in Chromium');
     console.log('PASS unavailable translation audio controls stayed hidden');
-    console.log(`PASS recitation requested from ${new URL(audioRequests[0]).hostname}`);
+    console.log(`PASS active recitation played from ${activeAudioHost}`);
   } finally {
     await browser.close();
   }
