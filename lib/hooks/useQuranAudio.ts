@@ -339,6 +339,14 @@ export function useQuranAudio({ surahNumber, totalAyahs, autoScroll = true, getA
         })
         .catch(() => {
           if (!isCurrent() || !wantsPlaybackRef.current) return;
+          if (selectedQari.qfRecitationId === 7) {
+            candidates = getAudioCandidateUrls(prefs.surahNumber, track.ayahNumber, 'alafasy')
+              .filter(isQuranFoundationAudioUrl);
+            index = 0;
+            failedIndex = -1;
+            loadTrack();
+            return;
+          }
           wantsPlaybackRef.current = false;
           setPlaybackState('error');
           setError('RECITATION_UNAVAILABLE');

@@ -18,5 +18,5 @@ test('production reader disables translation handsfree until recording rights ar
   await expect(handsfree.locator('option[value="reverse"]')).toBeDisabled();
   await expect(page.getByRole('combobox', { name: 'Translation audio' })).toHaveValue('off');
   await expect(page.getByRole('combobox', { name: 'Translation audio' })).toBeDisabled();
-  await expect(page.getByText('Translation audio is unavailable in this release because recording rights have not been verified. Quran recitation remains available.')).toBeVisible();
+  await expect(page.getByText('Translation audio unavailable. Quran recitation is available.')).toBeVisible();
 });

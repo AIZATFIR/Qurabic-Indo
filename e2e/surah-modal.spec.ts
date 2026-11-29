@@ -137,7 +137,7 @@ test('production reader keeps unverified Indonesian translation audio disabled',
   await expect(voiceMode).toBeDisabled();
   await expect(voiceMode.locator('option')).toHaveCount(2);
   await expect(player.getByRole('combobox', { name: 'Mode handsfree' }).locator('option[value="reverse"]')).toBeDisabled();
-  await expect(player.getByText(/hak rekamannya belum terverifikasi/)).toBeVisible();
+  await expect(player.getByText(/Audio terjemahan belum tersedia/)).toBeVisible();
   expect(generatedRequests).toBe(0);
 });
 
@@ -164,7 +164,7 @@ test('English handsfree stays unavailable until translation-audio rights are ver
   await page.getByRole('button', { name: 'Handsfree', exact: true }).click();
   await expect(page.getByRole('button', { name: /Arabic → English/ })).toBeDisabled();
   await expect(page.getByRole('button', { name: /English → Arabic/ })).toBeDisabled();
-  await expect(page.getByText('Translation audio is unavailable in this release because recording rights have not been verified. Quran recitation remains available.')).toBeVisible();
+  await expect(page.getByText('Translation audio unavailable. Quran recitation is available.')).toBeVisible();
   expect(requests).toEqual([]);
 });
 

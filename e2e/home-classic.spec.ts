@@ -12,6 +12,19 @@ test('restored classic layout takes precedence over the interim saved minimal pr
   await expect(page.locator('[data-ui="verse-study-preview"]')).toContainText('2:255');
   await expect(page.locator('[data-ui="verse-study-preview"]')).toContainText('الْحَيُّ');
   await expect(page.locator('[data-ui="verse-study-preview"] a[href="/baca?surah=2&ayah=255"]')).toBeVisible();
+  const hero = heroHeading.locator('xpath=ancestor::header[1]');
+  const backgroundImage = hero.locator('img[src*="quran.jpg"]');
+  await expect(backgroundImage).toBeVisible();
+  const imageCoversHero = await hero.evaluate((element) => {
+    const image = element.querySelector('img[src*="quran.jpg"]');
+    if (!image) return false;
+    const heroRect = element.getBoundingClientRect();
+    const imageRect = image.getBoundingClientRect();
+    return getComputedStyle(image).position === 'absolute'
+      && Math.abs(imageRect.width - heroRect.width) < 2
+      && Math.abs(imageRect.height - heroRect.height) < 2;
+  });
+  expect(imageCoversHero).toBe(true);
 });
 
 test('classic homepage presents popular roots as distinct study cards', async ({ page }) => {
