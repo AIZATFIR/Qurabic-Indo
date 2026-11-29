@@ -164,7 +164,7 @@ test('English handsfree stays unavailable until translation-audio rights are ver
   await page.getByRole('button', { name: 'Handsfree', exact: true }).click();
   await expect(page.getByRole('button', { name: /Arabic → English/ })).toBeDisabled();
   await expect(page.getByRole('button', { name: /English → Arabic/ })).toBeDisabled();
-  await expect(page.getByText('Translation audio unavailable. Quran recitation is available.')).toBeVisible();
+  await expect(page.getByText('Translation audio is unavailable.')).toBeVisible();
   expect(requests).toEqual([]);
 });
 
