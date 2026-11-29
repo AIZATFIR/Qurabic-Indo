@@ -290,6 +290,7 @@ test.describe('Word Study (Qurabic Indo) Polish & Visual Regression', () => {
     await expect(section.locator('ul')).toContainText('صَبَرَ');
     await expect(section).toContainText('Arramooz');
     await expect(section).toContainText('GPL-2');
+    await expect.poll(() => section.locator('li p[lang="ar"]').first().evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize))).toBeGreaterThanOrEqual(18);
 
     await page.evaluate(() => localStorage.setItem('qurabic_language', 'en'));
     await page.reload({ waitUntil: 'domcontentloaded' });

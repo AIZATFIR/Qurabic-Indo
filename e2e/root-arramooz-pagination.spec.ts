@@ -32,3 +32,18 @@ test('root entry loads Arramooz forms in pages and keeps loaded rows', async ({ 
   await expect(section.getByText(/120 dari 120 bentuk termuat|120 of 120 forms loaded/)).toBeVisible();
   expect(requestedOffsets).toEqual([0, 60]);
 });
+
+test('source definitions on a root entry render without raw doubled quotes and stay readable', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('qurabic_language', 'en'));
+  await page.goto('/akar/S-b-r', { waitUntil: 'domcontentloaded' });
+  const section = page.locator('section[aria-labelledby="other-root-forms-heading"]');
+  await section.getByRole('button', { name: /Show additional forms/ }).click();
+  await page.getByText('25 of 25 forms loaded').waitFor({ timeout: 15000 });
+
+  const definitions = section.locator('li p[lang="ar"]:not(.font-arabic)');
+  const displayedText = await section.locator('li').allTextContents();
+  expect(displayedText.join('')).not.toMatch(/"{2,}/);
+  expect(displayedText.join('')).toContain('«');
+  expect(displayedText.join('')).toContain('…');
+  expect(await definitions.first().evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize))).toBeGreaterThanOrEqual(18);
+});

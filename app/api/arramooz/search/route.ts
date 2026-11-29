@@ -25,7 +25,11 @@ function rootVariants(value: string): string[] {
 function definition(value: unknown): string | undefined {
   if (typeof value !== 'string') return undefined;
   const cleaned = value.trim().replace(/^"+|"+$/g, '').trim();
-  return !cleaned || cleaned === ':لا شرح' || cleaned === 'لا شرح' ? undefined : cleaned;
+  if (!cleaned || cleaned === ':لا شرح' || cleaned === 'لا شرح') return undefined;
+  const pairedQuotes = cleaned.replace(/""([^\"]*?)""/g, '«$1»');
+  const hasUnclosedQuote = pairedQuotes.includes('"');
+  const displayText = pairedQuotes.replace(/"+/g, '').trim();
+  return hasUnclosedQuote && !/[.!?؟…]$/u.test(displayText) ? `${displayText}…` : displayText;
 }
 
 async function findRoots(query: string, exactRoot: boolean, offset: number) {

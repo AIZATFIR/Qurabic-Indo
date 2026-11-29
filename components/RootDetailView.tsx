@@ -524,7 +524,7 @@ export default function RootDetailView({ root: initialRoot, lemmaSamples: initia
             {forms.length ? <ul className="divide-y divide-hairline border-y border-hairline">
               {visible.map((form, index) => <li key={`${form.pos}:${form.arabic}:${index}`} className="flex flex-wrap items-start justify-between gap-x-6 gap-y-1 py-3">
                 <div><p lang="ar" dir="rtl" className="font-arabic text-2xl leading-relaxed text-ink-primary">{form.arabic}</p><p className="text-sm text-ink-secondary">{form.pos === 'verb' ? t("Fi'il", 'Verb') : t('Isim', 'Noun')}{form.wordType ? ` · ${form.wordType}` : ''}{form.wazn ? ` · ${form.wazn}` : ''}</p></div>
-                {form.definition && <p lang="ar" dir="rtl" className="max-w-prose text-base leading-relaxed text-ink-secondary">{form.definition}</p>}
+                {form.definition && <p lang="ar" dir="rtl" className="max-w-prose text-lg leading-[1.8] text-ink-secondary">{form.definition}</p>}
               </li>)}
             </ul> : <p className="text-base text-ink-secondary">{t('Belum ada bentuk tambahan yang tercatat untuk akar ini.', 'No additional forms are indexed for this root.')}</p>}
             {forms.length > 12 && <button type="button" onClick={() => setShowAllOtherForms((value) => !value)} className="min-h-11 text-base text-primary underline underline-offset-4">{showAllOtherForms ? t('Tampilkan lebih sedikit', 'Show fewer') : t(`Tampilkan ${forms.length - 12} bentuk lagi`, `Show ${forms.length - 12} more forms`)}</button>}
