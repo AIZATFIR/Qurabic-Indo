@@ -40,7 +40,7 @@ import { useReadingSearch } from '@/lib/hooks/useReadingSearch';
 import OfflineQuranPackActions from '@/components/OfflineQuranPackActions';
 import InstallAppAction from '@/components/InstallAppAction';
 import { getOfflineQuranSurah } from '@/lib/offline/quran-content-reader';
-import { HUMAN_TRANSLATION_AUDIO_ENABLED, isHumanTranslationAvailable } from '@/lib/api/audio';
+import { HUMAN_TRANSLATION_AUDIO_ENABLED } from '@/lib/api/audio';
 
 function BacaQuranPageContent() {
   const { language, t } = useLanguage();
@@ -117,8 +117,6 @@ function BacaQuranPageContent() {
     getAyahTranslation,
     translationLanguage: language,
   });
-  const handsfreeFocusAyah = selectedAyah || audio.currentAyah || 1;
-  const hasHumanTranslationForFocusAyah = isHumanTranslationAvailable(selectedSurah, language, handsfreeFocusAyah);
 
   const [isHeaderHandsfreeOpen, setIsHeaderHandsfreeOpen] = useState(false);
   const headerHandsfreeRef = useRef<HTMLDivElement>(null);
@@ -742,18 +740,11 @@ function BacaQuranPageContent() {
                       )}
                     </div>
 
-                    {!HUMAN_TRANSLATION_AUDIO_ENABLED && (
-                      <p role="note" className="text-sm leading-relaxed text-ink-secondary">
-                        {t('Audio terjemahan belum tersedia.', 'Translation audio is unavailable.')}
+                    {!HUMAN_TRANSLATION_AUDIO_ENABLED ? (
+                      <p role="status" className="text-sm text-ink-secondary">
+                        {t('Rekaman terjemahan manusia belum tersedia.', 'Human translation recordings unavailable.')}
                       </p>
-                    )}
-
-                    {audio.handsfreeMode !== 'off' && !hasHumanTranslationForFocusAyah && (
-                      <p className="text-sm text-ink-secondary">
-                        {t('Audio terjemahan belum tersedia.', 'Translation audio is unavailable.')}
-                      </p>
-                    )}
-                    <div className="grid grid-cols-1 gap-1.5">
+                    ) : <div className="grid grid-cols-1 gap-1.5">
                       {/* Tombol Panah Kanan: Arab -> Makna (Normal) */}
                       <button
                         disabled={!HUMAN_TRANSLATION_AUDIO_ENABLED}
@@ -809,7 +800,7 @@ function BacaQuranPageContent() {
                         </div>
                         {audio.handsfreeMode === 'reverse' && <Check className="w-3.5 h-3.5 text-primary shrink-0" />}
                       </button>
-                    </div>
+                    </div>}
 
                     <div className="pt-1.5 border-t border-hairline">
                       <button
