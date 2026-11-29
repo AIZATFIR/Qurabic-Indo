@@ -171,6 +171,16 @@ test.describe('Word Study (Qurabic Indo) Polish & Visual Regression', () => {
     await page.context().setOffline(false);
   });
 
+  test('fills a missing Indonesian API gloss from the sourced MAQAM word index', async ({ page }) => {
+    await page.route('**/api/word-glosses**', async (route) => {
+      await route.fulfill({ status: 200, json: { meanings: {}, sources: {}, language: 'id' } });
+    });
+
+    await page.goto('/kata/%D9%84%D9%8E%D8%A7?location=2%3A2%3A3', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByText('no · not · non-', { exact: true }).first()).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText('MAQAM · glos bentuk dasar (Inggris)', { exact: true }).first()).toBeVisible();
+  });
+
   test('Arramooz forms load only when the supplemental section is opened', async ({ page }) => {
     const requests: string[] = [];
     page.on('request', request => {

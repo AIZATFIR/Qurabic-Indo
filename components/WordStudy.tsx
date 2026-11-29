@@ -184,6 +184,24 @@ export default function WordStudy({ study, onClose, isModalMode = false }: WordS
         finish();
         return;
       }
+      const loadMaqamFallback = async (missingLocations: string[]) => {
+        if (!missingLocations.length) return;
+        try {
+          const offlineMeanings = await getOfflineMaqamGlosses(missingLocations);
+          if (controller.signal.aborted) return;
+          const offlineLocations = Object.keys(offlineMeanings);
+          if (offlineLocations.length) {
+            setLiveWordGlosses((current) => ({ ...current, ...offlineMeanings }));
+            setLiveWordGlossSources((current) => ({
+              ...current,
+              ...Object.fromEntries(offlineLocations.map((location) => [location, 'maqam-english-gloss'])),
+            }));
+          }
+          if (offlineLocations.length < missingLocations.length) markError();
+        } catch {
+          if (!controller.signal.aborted) markError();
+        }
+      };
       try {
         for (let offset = 0; offset < locations.length; offset += MAX_QURAN_WORD_GLOSS_LOCATIONS) {
           if (controller.signal.aborted) return;
@@ -193,29 +211,23 @@ export default function WordStudy({ study, onClose, isModalMode = false }: WordS
             const response = await fetch(`/api/word-glosses?${params}`, { signal: controller.signal });
             if (!response.ok) throw new Error('Word gloss request failed.');
             const payload = await response.json();
-            if (!controller.signal.aborted && payload?.meanings && typeof payload.meanings === 'object') {
-              setLiveWordGlosses((current) => ({ ...current, ...payload.meanings }));
-              if (payload?.sources && typeof payload.sources === 'object') {
-                setLiveWordGlossSources((current) => ({ ...current, ...payload.sources }));
-              }
+            if (controller.signal.aborted) return;
+            const rawMeanings = payload?.meanings && typeof payload.meanings === 'object' ? payload.meanings as Record<string, unknown> : {};
+            const meanings: Record<string, string> = {};
+            const sources: Record<string, string> = {};
+            for (const location of batch) {
+              const meaning = rawMeanings[location];
+              const source = payload?.sources?.[location];
+              if (typeof meaning === 'string' && meaning.trim()) meanings[location] = meaning;
+              if (typeof source === 'string') sources[location] = source;
             }
+            setLiveWordGlosses((current) => ({ ...current, ...meanings }));
+            if (Object.keys(sources).length) setLiveWordGlossSources((current) => ({ ...current, ...sources }));
+            const missingLocations = batch.filter((location) => !meanings[location]);
+            await loadMaqamFallback(missingLocations);
           } catch {
             if (controller.signal.aborted) return;
-            try {
-              const offlineMeanings = await getOfflineMaqamGlosses(batch);
-              if (controller.signal.aborted) return;
-              const offlineLocations = Object.keys(offlineMeanings);
-              if (offlineLocations.length) {
-                setLiveWordGlosses((current) => ({ ...current, ...offlineMeanings }));
-                setLiveWordGlossSources((current) => ({
-                  ...current,
-                  ...Object.fromEntries(offlineLocations.map((location) => [location, 'maqam-english-gloss'])),
-                }));
-              }
-              if (offlineLocations.length < batch.length) markError();
-            } catch {
-              markError();
-            }
+            await loadMaqamFallback(batch);
           }
         }
       } finally {
