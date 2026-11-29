@@ -137,7 +137,7 @@ test('production reader keeps unverified Indonesian translation audio disabled',
   await expect(voiceMode).toBeDisabled();
   await expect(voiceMode.locator('option')).toHaveCount(2);
   await expect(player.getByRole('combobox', { name: 'Mode handsfree' }).locator('option[value="reverse"]')).toBeDisabled();
-  await expect(player.getByText(/Audio terjemahan belum tersedia/)).toBeVisible();
+  await expect(player.getByText(/Audio terjemahan manusia belum ada/)).toBeVisible();
   expect(generatedRequests).toBe(0);
 });
 

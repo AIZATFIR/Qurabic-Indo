@@ -16,7 +16,7 @@ test('restored classic layout takes precedence over the interim saved minimal pr
   const backgroundImage = hero.locator('img[src*="quran.jpg"]');
   await expect(backgroundImage).toBeVisible();
   const overlay = await hero.locator('div[aria-hidden="true"]').evaluate((element) => getComputedStyle(element).backgroundImage);
-  expect(overlay).toContain('rgba(249, 246, 239, 0.46)');
+  expect(overlay).toContain('rgba(249, 246, 239, 0.28)');
   const imageCoversHero = await hero.evaluate((element) => {
     const image = element.querySelector('img[src*="quran.jpg"]');
     if (!image) return false;
