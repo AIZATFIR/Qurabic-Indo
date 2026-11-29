@@ -41,6 +41,15 @@ if (!privacyContent.includes('Pencarian English diteruskan ke Quran Foundation h
   throw new Error('Privacy Policy does not describe conditional forwarding for English verse searches');
 }
 console.log('Passed: /privacy describes conditional Quran Foundation forwarding in both languages');
+if (!privacyContent.includes("title: 'Retensi dan penghapusan'")
+  || !privacyContent.includes("title: 'Retention and deletion'")
+  || !privacyContent.includes('Paket Vercel yang dipakai proyek ini belum dikonfirmasi')
+  || !privacyContent.includes('This project’s Vercel plan has not been confirmed')
+  || !privacyContent.includes('https://vercel.com/docs/logs/runtime')
+  || !privacyContent.includes('https://vercel.com/legal/privacy-notice')) {
+  throw new Error('Privacy Policy is missing bilingual Vercel log retention disclosure or primary-source links');
+}
+console.log('Passed: /privacy discloses plan-dependent log retention and exact-plan uncertainty in both languages');
 
 // Test 3: Verify /tentang page exists and has dependencies table
 const tentangPath = path.join(projectRoot, 'app/tentang/page.tsx');

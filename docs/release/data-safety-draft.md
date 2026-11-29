@@ -10,7 +10,7 @@ Pada 28 November 2026, APK release unsigned dibangun tanpa ID AdMob. DEX-nya tid
 
 | Alur | Data yang meninggalkan perangkat | Penerima / tujuan | Bukti dan batas |
 |---|---|---|---|
-| Pencarian ayat, kata, akar, dan partikel | Teks pencarian dikirim ke Qurabic/Vercel. Kueri English hanya diteruskan ke Quran Foundation jika route production diaktifkan; saat ini route itu berhenti di server Qurabic karena rate limit edge belum tersedia. | Qurabic/Vercel; Quran Foundation hanya saat route English diaktifkan dan tersedia | Kueri English di URL request. Log retensi Vercel belum diaudit. Jika request search gagal, app dapat mencari paket terjemahan offline lengkap di perangkat. |
+| Pencarian ayat, kata, akar, dan partikel | Teks pencarian dikirim ke Qurabic/Vercel. Kueri English hanya diteruskan ke Quran Foundation jika route production diaktifkan; saat ini route itu berhenti di server Qurabic karena rate limit edge belum tersedia. | Qurabic/Vercel; Quran Foundation hanya saat route English diaktifkan dan tersedia | Kueri tercantum di URL dan dapat masuk ke log host. Vercel memublikasikan retensi runtime log berdasarkan paket: Hobby 1 jam, Pro 1 hari, Enterprise 3 hari, dan hingga 30 hari pada Observability Plus. Paket project ini belum terkonfirmasi, jadi masa simpan aktual belum diketahui. Jika pencarian online gagal, app dapat mencari paket terjemahan offline lengkap di perangkat. |
 | Baca surah, buka studi kata, akar, ayat acak, atau English reader | Surah/bahasa yang dipilih; koordinat ayat/kata; permintaan glos dan terjemahan | Qurabic/Vercel lalu Quran.com; jika fallback terjemahan Indonesia aktif, eQuran.id, Gading Quran API, atau AlQuran Cloud | Hanya saat pengguna membuka/memuat data; belum diuji melalui traffic perangkat. |
 | Buka tafsir Indonesia | Nomor surah dan ayat | Server Qurabic/Vercel lalu mirror GitHub yang dipatok | Hak teks sumber masih perlu klarifikasi; ini bukan alur akun. |
 | Sinkronkan paket offline | Resource dan token sinkronisasi | Qurabic/Vercel lalu Quran Foundation Content Sync | Kredensial production belum diverifikasi; isi paket tidak memuat data akun. |
@@ -31,7 +31,7 @@ Pada 28 November 2026, APK release unsigned dibangun tanpa ID AdMob. DEX-nya tid
 
 1. Bangun APK/AAB release yang sama dengan artifact yang akan diunggah; inventarisasi semua SDK dan manifest merger.
 2. Rekam traffic saat pencarian, buka root/tafsir, sinkron offline, audio, YouTube, consent ditolak/diterima, dan iklan diminta.
-3. Pastikan kebijakan retensi/log Vercel dan perjanjian penyedia; jangan menyimpulkan “ephemeral” hanya dari tidak adanya tabel database.
+3. Pastikan paket Vercel yang benar, pengaturan log, dan perjanjian penyedia sebelum mengirim formulir. Batas yang dipublikasikan Vercel bukan bukti konfigurasi project; jangan menyimpulkan “ephemeral” hanya dari tidak adanya tabel database.
 4. Lengkapi kategori dan tujuan data menurut formulir Play Console terkini, lalu cocokkan ringkasannya dengan kebijakan privasi.
 
 Rujukan: [Google Play Data safety](https://support.google.com/googleplay/android-developer/answer/10787469?hl=en), [UMP Android](https://developers.google.com/admob/android/privacy), kebijakan privasi Qurabic di `app/privacy/PrivacyPolicyContent.tsx`.
