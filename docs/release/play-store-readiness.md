@@ -2,6 +2,14 @@
 
 Status ini mencatat bukti dari repository sampai 30 November 2026. Ia bukan pernyataan bahwa aplikasi sudah siap dipublikasikan.
 
+## Revalidasi terbaru (30 November 2026, setelah `68e3923` dan `767a489`)
+
+- App commit `68e3923` dan dokumentasi commit `767a489` sudah berada di `origin/main`; keduanya mendapat status Vercel `success`.
+- Playwright langsung pada production lulus 4/4 untuk hero foto, preferensi layout lama, kartu akar, tampilan mobile/bahasa, dan notifikasi audio terjemahan. `real-media-smoke.cjs` di production mendekode tilawah manusia Al-Afasy dari `verses.quran.com`; ini belum menguji speaker atau perangkat Android.
+- Build Next.js lokal lulus dengan batas heap 1,5 GB; TypeScript dan ESLint pada file perubahan lulus. Ada satu warning `<img>` lama di `VideoCard.tsx`.
+- Status audio publik kini hanya menyatakan rekaman terjemahan manusia belum tersedia; opsi yang tak dapat dipakai tidak tampil dan tidak ada TTS. QAC gloss tambahan untuk tiga akar masih berupa perubahan lokal, lulus uji halaman bilingual, tetapi belum dirilis sambil menunggu klarifikasi hak pakai.
+- Pemeriksaan ulang Android tetap menemukan seluruh variabel signing, version code, QF production, dan WAF tidak tersedia; `adb devices -l` kosong. AAB 18.135.982 byte bertanggal 28 November dan APK release unsigned bukan artefak siap unggah.
+
 ## Revalidasi terbaru (30 November 2026, setelah `3a53c79`)
 
 - Commit `3a53c79` sudah berada di `origin/main`; pemeriksaan GitHub menunjukkan Vercel `success`. Playwright pada production lulus 4/4 untuk pemulihan hero foto meski preferensi layout lama tersimpan, kartu beranda, tampilan mobile, dan keterangan audio terjemahan. Tes hasil pencarian yang memulai tilawah di pemutar ringkas lulus 1/1.
