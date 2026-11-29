@@ -1,11 +1,17 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { AVAILABLE_QARIS, DEFAULT_TRANSLATION_VOICE_MODE, TRANSLATION_VOICE_OPTIONS, AUDIO_STARTUP_TIMEOUT_MS, getAudioCandidateUrls, getAyahAudioUrl, getTranslationAudioCandidateUrls, getNextAudioTrack, getFirstAudioTrack, isHumanTranslationAvailable, isTranslationAudioAvailable, shouldRepeatVerse } from './audio';
+import { AVAILABLE_QARIS, DEFAULT_TRANSLATION_VOICE_MODE, TRANSLATION_VOICE_OPTIONS, AUDIO_STARTUP_TIMEOUT_MS, getAudioCandidateUrls, getAyahAudioUrl, getTranslationAudioCandidateUrls, getNextAudioTrack, getFirstAudioTrack, isHumanTranslationAvailable, isTranslationAudioAvailable, shouldRepeatVerse, shouldUseOfficialQuranFoundationAudio } from './audio';
 
 test('recitation URLs identify the requested verse and real reciter', () => {
   assert.match(getAyahAudioUrl(18, 10), /018010\.mp3$/);
   assert.ok(getAudioCandidateUrls(18, 10).some(url => url.includes('everyayah.com')));
   assert.ok(AVAILABLE_QARIS.some(qari => qari.id === 'yasser_dossary'));
+});
+
+test('Al-Afasy uses its direct CDN when the Quran Foundation audio route is unavailable', () => {
+  assert.equal(shouldUseOfficialQuranFoundationAudio('alafasy', 7, true), false);
+  assert.equal(shouldUseOfficialQuranFoundationAudio('qf-7', 7, true), false);
+  assert.equal(shouldUseOfficialQuranFoundationAudio('qf-10', 10, true), true);
 });
 
 test('translation audio only uses human recordings and never falls back to generated speech', () => {

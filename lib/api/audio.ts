@@ -29,6 +29,10 @@ export function isQuranFoundationAudioUrl(value: string): boolean {
   return normalizeQuranFoundationAudioUrl(value) !== undefined;
 }
 
+export function shouldUseOfficialQuranFoundationAudio(qariId: string, recitationId: number | undefined, catalogLoaded: boolean): boolean {
+  return Boolean(recitationId && recitationId !== 7 && (catalogLoaded || qariId.startsWith('qf-')));
+}
+
 export interface QariMeta {
   id: string;
   name: string;

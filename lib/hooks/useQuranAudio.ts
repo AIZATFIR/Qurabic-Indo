@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { DEFAULT_TRANSLATION_VOICE_MODE, getAudioCandidateUrls, getTranslationAudioCandidateUrls, getFirstAudioTrack, getNextAudioTrack, isHumanTranslationAvailable, AVAILABLE_QARIS, QariMeta, TranslationVoiceMode, TRANSLATION_VOICE_OPTIONS, TranslationVoiceOption, AudioTrack, TranslationAudioLanguage, AUDIO_STARTUP_TIMEOUT_MS, shouldRepeatVerse, VerseRepeatCount, isQuranFoundationAudioUrl } from '../api/audio';
+import { DEFAULT_TRANSLATION_VOICE_MODE, getAudioCandidateUrls, getTranslationAudioCandidateUrls, getFirstAudioTrack, getNextAudioTrack, isHumanTranslationAvailable, AVAILABLE_QARIS, QariMeta, TranslationVoiceMode, TRANSLATION_VOICE_OPTIONS, TranslationVoiceOption, AudioTrack, TranslationAudioLanguage, AUDIO_STARTUP_TIMEOUT_MS, shouldRepeatVerse, VerseRepeatCount, isQuranFoundationAudioUrl, shouldUseOfficialQuranFoundationAudio } from '../api/audio';
 import { getQuranFoundationRecitationAudioUrl } from '../offline/quran-content-store';
 import { getCachedAudioUrl, getStoredAudioUrl, preloadNextAudioTrack, waitForPreloadedAudioUrl } from '../audio/audio-preloader';
 import { getAudioProgress, getMonotonicAudioProgress, interpolateAudioProgress, shouldPublishAudioTime } from '../audio/smooth-progress';
@@ -225,7 +225,7 @@ export function useQuranAudio({ surahNumber, totalAyahs, autoScroll = true, getA
       ? getTranslationAudioCandidateUrls(prefs.surahNumber, track.ayahNumber, undefined, prefs.translationVoiceMode, prefs.translationLanguage)
       : getAudioCandidateUrls(prefs.surahNumber, track.ayahNumber, prefs.selectedQari);
     const selectedQari = prefs.availableQaris.find((qari) => qari.id === prefs.selectedQari);
-    const useOfficialQfAudio = Boolean(selectedQari?.qfRecitationId && (prefs.officialCatalogLoaded || prefs.selectedQari.startsWith('qf-')));
+    const useOfficialQfAudio = shouldUseOfficialQuranFoundationAudio(prefs.selectedQari, selectedQari?.qfRecitationId, prefs.officialCatalogLoaded);
     if (track.phase === 'arabic' && useOfficialQfAudio) candidates = [];
     let index = 0;
     let timer: ReturnType<typeof setTimeout> | undefined;
