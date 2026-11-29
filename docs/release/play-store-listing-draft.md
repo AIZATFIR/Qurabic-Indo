@@ -2,11 +2,11 @@
 
 Draft for localized English (United States) and Indonesian listings. Google Play currently allows 30 characters for the title, 80 for the short description, and 4,000 for the full description. Keep separate screenshots for each language when the images contain text. See Google's [listing setup](https://support.google.com/googleplay/android-developer/answer/9859152) and [localization guidance](https://support.google.com/googleplay/android-developer/answer/9844778).
 
-This is the single current copy draft; [play-listing-draft.md](play-listing-draft.md) is archived for comparison. Local grapheme counts are English title 24/30, short description 74/80, full description 1,466/4,000; Indonesian title 26/30, short description 73/80, full description 1,559/4,000. Recheck the Play Console counters before submission.
+This is the single current copy draft; [play-listing-draft.md](play-listing-draft.md) is archived for comparison. Local grapheme counts are English title 24/30, short description 74/80, full description 1,472/4,000; Indonesian title 26/30, short description 73/80, full description 1,567/4,000. Recheck the Play Console counters before submission.
 
 ## Submission status: hold
 
-Checked 29 November 2026: production `GET /api/qf/recitations?language=en` returns `503 EDGE_RATE_LIMIT_REQUIRED`. The offline reader also says sync is not enabled; the production sync route is gated by the same missing edge-rate-limit configuration. The audio and offline claims below describe intended behavior after release gates pass. Do not submit this listing until the Quran Foundation catalog and content sync work in production and audio/offline behavior is verified in a signed Android build.
+Checked 29 November 2026: Al-Afasy streaming plays on production through an official audio-host fallback, but `GET /api/qf/recitations?language=en` and the offline sync route still return `503 EDGE_RATE_LIMIT_REQUIRED`. The dynamic reciter catalog and offline download are unavailable. Keep this listing on hold until content sync is enabled and audio/offline behavior is verified in a signed Android build on a real device.
 
 ## English (United States)
 
@@ -33,7 +33,7 @@ Explore a word in context:
 
 Listen and review:
 
-• Choose a human qari recording.
+• Listen to human Al-Afasy recitation.
 • Continue to the next ayah or repeat a verse while listening.
 • Save eligible Al-Afasy recitation audio to app storage when Quran Foundation provides the approved recording.
 
@@ -71,7 +71,7 @@ Telusuri kata dalam konteks:
 
 Dengarkan dan ulangi:
 
-• Pilih rekaman qari manusia.
+• Dengarkan tilawah manusia Al-Afasy.
 • Lanjut otomatis ke ayat berikutnya atau ulangi ayat saat menyimak.
 • Simpan audio tilawah Al-Afasy yang memenuhi syarat ke penyimpanan aplikasi jika rekaman resminya tersedia melalui Quran Foundation.
 
