@@ -21,7 +21,7 @@ export default function ClassicIlluminatedQuranHero({ onOpenSearch, lastSearch }
       <Image src="/images/quran.jpg" alt="" fill priority sizes="100vw" className="-z-20 object-cover object-[50%_42%]" />
       <div aria-hidden="true" className="absolute inset-0 -z-10" style={{ background: modern
         ? 'radial-gradient(ellipse 90% 82% at 50% 42%, rgba(7,22,16,.76), rgba(7,22,16,.9) 72%, #071610)'
-        : 'radial-gradient(ellipse 90% 78% at 50% 40%, rgba(249,246,239,.28), rgba(249,246,239,.58) 67%, var(--bg-page))' }} />
+        : 'radial-gradient(ellipse 90% 78% at 50% 40%, rgba(249,246,239,.46), rgba(249,246,239,.72) 67%, var(--bg-page))' }} />
       <div className="mx-auto w-full max-w-5xl px-5 py-20 sm:px-8 sm:py-24">
         <div className="mx-auto max-w-4xl">
           <h1 className={`font-sans text-4xl font-normal leading-[1.12] sm:text-5xl lg:text-[3.5rem] ${modern ? 'text-white' : 'text-ink-primary'}`}>

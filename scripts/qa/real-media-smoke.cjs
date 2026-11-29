@@ -27,7 +27,7 @@ const base = process.env.QA_BASE_URL || 'http://localhost:3000';
     await player.waitFor();
     await player.getByRole('button', { name: 'Audio settings', exact: true }).click();
     assert.equal(await player.getByLabel('Translation audio').count(), 0, 'production must not expose unavailable spoken translation audio controls');
-    await player.getByText('No human recording.', { exact: true }).waitFor({ state: 'visible' });
+    await player.getByText('Translation audio unavailable.', { exact: true }).waitFor({ state: 'visible' });
     await player.getByRole('button', { name: 'Audio settings', exact: true }).click();
 
     await page.waitForFunction(() => Array.from(document.querySelectorAll('aside')).some(element => /0:0[1-9] \/ 0:/.test(element.innerText)), undefined, { timeout: 30000 });
