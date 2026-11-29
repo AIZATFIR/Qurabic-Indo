@@ -2,6 +2,13 @@
 
 Status ini mencatat bukti dari repository sampai 30 November 2026. Ia bukan pernyataan bahwa aplikasi sudah siap dipublikasikan.
 
+## Revalidasi terbaru (30 November 2026, setelah `6ff244d`)
+
+- Commit `6ff244d` sudah berada di `origin/main`; status Vercel `success`. Pemeriksaan `tsc --noEmit` lokal lulus. Smoke browser production mendekode tilawah manusia Al-Afasy dari `verses.quran.com`, memastikan kontrol audio terjemahan yang belum berizin tetap tersembunyi, dan memverifikasi pesan singkat “Translation audio unavailable.” Ini belum menguji perangkat Android.
+- GET `/api/qf/recitations?language=en` dan `/api/search/ayah?q=mercy&language=en` kembali HTTP 503 `EDGE_RATE_LIMIT_REQUIRED`. Sinkronisasi Quran Foundation untuk paket offline juga belum diaktifkan; jangan klaim paket offline penuh atau katalog qari dinamis tersedia.
+- Environment kerja ini tidak memiliki signing keystore/kredensial, version code rilis, kredensial Quran Foundation, atau flag attestation WAF. AAB Play Store bertanda tangan dan fitur Content Sync production belum dapat disiapkan dari repo saja.
+- Quran Foundation mengizinkan unduhan tilawah ke penyimpanan privat atas permintaan pengguna; jika rekaman tersedia melalui Content Sync, metadata tetap harus disinkronkan setidaknya setiap tujuh hari saat koneksi memungkinkan. Jangan mengganti Content Sync dengan URL buatan sendiri untuk menutupi API yang belum aktif. Rujukan: [FAQ audio](https://api-docs.quran.com/docs/tutorials/faq/) dan [Developer Terms](https://api-docs.quran.com/legal/developer-terms/).
+
 ## Revalidasi terbaru (30 November 2026, setelah `1a6d49a`)
 
 - Commit `1a6d49a` sudah dipush ke `origin/main`; pemeriksaan GitHub melaporkan Vercel `success`. Playwright lokal lulus 4/4 untuk foto hero, layout beranda, kartu akar, dan mobile/English. Browser production pada Indonesian Al-Kahf ayat 1 memutar tilawah Al-Afasy (`0:01 / 0:11`) dan menampilkan notifikasi ringkas bahwa rekaman terjemahan manusia belum ada. Ini bukan uji perangkat Android.
