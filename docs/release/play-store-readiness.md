@@ -12,6 +12,15 @@ Status berikut diperbarui 30 November 2026 setelah commit `3e97711`. Perubahan k
 
 ## Status terkini
 
+### Yang perlu disiapkan pemilik sebelum uji rilis
+
+1. **Vercel Firewall:** pada project situs Qurabic, buka `Firewall` → `Configure` → `New Rule`. Pilih kondisi `@vercel/firewall`, beri Rate limit ID `qurabic-upstream-proxy`, batasi 30 permintaan per IP per 60 detik dengan respons 429, lalu `Review Changes` → `Publish`. Ini konfigurasi di dashboard; bukan token/API key dan tidak perlu dikirim melalui chat. Kode production memang gagal tertutup sampai ID itu tersedia. [Panduan resmi Vercel](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting-sdk).
+2. **Akses Quran Foundation:** daftarkan aplikasi backend/server di Developer Console dan minta izin scope yang dipakai aplikasi: `content.sync.read`, `content.quran.read`, `content.translations.read`, `content.audio.read`, serta `search`. Simpan Client ID dan Client Secret hanya sebagai environment server di Vercel. Jangan masukkan ke Android/web client atau chat. Quran Foundation mensyaratkan Content Sync untuk sumber yang disediakan lewat layanan itu ketika dipakai offline. [OAuth quickstart](https://api-docs.quran.com/docs/quickstart/) · [aturan Content Sync](https://api-docs.quran.com/docs/tutorials/faq/).
+3. **Perangkat Android:** setelah rule aktif, pasang APK uji pada HP nyata dan cek baca, audio, jaringan putus/sambung, dan paket offline. Saat ini tidak ada perangkat tersambung di workspace.
+4. **Play Console:** sebelum unggah, pastikan package `com.qurabic.indo` belum memakai key lain dan version code `1` masih tersedia. Upload key yang tersedia saat ini hanya kandidat lokal dan belum dicocokkan dengan status Play Console.
+
+Kalau akun atau perangkat itu belum tersedia, tidak perlu mengirim kredensial atau membuatnya sekarang. Status rilis tetap tertahan sampai pemilik punya akses dan konfigurasi tersebut selesai.
+
 - `origin/main` berada di `3e97711`. Beranda production menampilkan foto mushaf sebagai latar hero; URL gambar merespons HTTP 200 (1.088.723 byte).
 - Next.js production build berhasil dan menghasilkan 22 halaman statis. Playwright production lokal lulus 10/10 skenario terkait audio dan reader; smoke test media lulus dengan tilawah Al-Afasy sungguhan dari `verses.quran.com`. Audio aktif, tetapi bukti ini hanya untuk Chromium, bukan Android fisik.
 - Android SDK Platform 36 dan Build Tools 36 tersedia di `/home/aizatfir/.local/share/android-sdk`. `:app:assembleDebug --no-daemon --max-workers=1 -Dorg.gradle.jvmargs=-Xmx1g` berhasil; APK debug 32.993.810 byte, SHA-256 `1fbf6fa538bf7f0873a8596abc96fd3f6b74cf87495e6dec360c6235e7bf832e`. Metadata: `com.qurabic.indo`, version code `1`, version name `1.0.0`, min SDK `24`, target/compile SDK `36`. Tanda tangannya adalah Android Debug; ini hanya untuk pemasangan uji, bukan Play Store.
