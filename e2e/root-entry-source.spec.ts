@@ -39,3 +39,27 @@ test('roots without a Lane entry show their bilingual Quranic Arabic Corpus read
     await expect(page.getByRole('link', { name: 'Buka sumber · Quranic Arabic Corpus' })).toHaveAttribute('href', root.source);
   }
 });
+
+test('root word-family glosses show the source returned for each form', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('qurabic_language', 'en'));
+  await page.route('**/api/word-glosses**', async (route) => {
+    const url = new URL(route.request().url());
+    const locations = (url.searchParams.get('locations') || '').split(',').filter(Boolean);
+    await route.fulfill({
+      status: 200,
+      json: {
+        meanings: Object.fromEntries(locations.map((location) => [location, 'a sourced stem gloss'])),
+        sources: Object.fromEntries(locations.map((location) => [location, 'maqam-english-gloss'])),
+        language: 'en',
+      },
+    });
+  });
+
+  await page.goto('/akar/r-H-m', { waitUntil: 'domcontentloaded' });
+  await expect(page.getByText('a sourced stem gloss', { exact: true }).first()).toBeVisible();
+  await expect(page.getByText(/MAQAM · English stem gloss/).first()).toBeVisible();
+  await expect(page.getByText(/Quran\.com ·/).first()).toHaveCount(0);
+
+  await page.getByRole('combobox', { name: 'Language' }).selectOption('id');
+  await expect(page.getByText(/MAQAM · glos Inggris bentuk dasar/).first()).toBeVisible();
+});

@@ -23,6 +23,7 @@ export interface RootLemmaSample {
   verbForm?: string;
   meaningIndo?: string;
   meaningEnglish?: string;
+  meaningSource?: 'quran-com-wbw' | 'maqam-english-gloss';
   qabasLemmaId?: string;
 }
 
@@ -173,7 +174,10 @@ export default function RootDetailView({ root: initialRoot, lemmaSamples: initia
     fetch(`/api/word-glosses?${params}`, { signal: controller.signal, cache: 'force-cache' })
       .then(async (response) => {
         if (!response.ok) throw new Error('Word glosses unavailable');
-        return await response.json() as { meanings?: Record<string, string> };
+        return await response.json() as {
+          meanings?: Record<string, string>;
+          sources?: Record<string, RootLemmaSample['meaningSource']>;
+        };
       })
       .then((data) => {
         if (!active) return;
@@ -182,12 +186,18 @@ export default function RootDetailView({ root: initialRoot, lemmaSamples: initia
           let changed = false;
           for (const { key, sample } of missingSamples) {
             const gloss = data.meanings?.[sample.coordinate];
-            if (gloss && (language === 'en' ? next[key]?.meaningEnglish : next[key]?.meaningIndo) !== gloss) {
-              changed = true;
-              next[key] = language === 'en'
-                ? { ...next[key], meaningEnglish: gloss }
-                : { ...next[key], meaningIndo: gloss };
-            }
+            const source = data.sources?.[sample.coordinate];
+            const current = next[key] ?? sample;
+            const meaningChanged = Boolean(gloss && (language === 'en' ? current.meaningEnglish : current.meaningIndo) !== gloss);
+            const sourceChanged = Boolean(source && current.meaningSource !== source);
+            if (!meaningChanged && !sourceChanged) continue;
+            next[key] = {
+              ...current,
+              ...(gloss && language === 'en' ? { meaningEnglish: gloss } : {}),
+              ...(gloss && language === 'id' ? { meaningIndo: gloss } : {}),
+              ...(source ? { meaningSource: source } : {}),
+            };
+            changed = true;
           }
           return changed ? next : current;
         });
@@ -614,7 +624,7 @@ export default function RootDetailView({ root: initialRoot, lemmaSamples: initia
                   <div><p lang="ar" dir="rtl" className="font-arabic text-3xl leading-loose text-ink-primary">{lemma.lemmaArabic}</p><p className="text-sm text-ink-secondary">{posLabel(lemma.pos)}{sample?.verbForm ? ` · ${sample.verbForm}` : ''}</p></div>
                   <p className="text-base tabular-nums text-ink-secondary">{number(lemma.count)} {t('kemunculan', 'occurrences')}</p>
                 </div>
-                {sample ? <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2"><p className="text-base leading-relaxed text-ink-primary">{gloss || (lemmaGlossLoading ? t('Memuat glos…', 'Loading gloss…') : t('Terjemahan kata belum tersedia.', 'Word translation is not available.'))}{gloss && <span className="ml-2 text-sm text-ink-secondary">Quran.com · {sample.coordinate}</span>}</p><Link href={`/kata/${encodeURIComponent(sample.formArabic || lemma.lemmaArabic)}?location=${encodeURIComponent(sample.coordinate)}`} className="inline-flex min-h-11 items-center gap-2 text-base font-medium text-primary hover:underline underline-offset-4 focus-visible:outline-primary">{t('Buka kata pada ayat', 'Open word in verse')}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link></div> : <p className="mt-3 text-base text-ink-secondary">{t('Contoh ayat belum tersedia.', 'An example verse is not available.')}</p>}
+                {sample ? <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2"><p className="text-base leading-relaxed text-ink-primary">{gloss || (lemmaGlossLoading ? t('Memuat glos…', 'Loading gloss…') : t('Terjemahan kata belum tersedia.', 'Word translation is not available.'))}{gloss && <span className="ml-2 text-sm text-ink-secondary">{sample.meaningSource === 'maqam-english-gloss' ? t('MAQAM · glos Inggris bentuk dasar', 'MAQAM · English stem gloss') : sample.meaningSource === 'quran-com-wbw' ? t('Quran.com · terjemahan kata', 'Quran.com · word translation') : t('Sumber glos tidak tercatat', 'Gloss source not recorded')} · {sample.coordinate}</span>}</p><Link href={`/kata/${encodeURIComponent(sample.formArabic || lemma.lemmaArabic)}?location=${encodeURIComponent(sample.coordinate)}`} className="inline-flex min-h-11 items-center gap-2 text-base font-medium text-primary hover:underline underline-offset-4 focus-visible:outline-primary">{t('Buka kata pada ayat', 'Open word in verse')}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link></div> : <p className="mt-3 text-base text-ink-secondary">{t('Contoh ayat belum tersedia.', 'An example verse is not available.')}</p>}
               </li>
             );
           })}
