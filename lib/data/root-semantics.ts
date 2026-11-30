@@ -961,7 +961,22 @@ export function getRootSemanticProfile(rootBw: string, rootArabic?: string): Roo
   const qbqEntry = getQbqRootEntry(cleanArKey);
   const rootArDisplay = rootArabic || dbRoot?.rootArabic || cleanBw;
 
-  const qacGlossProfile = cleanBw === 'n-w-s' || dashedId === 'n-w-s'
+  const qacGlossProfile = cleanBw === 'n-t-q' || dashedId === 'n-t-q'
+    ? {
+        titleIndo: 'Mengangkat · bentuk Quran 7:171',
+        coreMeaning: 'Quranic Arabic Corpus mencatat satu bentuk I نَتَقْنَا, “Kami mengangkat”, pada QS 7:171. Ini glos bentuk dalam konteks ayat, bukan definisi lengkap akar.',
+        coreMeaningEnglish: 'The Quranic Arabic Corpus records one Form I form, نَتَقْنَا, “We raised,” at 7:171. This is a verse-form gloss, not a full root definition.',
+        contextualNote: 'The corpus assigns this single Quranic form to ن ت ق; its dictionary page explicitly presents the translation as a brief guide to meaning.',
+        meaningsIndonesian: ['Mengangkat (7:171)'],
+        meaningSource: {
+          id: 'qac' as const,
+          name: 'Quranic Arabic Corpus',
+          url: 'https://corpus.quran.com/qurandictionary.jsp?q=ntq',
+          noteIndonesian: 'Glos “mengangkat” menjelaskan نَتَقْنَا dalam konteks ayat 7:171. Sumber ini tidak menyediakan definisi akar yang lebih luas.',
+          noteEnglish: 'The gloss “We raised” explains نَتَقْنَا in verse 7:171. This source does not provide a broader root definition.',
+        },
+      }
+    : cleanBw === 'n-w-s' || dashedId === 'n-w-s'
     ? {
         titleIndo: 'Orang-orang / Manusia',
         coreMeaning: 'Dalam Quranic Arabic Corpus, nās (النَّاس) berarti “orang-orang” atau “manusia” dan muncul 241 kali.',

@@ -22,6 +22,13 @@ const qacRootExamples = [
     indonesian: 'Quranic Arabic Corpus mencatat satu pemakaian verba دَسَّىٰ',
     source: 'https://corpus.quran.com/qurandictionary.jsp?q=dsw',
   },
+  {
+    slug: 'n-t-q',
+    arabic: 'ن ت ق',
+    english: 'The Quranic Arabic Corpus records one Form I form, نَتَقْنَا, “We raised,” at 7:171.',
+    indonesian: 'Quranic Arabic Corpus mencatat satu bentuk I نَتَقْنَا, “Kami mengangkat”, pada QS 7:171.',
+    source: 'https://corpus.quran.com/qurandictionary.jsp?q=ntq',
+  },
 ];
 
 test('roots without a Lane entry show their bilingual Quranic Arabic Corpus reading and source', async ({ page }) => {
@@ -62,4 +69,14 @@ test('root word-family glosses show the source returned for each form', async ({
 
   await page.getByRole('combobox', { name: 'Language' }).selectOption('id');
   await expect(page.getByText(/MAQAM · glos Inggris bentuk dasar/).first()).toBeVisible();
+});
+
+test('roots without a Lane entry open their cited Arramooz definitions', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('qurabic_language', 'en'));
+  await page.goto('/akar/q-s-w', { waitUntil: 'domcontentloaded' });
+
+  await expect(page.getByRole('button', { name: 'Hide forms' })).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByText('أقْسَى', { exact: true })).toBeVisible();
+  await expect(page.getByText(/مِنْ أصْلَبِهِم/)).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Arramooz · GPL-2' })).toHaveAttribute('href', 'https://github.com/linuxscout/arramooz');
 });

@@ -54,6 +54,12 @@ assert.ok(maunProfile?.coreMeaningEnglish?.includes('small kindnesses'), 'Root �
 assert.ok(maunProfile?.coreMeaning.includes('kebaikan kecil'), 'Root م ع ن should have a readable Indonesian gloss');
 assert.equal(maunProfile?.meaningSource?.url, 'https://corpus.quran.com/qurandictionary.jsp?q=mEn');
 
+const nataqProfile = getRootSemanticProfile('n-t-q', 'ن ت ق');
+assert.equal(nataqProfile?.meaningSource?.name, 'Quranic Arabic Corpus', 'Root ن ت ق must not inherit an unrelated unreviewed QBQ summary');
+assert.equal(nataqProfile?.meaningSource?.url, 'https://corpus.quran.com/qurandictionary.jsp?q=ntq');
+assert.ok(nataqProfile?.coreMeaningEnglish?.includes('We raised'), 'The single Quranic form should use the QAC gloss “We raised”');
+assert.ok(nataqProfile?.coreMeaning.includes('Kami mengangkat'), 'Indonesian should translate the cited Quranic form gloss');
+
 for (const root of [
   { id: 'm-r-A', arabic: 'م ر أ', url: 'https://corpus.quran.com/qurandictionary.jsp?q=mrA', expected: /perempuan|istri|laki-laki|orang/i },
   { id: 'h-A-t', arabic: 'ه أ ت', url: 'https://corpus.quran.com/qurandictionary.jsp?q=hAt', expected: /bawa|kemukakan/i },
