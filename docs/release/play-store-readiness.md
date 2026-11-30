@@ -2,6 +2,14 @@
 
 Status ini mencatat bukti dari repository sampai 30 November 2026. Ia bukan pernyataan bahwa aplikasi sudah siap dipublikasikan.
 
+## Pemeriksaan lanjutan sebelum rilis (30 November 2026)
+
+- `origin/main` berada di `1a64d27` (`Restore home hero image and clarify audio notice`); perbaikan foto hero dan pesan audio sudah dipublikasikan ke GitHub.
+- Android SDK `android-36` tersedia. `adb devices -l` tidak menemukan perangkat tersambung.
+- AAB yang tersisa masih tertanggal 28 November 2026. Pemeriksaan baru dengan `jarsigner -verify` menyatakan berkas itu unsigned dan tidak memiliki metadata tanda tangan JAR; APK release di direktori build juga unsigned. Jangan unggah artefak tersebut.
+- Environment lokal tidak memiliki variabel upload signing/version code maupun kredensial Quran Foundation. Karena itu belum ada AAB rilis bertanda tangan, build konten penuh melalui Content Sync, atau uji perangkat nyata.
+- Google Play mensyaratkan target API 36 untuk aplikasi baru sejak 31 Agustus 2026; konfigurasi proyek saat ini memakai target 36 ([kebijakan target API](https://support.google.com/googleplay/android-developer/answer/11926878)). Untuk akun developer personal yang dibuat setelah 13 November 2023, Google juga mensyaratkan closed test dengan sedikitnya 12 tester yang ikut terus-menerus selama 14 hari sebelum mengajukan akses production ([syarat pengujian akun personal](https://support.google.com/googleplay/android-developer/answer/14151465)). Periksa jenis akun dan status closed test langsung di Play Console.
+
 ## Revalidasi terbaru (30 November 2026, working tree setelah `eaa3946`)
 
 - Situs publik menampilkan foto mushaf di hero beranda dan browser Chromium berhasil memutar tilawah Al-Afasy pada Al-Kahf 18:1; progres audio mencapai 0:08/0:11. Ini bukan pengujian perangkat Android. Perbaikan mobile playback, salinan status audio yang ringkas, dan pemulihan layout foto ada di commit lokal `eaa3946`, tetapi commit itu belum berada di `origin/main`.
