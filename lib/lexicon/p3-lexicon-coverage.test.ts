@@ -4,7 +4,7 @@ import { getCanonicalWordDetail, getCanonicalRootDetail } from '../morphology/ca
 import { getLaneRootRecord, getLaneLemmaRecord, getLaneEntryForLemma } from './lane-loader';
 import { getQACAuthoritativeIndex } from '../morphology/qac-parser';
 
-describe('P3 — Full Classical Lexicon Coverage & Preposition/Lemma Resolution', () => {
+describe('P3 — Lane Index Record Coverage & Preposition/Lemma Resolution', () => {
 
   it('Case 1: Preposition عِندَ / عِندِنَا resolves authentic Lane classical entry without forced root', () => {
     const wordDetail = getCanonicalWordDetail('عِندِنَا', {
@@ -131,7 +131,7 @@ describe('P3 — Full Classical Lexicon Coverage & Preposition/Lemma Resolution'
     assert.strictEqual(wordDetail.lexical.rootArabic, undefined);
   });
 
-  it('Case 10: Full QAC Lemma Coverage Audit (> 94% total lemmas and > 98% root-bearing lemmas resolved)', () => {
+  it('Case 10: Lane index record presence for QAC lemmas (not sense availability)', () => {
     const qacIndex = getQACAuthoritativeIndex();
     assert.ok(qacIndex.totalRecords > 120000);
 
@@ -167,13 +167,14 @@ describe('P3 — Full Classical Lexicon Coverage & Preposition/Lemma Resolution'
     const rootBearingCoveragePct = (rootBearingResolved / rootBearingCount) * 100;
 
     console.log('====================================================');
-    console.log(`P3 FULL LEXICON COVERAGE REPORT:`);
+    console.log(`P3 LANE INDEX RECORD COVERAGE REPORT:`);
     console.log(`• Total Unique QAC Lemmas      : ${uniqueLemmas.length}`);
-    console.log(`• Total Resolved Lemmas        : ${resolvedCount} (${totalCoveragePct.toFixed(2)}%)`);
-    console.log(`• Root-Bearing Lemmas Resolved  : ${rootBearingResolved} / ${rootBearingCount} (${rootBearingCoveragePct.toFixed(2)}%)`);
+    console.log(`• Lemmas with a Lane record     : ${resolvedCount} (${totalCoveragePct.toFixed(2)}%)`);
+    console.log(`• Root-bearing with a record    : ${rootBearingResolved} / ${rootBearingCount} (${rootBearingCoveragePct.toFixed(2)}%)`);
+    console.log(`• Presence only; records may not contain displayable senses.`);
     console.log('====================================================');
 
-    assert.ok(totalCoveragePct >= 94.0, `Expected >= 94% total lemma coverage, got ${totalCoveragePct}%`);
-    assert.ok(rootBearingCoveragePct >= 98.0, `Expected >= 98% root-bearing coverage, got ${rootBearingCoveragePct}%`);
+    assert.ok(totalCoveragePct >= 94.0, `Expected >= 94% of QAC lemmas to have a Lane index record, got ${totalCoveragePct}%`);
+    assert.ok(rootBearingCoveragePct >= 98.0, `Expected >= 98% of root-bearing QAC lemmas to have a Lane index record, got ${rootBearingCoveragePct}%`);
   });
 });
