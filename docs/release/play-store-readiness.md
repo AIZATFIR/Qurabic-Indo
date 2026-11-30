@@ -2,6 +2,13 @@
 
 Status berikut diperbarui 30 November 2026 setelah commit `3e97711`. Perubahan kode terakhir `d51b49f` berstatus Vercel Production `success`; `3e97711` hanya menambahkan tes browser. Ini bukan pernyataan bahwa aplikasi sudah siap dipublikasikan.
 
+## Validasi AAB terkini (30 November 2026)
+
+- AAB release saat ini lolos `bundletool validate` menggunakan `bundletool-all-1.18.3.jar` dari rilis resmi Google. SHA-256 bundle `501ee0b6a12503585748f579a3e29295c1f496efc1523c9c23265c4ed052587c`; SHA-256 alat `a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29` cocok dengan digest aset GitHub resminya.
+- Manifest dalam AAB memuat `com.qurabic.indo`, version code `1`, version name `1.0.0`, min SDK `24`, target SDK `36`; izin yang tampak hanya internet, status jaringan, wake lock, dan receiver internal.
+- Pemeriksaan isi AAB membuktikan ia membawa `index.html` dan `offline.html`, tetapi **0 file `assets/public/data/`**. Konfigurasi Capacitor mengarahkan WebView ke `https://qurabic-indo-corpus.vercel.app/baca`; ini bukan aplikasi yang dapat memulai baca Qur’an lengkap tanpa jaringan.
+- Validasi struktur dan tanda tangan tidak membuktikan aplikasi berjalan di Android, bahwa upload key cocok dengan Play Console, atau bahwa layanan production berfungsi. AAB ini tetap kandidat lokal, bukan artefak yang boleh dinyatakan siap diunggah.
+
 ## Status terkini
 
 - `origin/main` berada di `3e97711`. Beranda production menampilkan foto mushaf sebagai latar hero; URL gambar merespons HTTP 200 (1.088.723 byte).
