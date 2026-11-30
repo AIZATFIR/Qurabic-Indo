@@ -385,3 +385,9 @@ Capacitor saat ini membuka situs Vercel pada origin HTTPS. Service worker menyim
 - Google Play mensyaratkan API 36 atau lebih tinggi untuk app baru mulai 31 Agustus 2026; target 36 memenuhi ambang saat ini. Kebijakan dapat berubah sebelum pengiriman: [Target API level requirements](https://support.google.com/googleplay/android-developer/answer/11926878?hl=en).
 - GitHub menerima commit `1f2934e`; Vercel check `success` dan halaman production mengembalikan HTTP 200. Ini memverifikasi deployment web, bukan kesiapan APK Play Store.
 - Pemeriksaan environment tidak menemukan upload keystore, password/alias signing, version code rilis, token Vercel, atau kredensial Quran Foundation; tidak ada perangkat Android tersambung. APK ini tidak boleh diunggah ke Play Console.
+
+## Verifikasi setelah `08bdd23` (30 November 2026)
+
+- `:app:lintRelease` dan `:app:assembleDebug` berhasil dengan satu worker dan heap 1 GiB. APK debug berukuran 32.993.810 byte; APK release tetap 3.191.618 byte. Keduanya memuat fallback offline dan 0 file `assets/public/data/`.
+- Smoke Playwright production lulus 8/8: bahasa tersimpan, pencarian Arab, katalog akar English, audio tilawah manusia, pengulangan/autoplay, gloss bersumber, tidak ada TTS, dan definisi bilingual untuk `wa`, `fi`, serta `kalla`. Ini menguji situs Chromium production, bukan aplikasi WebView Android.
+- Tidak ada perubahan UI web dalam rangkaian ini. Status `Vercel` untuk commit `08bdd23` masih pending saat diperiksa; halaman production yang sedang aktif merespons HTTP 200.
