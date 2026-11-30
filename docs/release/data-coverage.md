@@ -98,4 +98,9 @@ Arabic Roots and Derivatives by Ahmed Khorsi adds a separate Tāj al-ʿArūs for
 
 ## Source notes
 
+## Lemma-level Lane audit (30 November 2026)
+
+- The same runtime resolver used by word study returned cited Lane senses for 4,613 of 4,832 distinct QAC lemmas (95.47%). The other 219 are not equivalent to 219 missing roots: 166 have no QAC root assignment and account for 16,775 token occurrences; 53 have a QAC root and account for 174 occurrences. The root-level audit separately found 29 of 1,642 roots without a Lane root entry.
+- This is a coverage measurement of the Lane index only. Rootless forms include particles and proper names; Qurabic may show a QAC/MAQAM word-form gloss or a separately sourced particle note, but those are not Lane dictionary senses. Do not advertise 100% classical-lexicon coverage from this result.
+
 See [`lib/lexicon/SOURCES.md`](../../lib/lexicon/SOURCES.md) for the source and license notes recorded by the project. See [Play Store readiness](play-store-readiness.md) for signing, credentials, and external Play Console gates.
