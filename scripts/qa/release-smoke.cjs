@@ -110,7 +110,7 @@ async function fixture(surah, language, page) {
   const handsfree = player.getByLabel('Handsfree mode');
   assert.equal(await handsfree.locator('option[value="normal"]').count(), 0);
   assert.equal(await handsfree.locator('option[value="reverse"]').count(), 0);
-  await player.getByText('Translation audio unavailable.', { exact: true }).waitFor();
+  await player.getByText('No human translation recording.', { exact: true }).waitFor();
   assert.ok(audioRequests.includes('https://verses.quran.com/Alafasy/mp3/018001.mp3'));
   await player.getByRole('button', { name: 'Audio settings', exact: true }).click();
   const translationAudio = player.getByLabel('Translation audio');

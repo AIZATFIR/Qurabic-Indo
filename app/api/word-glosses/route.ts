@@ -12,8 +12,8 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const { meanings, sources } = await getQuranWordGlosses(locations, language as QuranWordGlossLanguage);
-    const response = NextResponse.json({ meanings, sources, language });
+    const { meanings, sources, rootAssignments } = await getQuranWordGlosses(locations, language as QuranWordGlossLanguage);
+    const response = NextResponse.json({ meanings, sources, rootAssignments, language });
     const complete = Object.keys(meanings).length === new Set(locations).size;
     response.headers.set('Cache-Control', complete
       ? 'public, max-age=0, s-maxage=300, stale-while-revalidate=60'

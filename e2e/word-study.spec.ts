@@ -85,6 +85,46 @@ test.describe('Word Study (Qurabic Indo) Polish & Visual Regression', () => {
     await expect(dialog.getByText(/QS\./)).toHaveCount(0);
   });
 
+  test('word study shows both root assignments only when MAQAM and QAC disagree', async ({ page }) => {
+    await page.route('**/api/word-glosses**', async (route) => {
+      const locations = new URL(route.request().url()).searchParams.get('locations')?.split(',').filter(Boolean) || [];
+      await route.fulfill({
+        status: 200,
+        json: {
+          meanings: Object.fromEntries(locations.map((location) => [location, 'in the name'])),
+          sources: Object.fromEntries(locations.map((location) => [location, 'quran-com-wbw'])),
+          rootAssignments: Object.fromEntries(locations.map((location) => [location, location === '1:1:1' ? 'س.م.ي' : 'س.م.و'])),
+          language: 'en',
+        },
+      });
+    });
+
+    await page.goto('/kata/%D8%A8%D9%90%D8%B3%D9%92%D9%85%D9%90?location=1%3A1%3A1', { waitUntil: 'domcontentloaded' });
+    const difference = page.getByRole('note').filter({ hasText: 'Akar berbeda menurut sumber:' });
+    await expect(difference).toContainText('MAQAM · س م ي');
+    await expect(difference).toContainText('QAC · س م و');
+    await page.getByRole('combobox', { name: 'Bahasa' }).selectOption('en');
+    const englishDifference = page.getByRole('note').filter({ hasText: 'Root assignments differ by source:' });
+    await expect(englishDifference).toContainText('MAQAM · س م ي');
+    await expect(englishDifference).toContainText('QAC · س م و');
+
+    await page.unroute('**/api/word-glosses**');
+    await page.route('**/api/word-glosses**', async (route) => {
+      const locations = new URL(route.request().url()).searchParams.get('locations')?.split(',').filter(Boolean) || [];
+      await route.fulfill({
+        status: 200,
+        json: {
+          meanings: Object.fromEntries(locations.map((location) => [location, 'in the name'])),
+          sources: Object.fromEntries(locations.map((location) => [location, 'quran-com-wbw'])),
+          rootAssignments: Object.fromEntries(locations.map((location) => [location, 'س.م.و'])),
+          language: 'en',
+        },
+      });
+    });
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(page.getByText(/Root assignments differ by source:/)).toHaveCount(0);
+  });
+
   test('Indonesian word study labels MAQAM fallback as an English stem gloss', async ({ page }) => {
     await page.route('**/api/word-glosses**', async (route) => {
       const url = new URL(route.request().url());

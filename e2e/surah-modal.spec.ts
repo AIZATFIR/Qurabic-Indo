@@ -162,7 +162,7 @@ test('English handsfree hides unavailable controls and does not request translat
   await page.getByRole('button', { name: 'Handsfree', exact: true }).click();
   await expect(page.getByRole('button', { name: /Arabic → English/ })).toHaveCount(0);
   await expect(page.getByRole('button', { name: /English → Arabic/ })).toHaveCount(0);
-  await expect(page.getByRole('status').filter({ hasText: 'No human recording.' })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: 'No human translation recording.' })).toBeVisible();
   expect(requests).toEqual([]);
 });
 

@@ -742,7 +742,7 @@ function BacaQuranPageContent() {
 
                     {!HUMAN_TRANSLATION_AUDIO_ENABLED ? (
                       <p role="status" className="text-sm text-ink-secondary">
-                        {t('Audio terjemahan belum tersedia.', 'Translation audio unavailable.')}
+                        {t('Rekaman manusia belum tersedia.', 'No human translation recording.')}
                       </p>
                     ) : <div className="grid grid-cols-1 gap-1.5">
                       {/* Tombol Panah Kanan: Arab -> Makna (Normal) */}

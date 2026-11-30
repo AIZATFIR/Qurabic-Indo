@@ -20,6 +20,7 @@ import type { ArramoozForm } from '@/lib/lexicon/arramooz-shared';
 import { filterOtherArabicForms } from '@/lib/lexicon/arramooz-shared';
 import { parseLexiconSenseTokens } from '@/lib/lexicon/lexicon-formatter';
 import { isRawBuckwalterRoot, transliterateArabic } from '@/lib/morphology/transliteration';
+import { normalizeArabicForComparison } from '@/lib/morphology/buckwalter';
 import { stripArabicHarakat } from '@/lib/search/arabic-normalization';
 import { useBookmarks } from '@/lib/hooks/useBookmarks';
 import SourceDrawer from './SourceDrawer';
@@ -64,6 +65,7 @@ export default function WordStudy({ study, onClose, isModalMode = false }: WordS
   const [englishVerseStatus, setEnglishVerseStatus] = useState<'idle' | 'loading' | 'available' | 'unavailable'>('idle');
   const [liveWordGlosses, setLiveWordGlosses] = useState<Record<string, string>>({});
   const [liveWordGlossSources, setLiveWordGlossSources] = useState<Record<string, string>>({});
+  const [liveMaqamRootAssignments, setLiveMaqamRootAssignments] = useState<Record<string, string>>({});
   const [wordGlossLoading, setWordGlossLoading] = useState(false);
   const [wordGlossError, setWordGlossError] = useState(false);
   const [wordFamilyGlossLoading, setWordFamilyGlossLoading] = useState(false);
@@ -174,6 +176,7 @@ export default function WordStudy({ study, onClose, isModalMode = false }: WordS
     const controller = new AbortController();
     setLiveWordGlosses({});
     setLiveWordGlossSources({});
+    setLiveMaqamRootAssignments({});
     setWordGlossLoading(Boolean(primary));
     setWordGlossError(false);
     setWordFamilyGlossLoading(familyLocations.length > 0);
@@ -215,14 +218,21 @@ export default function WordStudy({ study, onClose, isModalMode = false }: WordS
             const rawMeanings = payload?.meanings && typeof payload.meanings === 'object' ? payload.meanings as Record<string, unknown> : {};
             const meanings: Record<string, string> = {};
             const sources: Record<string, string> = {};
+            const rootAssignments = payload?.rootAssignments && typeof payload.rootAssignments === 'object'
+              ? payload.rootAssignments as Record<string, unknown>
+              : {};
+            const maqamRoots: Record<string, string> = {};
             for (const location of batch) {
               const meaning = rawMeanings[location];
               const source = payload?.sources?.[location];
               if (typeof meaning === 'string' && meaning.trim()) meanings[location] = meaning;
               if (typeof source === 'string') sources[location] = source;
+              const root = rootAssignments[location];
+              if (typeof root === 'string' && root.trim()) maqamRoots[location] = root;
             }
             setLiveWordGlosses((current) => ({ ...current, ...meanings }));
             if (Object.keys(sources).length) setLiveWordGlossSources((current) => ({ ...current, ...sources }));
+            if (Object.keys(maqamRoots).length) setLiveMaqamRootAssignments((current) => ({ ...current, ...maqamRoots }));
             const missingLocations = batch.filter((location) => !meanings[location]);
             await loadMaqamFallback(missingLocations);
           } catch {
@@ -280,6 +290,10 @@ export default function WordStudy({ study, onClose, isModalMode = false }: WordS
     ? rawRootLetters.split(/\s+/).filter(Boolean)
     : rawRootLetters.split('').filter(ch => !/[\u0610-\u061A\u0640\u064B-\u065F\u0670\u06D6-\u06ED\s]/.test(ch));
   const cleanActiveArabic = stripArabicHarakat(identity.arabic.replace(/\u0670/g, '\u0627'));
+  const maqamRoot = liveMaqamRootAssignments[primaryLocation];
+  const maqamRootDisplay = maqamRoot?.split('.').filter(Boolean).join(' ');
+  const rootAssignmentsDiffer = Boolean(maqamRoot && lexical.rootArabic
+    && normalizeArabicForComparison(maqamRoot) !== normalizeArabicForComparison(lexical.rootArabic));
 
   // Fallback context resolution from occurrences if direct ayahArabic/ayahIndo not provided
   const fallbackOccurrence = (context?.surahNumber && context?.ayahNumber)
@@ -638,6 +652,14 @@ export default function WordStudy({ study, onClose, isModalMode = false }: WordS
               )}
             </div>
           </div>
+          {rootAssignmentsDiffer && (
+            <p role="note" className="text-sm leading-relaxed text-ink-secondary">
+              {t('Akar berbeda menurut sumber: ', 'Root assignments differ by source: ')}
+              <a href={SOURCES_REGISTRY.maqamGloss.url} target="_blank" rel="noopener noreferrer" className="font-medium text-primary underline underline-offset-2">MAQAM · <bdi dir="rtl" lang="ar">{maqamRootDisplay}</bdi></a>
+              {' · '}
+              <a href={SOURCES_REGISTRY.morphology.url} target="_blank" rel="noopener noreferrer" className="font-medium text-primary underline underline-offset-2">QAC · <bdi dir="rtl" lang="ar">{lexical.rootArabic}</bdi></a>
+            </p>
+          )}
         </section>
       )}
 

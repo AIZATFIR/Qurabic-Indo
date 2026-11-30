@@ -34,6 +34,14 @@ async function run() {
     const indonesian = await getQuranWordGlosses(['18:3:2'], 'id');
     assert.equal(indonesian.meanings['18:3:2'], 'di dalamnya');
     assert.equal(indonesian.sources['18:3:2'], 'quran-com-wbw');
+
+    globalThis.fetch = (async () => new Response(JSON.stringify({
+      verse: { words: [{ location: '1:1:1', translation: { text: 'In the name' } }] },
+    }), { status: 200, headers: { 'content-type': 'application/json' } })) as typeof fetch;
+    const withRootCrossCheck = await getQuranWordGlosses(['1:1:1'], 'en');
+    assert.deepEqual((withRootCrossCheck as unknown as { rootAssignments?: Record<string, string> }).rootAssignments, {
+      '1:1:1': 'س.م.ي',
+    }, 'MAQAM root assignments should accompany a Quran.com gloss so source differences remain visible');
   } finally {
     globalThis.fetch = originalFetch;
   }
