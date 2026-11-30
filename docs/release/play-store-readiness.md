@@ -1,13 +1,13 @@
 # Play Store readiness
 
-Status berikut diperbarui 30 November 2026 berdasarkan commit `478628e` dan pemeriksaan ulang repo, browser, serta layanan production. Ini bukan pernyataan bahwa aplikasi sudah siap dipublikasikan.
+Status berikut diperbarui 30 November 2026 berdasarkan commit `ed8bb53` dan pemeriksaan ulang repo, build Android, browser, serta layanan production. Ini bukan pernyataan bahwa aplikasi sudah siap dipublikasikan.
 
 ## Status terkini
 
-- Commit `478628e` berada di `origin/main`; Vercel berstatus `success`. Beranda production menampilkan foto mushaf sebagai latar hero; URL gambar merespons HTTP 200 (1.088.723 byte).
+- Commit `ed8bb53` berada di `origin/main`; Vercel berstatus `success`. Beranda production menampilkan foto mushaf sebagai latar hero; URL gambar merespons HTTP 200 (1.088.723 byte).
 - Next.js production build berhasil dan menghasilkan 22 halaman statis. Playwright production lokal lulus 10/10 skenario terkait audio dan reader; smoke test media lulus dengan tilawah Al-Afasy sungguhan dari `verses.quran.com`. Audio aktif, tetapi bukti ini hanya untuk Chromium, bukan Android fisik.
 - Android SDK Platform 36 dan Build Tools 36 tersedia di `/home/aizatfir/.local/share/android-sdk`. `:app:assembleDebug --rerun-tasks --no-daemon --max-workers=1` berhasil menjalankan 114 task dan menghasilkan APK debug 33.139.175 byte pada 30 November 2026. Metadata: `com.qurabic.indo`, version code `1`, version name `1.0.0`, min SDK `24`, target/compile SDK `36`. Tanda tangannya adalah Android Debug; ini hanya untuk pemasangan uji, bukan Play Store.
-- APK release lokal `app-release-unsigned.apk` berukuran 18.847.678 byte, tertanggal 30 November 13:21, dan tidak lolos verifikasi tanda tangan. Manifest release tanpa AdMob memuat `INTERNET`, `ACCESS_NETWORK_STATE`, `WAKE_LOCK`, serta permission receiver internal. Ini berbeda dari APK debug yang memasukkan izin advertising ID melalui plugin AdMob debug.
+- `:app:assembleRelease --no-daemon --max-workers=1` berhasil pada 30 November 18:25 dengan 152 task (9 dijalankan, 143 sudah mutakhir), termasuk `lintVitalRelease`. APK release terbaru berukuran 18.848.622 byte, SHA-256 `c83b82378a03321a3139f8a78f1f1b6b8575761adb70f732a7e568e54e6c1a17`, dan sengaja unsigned karena signing belum dikonfigurasi; `apksigner verify` menolak berkas tersebut. Metadata terverifikasi: `com.qurabic.indo`, version code `1`, version name `1.0.0`, min SDK `24`, target/compile SDK `36`. Manifest release tanpa AdMob memuat `INTERNET`, `ACCESS_NETWORK_STATE`, `WAKE_LOCK`, serta permission receiver internal. Ini berbeda dari APK debug yang memasukkan izin advertising ID melalui plugin AdMob debug.
 - Tidak ada perangkat pada `adb devices -l` dan emulator belum terpasang. Instalasi, audio speaker, offline pack, dan alur native belum diuji pada perangkat Android.
 - AAB release yang ada berukuran 18.135.982 byte dan tertanggal 28 November; verifikasi `jarsigner` menyatakan berkas itu unsigned. Tidak ada upload keystore di repo. Variabel path/password/alias signing serta version code rilis belum disetel; jangan unggah AAB tersebut.
 - Pemeriksaan `:app:bundleRelease` tanpa variabel signing berhenti sebelum membuat artefak dan meminta empat nilai keystore yang wajib. Guard mencegah build Play Store unsigned; percobaan ini tidak mengubah AAB lama.
@@ -28,6 +28,12 @@ Status berikut diperbarui 30 November 2026 berdasarkan commit `478628e` dan peme
 - Di production, Playwright memaksa route pencarian QF membalas 503 tanpa memalsukan request Quran.com. Browser mendapat HTTP 200 dari `api.quran.com/api/v4/search`, menerima resource Saheeh International 20, dan menampilkan hasil. Fallback mencoba lebih dulu paket offline lengkap, lalu memakai endpoint Quran.com lama tanpa autentikasi; kueri pencarian dikirim langsung dari browser ke Quran.com dan hal ini dijelaskan pada kebijakan privasi. Dokumentasi migrasi QF merekomendasikan API baru berautentikasi untuk integrasi baru, sehingga fallback lama ini hanya menjadi jalur sementara saat layanan QF belum terkonfigurasi: [Quran Foundation migration guide](https://api-docs.quran.com/docs/quickstart/migration/).
 - Route QF Search dan katalog tetap tidak tersedia. Content Sync juga 503, jadi pengguna belum dapat mengunduh paket offline baru. Isi paket offline hanya terbukti melalui fixture test; bukan bukti unduhan production atau uji Android.
 - AAB bertanda tangan, upload keystore, version code rilis, akun Play Console, dan perangkat Android tetap belum tersedia. Jangan unggah AAB unsigned yang ada.
+
+## Build Android terbaru (30 November 2026)
+
+- `:app:assembleRelease --no-daemon --max-workers=1` selesai berhasil dengan Gradle heap maksimum 1 GiB dan satu worker; task `lintVitalRelease` juga lulus. Ini membuktikan APK release dapat dikemas, bukan siap diunggah.
+- APK hasil build tidak bertanda tangan dan tidak lolos `apksigner verify`. Jangan distribusikan sebagai build rilis. AAB lama juga tetap unsigned; build Play Store tetap terkunci sampai pemilik mengatur upload keystore aman dan version code baru.
+- Tidak ada Android fisik/emulator untuk uji instalasi, audio, safe-area, atau alur offline. Content Sync production masih HTTP 503, sehingga unduhan paket Quran penuh belum dapat dibuktikan.
 
 ## Catatan riwayat pemeriksaan
 
