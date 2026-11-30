@@ -245,7 +245,9 @@ export function getWordStudy(
     'كلا': { id: 'Sekali-kali tidak', en: 'Nay!', location: '78:4:1' },
   } as Record<string, { id: string; en: string; location?: string }>)[standalone];
   const detail = resolvedDetail || resolveCanonicalWordDetail(particleEntry?.location || tokenOrLocation, context);
-  const particleInfo = detail.morphology.isParticle
+  const cleanWord = stripArabicHarakat(detail.identity.cleanArabic || standalone).replace(/ى/g, 'ي');
+  const isJoinedParticleForm = ['مما', 'ومما', 'عما'].includes(cleanWord);
+  const particleInfo = detail.morphology.isParticle || isJoinedParticleForm
     ? getQuranicParticleInfo(detail.identity.cleanArabic || standalone, detail.morphology.rawTag)
     : null;
   const rootBw = detail.lexical.root;
@@ -311,7 +313,7 @@ export function getWordStudy(
     lexicalStatus = 'verified';
   } else if (lex?.hasLexicalData) {
     lexicalStatus = 'source_excerpt_only';
-  } else if (detail.morphology.isParticle) {
+  } else if (detail.morphology.isParticle || isJoinedParticleForm) {
     lexicalStatus = 'not_applicable';
   } else {
     lexicalStatus = 'not_indexed';

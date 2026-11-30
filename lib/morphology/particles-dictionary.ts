@@ -27,6 +27,7 @@ const PARTICLE_PRIMARY_ENGLISH: Record<string, string> = {
   لم: 'did not', لن: 'will not', هل: 'whether / (question marker)', اذا: 'when / if',
   ان_syarat: 'if', الا: 'except / unless', يا: 'O (vocative)', لعل: 'perhaps / may',
   ليت: 'if only / would that', س: 'will / soon', سوف: 'will / in the future',
+  مما: 'from what / of what', ومما: 'and from what / and of what', عما: 'about what / from what', مع: 'with',
 };
 
 export function getQuranicParticleEnglishMeaning(token: string, tag?: string): string | undefined {
@@ -34,6 +35,11 @@ export function getQuranicParticleEnglishMeaning(token: string, tag?: string): s
   if (clean === 'ان' && tag === 'NEG') return PARTICLE_PRIMARY_ENGLISH['ان_nafi'];
   if (clean === 'ان' && (tag === 'COND' || tag === 'SUB')) return PARTICLE_PRIMARY_ENGLISH['ان_syarat'];
   if (clean === 'ان' && (tag === 'ACC' || token.includes('\u0651'))) return 'indeed / that';
+  const attachedPronoun = clean.match(/^مع(هم|كم|نا|ه|ها|هما|هن|كن|ي)$/)?.[1];
+  if (attachedPronoun) {
+    const pronouns: Record<string, string> = { هم: 'them', كم: 'you', نا: 'us', ه: 'him/it', ها: 'her/it', هما: 'them both', هن: 'them', كن: 'you', ي: 'me' };
+    return `with ${pronouns[attachedPronoun]}`;
+  }
   return PARTICLE_PRIMARY_ENGLISH[clean] || (clean === 'فى' ? PARTICLE_PRIMARY_ENGLISH['في'] : undefined);
 }
 
@@ -679,6 +685,66 @@ export const QURANIC_PARTICLES_DICTIONARY: Record<string, QuranicParticleInfo> =
     quranicNuances: [
       'Peringatan bahwa manusia kelak akan melihat hasil perbuatannya dengan mata kepala sendiri'
     ]
+  },
+  'مما': {
+    arabic: 'مِمَّا',
+    cleanArabic: 'مما',
+    transliteration: 'mimmā',
+    particleCategory: 'Kata Tugas (Harf)',
+    grammaticalRole: 'Gabungan مِنْ + مَا; fungsi مَا mengikuti susunan ayat',
+    primaryMeaning: 'Dari apa yang / dari sebagian yang',
+    meaningNote: {
+      id: 'Bentuk gabungan مِنْ dan مَا; terjemahan ringkas mengikuti hubungan dalam ayat.',
+      en: 'A joined form of min and mā; the concise gloss follows its relation in the verse.',
+    },
+    meanings: ['مِنْ memberi hubungan “dari”; مَا mengacu pada hal atau bagian yang dimaksud.'],
+    syntaxExplanation: 'Bentuk gabungan; jangan dipisah menjadi definisi akar kata.',
+    quranicNuances: [],
+  },
+  'ومما': {
+    arabic: 'وَمِمَّا',
+    cleanArabic: 'ومما',
+    transliteration: 'wa-mimmā',
+    particleCategory: 'Kata Tugas (Harf)',
+    grammaticalRole: 'Gabungan وَ + مِنْ + مَا; fungsi مَا mengikuti susunan ayat',
+    primaryMeaning: 'Dan dari apa yang / dan dari sebagian yang',
+    meaningNote: {
+      id: 'Gabungan وَ (“dan”), مِنْ (“dari”), dan مَا; padanan lengkap mengikuti ayat.',
+      en: 'A combination of wa (“and”), min (“from”), and mā; the full gloss follows the verse.',
+    },
+    meanings: ['Unsur وَ menghubungkan dengan bagian sebelumnya; مِنْ memberi hubungan “dari”.'],
+    syntaxExplanation: 'Bentuk gabungan; satu lema kata pada mushaf dapat memuat beberapa unsur.',
+    quranicNuances: [],
+  },
+  'عما': {
+    arabic: 'عَمَّا',
+    cleanArabic: 'عما',
+    transliteration: 'ʿammā',
+    particleCategory: 'Kata Tugas (Harf)',
+    grammaticalRole: 'Gabungan عَنْ + مَا; fungsi مَا mengikuti susunan ayat',
+    primaryMeaning: 'Tentang apa yang / dari apa yang',
+    meaningNote: {
+      id: 'Bentuk gabungan عَنْ dan مَا; padanan “tentang” atau “dari” ditentukan konteks ayat.',
+      en: 'A joined form of ʿan and mā; “about” or “from” depends on the verse context.',
+    },
+    meanings: ['عَنْ menghubungkan dengan hal yang dibicarakan atau dijauhi; مَا mengacu pada hal tersebut.'],
+    syntaxExplanation: 'Bentuk gabungan; satu lema kata pada mushaf dapat memuat beberapa unsur.',
+    quranicNuances: [],
+  },
+  'مع': {
+    arabic: 'مَعَ',
+    cleanArabic: 'مع',
+    transliteration: 'maʿa',
+    particleCategory: 'Kata Tugas (Harf)',
+    grammaticalRole: 'Kata penyerta; bentuk dan fungsi gramatikal mengikuti susunan ayat',
+    primaryMeaning: 'Bersama / dengan',
+    meaningNote: {
+      id: 'Menunjukkan penyertaan atau kebersamaan; hubungan tepatnya mengikuti susunan ayat.',
+      en: 'Indicates accompaniment or togetherness; its exact relation follows the sentence.',
+    },
+    meanings: ['Dalam مَعَهُمْ, akhiran ـهُمْ berarti “mereka”: bersama mereka.'],
+    syntaxExplanation: 'Dapat bergabung dengan pronomina terikat, seperti مَعَهُمْ (“bersama mereka”).',
+    quranicNuances: [],
   }
 };
 

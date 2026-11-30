@@ -73,6 +73,24 @@ test('Particles Dictionary & Zero-Fallback Placeholder Tests', async (t) => {
     assert.match(kalla.lexical.particleMeaning?.en || '', /emphatic denial/i);
   });
 
+  await t.test('8. Joined forms مِمَّا, عَمَّا, and مَعَهُمُ get concise bilingual particle entries', () => {
+    const minMa = getWordStudy('2:3:6');
+    assert.equal(minMa.identity.arabic, 'وَمِمَّا');
+    assert.match(minMa.primaryMeaning.text, /dari/i);
+    assert.match(minMa.primaryMeaning.textEnglish || '', /from/i);
+    assert.equal(minMa.primaryMeaning.sourceBadge, 'Catatan berbantuan AI · belum ditelaah');
+
+    const anMa = getWordStudy('2:74:36');
+    assert.equal(anMa.identity.arabic, 'عَمَّا');
+    assert.match(anMa.primaryMeaning.text, /tentang|dari/i);
+    assert.match(anMa.primaryMeaning.textEnglish || '', /about|from/i);
+
+    const maahum = getWordStudy('2:213:11');
+    assert.equal(maahum.identity.arabic, 'مَعَهُمُ');
+    assert.match(maahum.primaryMeaning.text, /bersama/i);
+    assert.match(maahum.primaryMeaning.textEnglish || '', /with/i);
+  });
+
   await t.test('3. Root ك و ن (k-w-n) labels its legacy gloss honestly, without invented philosophy', () => {
     const study = getWordStudy('كَانَ');
     assert.equal(study.lexical.rootArabic, 'ك و ن');

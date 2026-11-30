@@ -249,7 +249,7 @@ export default function QuranAudioPlayer({ audio, surahNameIndo, surahNameArabic
               <option value="normal">{t('Arab → Terjemahan Indonesia', 'Arabic → English translation')}</option>
               <option value="reverse">{t('Terjemahan Indonesia → Arab', 'English translation → Arabic')}</option>
             </select>
-          </label> : <p role="status" className="text-sm text-ink-secondary">{t('Audio terjemahan belum tersedia.', 'Translation audio unavailable.')}</p>}
+          </label> : <p role="status" className="text-sm text-ink-secondary">{t('Rekaman terjemahan belum tersedia.', 'Translation recording unavailable.')}</p>}
           {currentTranslationUnavailable && HUMAN_TRANSLATION_AUDIO_ENABLED && <p role="status" className="mt-2 text-sm text-ink-secondary">{t('Belum ada rekaman manusia untuk ayat ini.', 'No human recording for this verse.')}</p>}
         </div>
         {settingsOpen && <div className="space-y-3 border-t border-hairline px-3 py-3">
