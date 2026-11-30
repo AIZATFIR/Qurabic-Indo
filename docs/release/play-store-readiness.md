@@ -35,6 +35,11 @@ Status berikut diperbarui 30 November 2026 berdasarkan commit `ed8bb53` dan peme
 - APK hasil build tidak bertanda tangan dan tidak lolos `apksigner verify`. Jangan distribusikan sebagai build rilis. AAB lama juga tetap unsigned; build Play Store tetap terkunci sampai pemilik mengatur upload keystore aman dan version code baru.
 - Tidak ada Android fisik/emulator untuk uji instalasi, audio, safe-area, atau alur offline. Content Sync production masih HTTP 503, sehingga unduhan paket Quran penuh belum dapat dibuktikan.
 
+## Tinjauan kebijakan Google Play (30 November 2026)
+
+- Kebijakan resmi melarang aplikasi yang tujuan utamanya menampilkan situs melalui WebView tanpa izin pemilik/pengelola situs, serta meminta fungsi yang memadai dan bermakna. Qurabic Android memuat domain milik proyek sendiri (`https://qurabic-indo-corpus.vercel.app/baca`) dan memiliki studi kata/akar, kontrol audio, serta penyimpanan audio native; ini mendukung tujuan produk, tetapi bukan jaminan lolos peninjauan. Pemilik akun harus memastikan izin pengelolaan situs dapat dibuktikan saat pengajuan. Rujukan: [Spam, Webviews and Affiliate Spam](https://support.google.com/googleplay/android-developer/answer/9899034?hl=en) dan [Functionality, Content, and User Experience](https://support.google.com/googleplay/android-developer/answer/9898783?hl=en).
+- Fitur unduh teks offline disebut di draf listing, tetapi endpoint Content Sync production saat ini 503. Jangan kirim listing atau screenshot yang menjanjikan unduhan itu sebelum endpoint berfungsi dan alur diuji di Android fisik. Status listing tetap `hold`.
+
 ## Catatan riwayat pemeriksaan
 
 Bagian di bawah mempertahankan snapshot audit sebelumnya. Gunakan bagian “Status terkini” di atas sebagai keadaan terbaru.
