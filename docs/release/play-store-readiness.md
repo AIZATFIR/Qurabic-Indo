@@ -8,6 +8,13 @@ Status berikut diperbarui 30 November 2026 setelah commit `3e97711`. Perubahan k
 - Perbaikannya mencari cache aktif melalui prefiks nama cache, sehingga perubahan versi service worker tidak membuat status offline salah. Build Next.js lokal berhasil pada heap 1,5 GiB; pemeriksaan tipe lulus. Playwright lokal lulus 6/6 untuk status shell, membaca paket setelah jaringan putus, konsistensi paket, dan kegagalan/retry sinkronisasi. Satu peringatan lint lama pada `VideoCard.tsx` tetap ada.
 - Build dan uji ini hanya membuktikan status cache pada browser Chromium. Status deployment Production harus diverifikasi terpisah setelah sinkronisasi Git; hasil ini belum membuktikan instalasi atau offline native Android.
 
+## Artefak Android lokal (1 Desember 2026)
+
+- Konfigurasi signing privat tersedia lokal dengan izin direktori/file `700/600`. Sertifikat pada AAB kandidat dan kunci lokal cocok pada SHA-256 `D1:75:0C:9A:B1:2F:AA:01:DB:7E:21:65:C3:E0:43:51:9E:CF:0B:AC:A1:38:70:58:AB:C8:D0:5E:34:EA:9E:AC`. Versi kandidat tetap `1.0.0` / kode `1`; Play Console belum tersedia untuk memeriksa bahwa keduanya cocok dan belum dipakai.
+- `bundleRelease` selesai tanpa error menggunakan environment signing privat dan SDK lokal, tetapi task bundle berstatus up-to-date: AAB tidak berubah dan tetap SHA-256 `501ee0b6a12503585748f579a3e29295c1f496efc1523c9c23265c4ed052587c` dari 30 November. Verifikasi tanda tangan menemukan sertifikat yang sama dengan kunci lokal.
+- `assembleRelease` berhasil membuat APK lokal bertanda tangan di `android/app/build/outputs/apk/release/app-release.apk` (3.199.810 byte; SHA-256 `8bd2c1213cca11943d0376f118eb94650d42a925c3ba3f8f2f9ebc6b01c24827`). `apksigner verify` lulus; `aapt` membaca package `com.qurabic.indo`, version code `1`, version name `1.0.0`, dan target SDK `36`. APK ini hanya untuk uji pemasangan, bukan bukti dapat diperbarui dari atau diunggah ke Play Store.
+- `adb devices -l` tetap kosong. Uji instalasi, peluncuran WebView, audio speaker, safe area, dan penggunaan offline di Android fisik belum dilakukan.
+
 ## Validasi AAB terkini (30 November 2026)
 
 - AAB release saat ini lolos `bundletool validate` menggunakan `bundletool-all-1.18.3.jar` dari rilis resmi Google. SHA-256 bundle `501ee0b6a12503585748f579a3e29295c1f496efc1523c9c23265c4ed052587c`; SHA-256 alat `a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29` cocok dengan digest aset GitHub resminya.
