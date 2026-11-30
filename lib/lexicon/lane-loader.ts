@@ -140,6 +140,7 @@ export function getLaneLemmaRecord(
 ): LaneEntryRecord | null {
   if (!lemmaBw && !lemmaArabic) return null;
 
+  const cleanAr = lemmaArabic ? lemmaArabic.replace(/[\u0610-\u061A\u0640\u064B-\u065F\u0670\u06D6-\u06ED]/g, '').trim() : '';
   const lookupKeys: string[] = [];
 
   if (lemmaArabic) {
@@ -162,10 +163,21 @@ export function getLaneLemmaRecord(
       lookupKeys.push(`lemma_norm:${normFromBw}`);
       lookupKeys.push(`lemma_bare:${normFromBw}`);
     }
+  } else if (lemmaArabic) {
+    // Some QAC particles have no lemma Buckwalter value. Lane's manifest still
+    // indexes these entries by Buckwalter. Preserve vowels first (e.g. وَ → wa)
+    // so a particle does not collide with the standalone letter (و → w).
+    const derivedLemmaVariants = new Set([
+      arabicToBuckwalter(lemmaArabic),
+      arabicToBuckwalter(cleanAr),
+    ].filter(Boolean));
+    for (const derivedLemmaBw of derivedLemmaVariants) {
+      lookupKeys.push(`lemma_bw:${derivedLemmaBw}`);
+      lookupKeys.push(`lemma_bw:${derivedLemmaBw.replace(/[\{`~]/g, '')}`);
+    }
   }
 
-  const cleanAr = lemmaArabic ? lemmaArabic.replace(/[\u0610-\u061A\u0640\u064B-\u065F\u0670\u06D6-\u06ED]/g, '').trim() : '';
-  const queryHasShaddah = (lemmaArabic && lemmaArabic.includes('\u0651')) || (lemmaBw && lemmaBw.includes('~'));
+  const queryHasShaddah = Boolean((lemmaArabic && lemmaArabic.includes('\u0651')) || (lemmaBw && lemmaBw.includes('~')));
   const queryHasHamzaBelow = lemmaArabic && lemmaArabic.includes('إ');
 
   let bestEntry: LaneEntryRecord | null = null;
