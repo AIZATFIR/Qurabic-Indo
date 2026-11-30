@@ -386,8 +386,8 @@ Capacitor saat ini membuka situs Vercel pada origin HTTPS. Service worker menyim
 - GitHub menerima commit `1f2934e`; Vercel check `success` dan halaman production mengembalikan HTTP 200. Ini memverifikasi deployment web, bukan kesiapan APK Play Store.
 - Pemeriksaan environment tidak menemukan upload keystore, password/alias signing, version code rilis, token Vercel, atau kredensial Quran Foundation; tidak ada perangkat Android tersambung. APK ini tidak boleh diunggah ke Play Console.
 
-## Verifikasi setelah `08bdd23` (30 November 2026)
+## Verifikasi setelah `b41fa15` (30 November 2026)
 
 - `:app:lintRelease` dan `:app:assembleDebug` berhasil dengan satu worker dan heap 1 GiB. APK debug berukuran 32.993.810 byte; APK release tetap 3.191.618 byte. Keduanya memuat fallback offline dan 0 file `assets/public/data/`.
 - Smoke Playwright production lulus 8/8: bahasa tersimpan, pencarian Arab, katalog akar English, audio tilawah manusia, pengulangan/autoplay, gloss bersumber, tidak ada TTS, dan definisi bilingual untuk `wa`, `fi`, serta `kalla`. Ini menguji situs Chromium production, bukan aplikasi WebView Android.
-- Tidak ada perubahan UI web dalam rangkaian ini. Status `Vercel` untuk commit `08bdd23` masih pending saat diperiksa; halaman production yang sedang aktif merespons HTTP 200.
+- Production deployment untuk `b41fa15` berstatus Vercel `success`. Next.js build menghasilkan 22 halaman; smoke Playwright root-source yang sama lulus 2/2 pada production.
