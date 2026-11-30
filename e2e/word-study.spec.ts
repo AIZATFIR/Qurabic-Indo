@@ -1,6 +1,16 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('Word Study (Qurabic Indo) Polish & Visual Regression', () => {
+  test('rootless waw exposes the sourced Lane conjunction entry', async ({ page }) => {
+    await page.goto('/kata/%D9%88%D9%8E', { waitUntil: 'domcontentloaded' });
+    const lane = page.locator('#lane-heading');
+    await expect(page.getByText('Catatan berbantuan AI · belum ditelaah ahli')).toBeVisible();
+    await expect(lane.getByText('Bagian 8, hlm. 3048')).toBeVisible();
+    await lane.getByRole('button', { name: /Baca 4 definisi Lane/ }).click();
+    await lane.locator('details').first().locator('summary').click();
+    await expect(lane.getByText(/using w as a conjunction/)).toBeVisible();
+  });
+
   test('hovering a Quran word warms its entry before opening the study card', async ({ page }) => {
     const requests: string[] = [];
     page.on('request', request => {
