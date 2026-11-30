@@ -5,6 +5,7 @@ import { AVAILABLE_QARIS, DEFAULT_TRANSLATION_VOICE_MODE, TRANSLATION_VOICE_OPTI
 test('recitation URLs identify the requested verse and real reciter', () => {
   assert.match(getAyahAudioUrl(18, 10), /018010\.mp3$/);
   assert.ok(getAudioCandidateUrls(18, 10).some(url => url.includes('everyayah.com')));
+  assert.ok(getAudioCandidateUrls(18, 10).every(url => !url.includes('cdn.equran.id')));
   assert.ok(AVAILABLE_QARIS.some(qari => qari.id === 'yasser_dossary'));
 });
 

@@ -315,13 +315,6 @@ export function getAudioCandidateUrls(
   // 3. High-availability EveryAyah CDN mirror (CORS-enabled BunnyCDN)
   candidates.push(`https://everyayah.com/data/${qari.everyAyahFolder}/${s}${a}.mp3`);
 
-  // 4. Mirror fallback for default Alafasy
-  if (qari.id === 'alafasy') {
-    candidates.push(
-      `https://cdn.equran.id/audio-partial/Misyari-Rasyid-Al-Afasi/${s}${a}.mp3`
-    );
-  }
-
   return candidates;
 }
 
