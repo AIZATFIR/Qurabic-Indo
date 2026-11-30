@@ -396,3 +396,9 @@ Capacitor saat ini membuka situs Vercel pada origin HTTPS. Service worker menyim
 
 - Akar ن ت ق kini memakai glos bentuk Quranic Arabic Corpus “We raised” dari نَتَقْنَا (7:171); ringkasan QBQ yang tidak cocok telah digantikan dan UI menjelaskan bahwa glos satu bentuk ini bukan definisi akar lengkap. [Sumber QAC](https://corpus.quran.com/qurandictionary.jsp?q=ntq).
 - Build Next.js berhasil membuat 22 halaman. Tes Playwright root-source lulus 3/3 pada production, termasuk sumber MAQAM yang benar dan definisi Arramooz Arab yang dibuka pada akar tanpa entri Lane. Vercel check untuk `560aa71` berstatus `success`.
+
+## Revalidasi setelah `d75f6b8` (30 November 2026)
+
+- Akar ه م ن dan ه ط ع kini menggunakan glos kontekstual Quranic Arabic Corpus untuk bentuk مُهَيْمِن dan مُهْطِعِينَ; kutipan Arab al-Mufradāt untuk ه ط ع dipertahankan sebagai sumber terpisah. Ini bukan definisi lengkap akar. [QAC ه م ن](https://corpus.quran.com/qurandictionary.jsp?q=hmn) · [QAC ه ط ع](https://corpus.quran.com/qurandictionary.jsp?q=hTE).
+- Build Next.js saat ini berhasil menghasilkan 22 halaman. Tes kualitas akar lulus dan Playwright root-source lulus 3/3 secara lokal serta 3/3 di production. Vercel untuk `d75f6b8` berstatus `success`.
+- Verifikasi ini hanya mencakup sumber akar yang disebut dan browser Chromium. APK/AAB bertanda tangan, pengujian Android fisik, layanan Content Sync production, serta deklarasi Play Console tetap belum terpenuhi seperti dicatat di atas; aplikasi belum siap diunggah ke Play Store.
