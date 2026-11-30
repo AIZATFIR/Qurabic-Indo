@@ -60,6 +60,19 @@ assert.equal(nataqProfile?.meaningSource?.url, 'https://corpus.quran.com/qurandi
 assert.ok(nataqProfile?.coreMeaningEnglish?.includes('We raised'), 'The single Quranic form should use the QAC gloss “We raised”');
 assert.ok(nataqProfile?.coreMeaning.includes('Kami mengangkat'), 'Indonesian should translate the cited Quranic form gloss');
 
+const muhayminProfile = getRootSemanticProfile('h-m-n', 'ه م ن');
+assert.equal(muhayminProfile?.meaningSource?.name, 'Quranic Arabic Corpus');
+assert.equal(muhayminProfile?.meaningSource?.url, 'https://corpus.quran.com/qurandictionary.jsp?q=hmn');
+assert.ok(muhayminProfile?.coreMeaningEnglish?.includes('a guardian'), 'Root ه م ن should use the two contextual QAC glosses');
+assert.ok(muhayminProfile?.coreMeaning.includes('penjaga'), 'Root ه م ن should have a sourced Indonesian form gloss');
+
+const muhtieenProfile = getRootSemanticProfile('h-T-E', 'ه ط ع');
+assert.equal(muhtieenProfile?.meaningSource?.name, 'Quranic Arabic Corpus');
+assert.equal(muhtieenProfile?.meaningSource?.url, 'https://corpus.quran.com/qurandictionary.jsp?q=hTE');
+assert.ok(muhtieenProfile?.coreMeaningEnglish?.includes('Racing ahead'), 'Root ه ط ع should use QAC’s contextual form glosses');
+assert.ok(muhtieenProfile?.coreMeaning.includes('bergegas'), 'Root ه ط ع should have a sourced Indonesian form gloss');
+assert.ok(muhtieenProfile?.classicalArabicExcerpt?.includes('هطع الرجل'), 'The Al-Mufradat Arabic excerpt must remain separate from the QAC gloss');
+
 for (const root of [
   { id: 'm-r-A', arabic: 'م ر أ', url: 'https://corpus.quran.com/qurandictionary.jsp?q=mrA', expected: /perempuan|istri|laki-laki|orang/i },
   { id: 'h-A-t', arabic: 'ه أ ت', url: 'https://corpus.quran.com/qurandictionary.jsp?q=hAt', expected: /bawa|kemukakan/i },

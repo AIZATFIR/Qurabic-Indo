@@ -961,7 +961,38 @@ export function getRootSemanticProfile(rootBw: string, rootArabic?: string): Roo
   const qbqEntry = getQbqRootEntry(cleanArKey);
   const rootArDisplay = rootArabic || dbRoot?.rootArabic || cleanBw;
 
-  const qacGlossProfile = cleanBw === 'n-t-q' || dashedId === 'n-t-q'
+  const qacGlossProfile = cleanBw === 'h-m-n' || dashedId === 'h-m-n'
+    ? {
+        titleIndo: 'Penjaga · glos kontekstual Quran',
+        coreMeaning: 'Quranic Arabic Corpus mencatat مُهَيْمِن dua kali: “seorang penjaga” (5:48) dan “Sang Penjaga” (59:23). Ini glos kontekstual bentuk, bukan definisi lengkap akar ه م ن.',
+        coreMeaningEnglish: 'The Quranic Arabic Corpus records مُهَيْمِن twice: “a guardian” (5:48) and “the Guardian” (59:23). These are contextual form glosses, not a full root definition.',
+        contextualNote: 'QAC classifies the form as an active participle (Form II), used once as a noun and once as an adjective.',
+        meaningsIndonesian: ['Penjaga (5:48)', 'Sang Penjaga (59:23)'],
+        meaningSource: {
+          id: 'qac' as const,
+          name: 'Quranic Arabic Corpus',
+          url: 'https://corpus.quran.com/qurandictionary.jsp?q=hmn',
+          noteIndonesian: 'Terjemahan QAC adalah glos singkat untuk مُهَيْمِن dalam dua konteks ayat; sumber ini tidak memberi definisi akar yang lebih luas.',
+          noteEnglish: 'QAC’s translations are brief glosses for مُهَيْمِن in two verse contexts; this source does not give a broader root definition.',
+        },
+      }
+    : cleanBw === 'h-T-E' || dashedId === 'h-T-E'
+      ? {
+          titleIndo: 'Bergegas · glos kontekstual Quran',
+          coreMeaning: 'Quranic Arabic Corpus mencatat مُهْطِعِينَ tiga kali: “bergegas” (14:43 dan 54:8) serta “(mereka) bergegas” (70:36). Ini glos kontekstual bentuk, bukan definisi lengkap akar ه ط ع.',
+          coreMeaningEnglish: 'The Quranic Arabic Corpus records مُهْطِعِينَ three times: “Racing ahead” (14:43 and 54:8) and “(they) hasten” (70:36). These are contextual form glosses, not a full root definition.',
+          contextualNote: 'QAC classifies مُهْطِعِينَ as a Form IV active participle. The separate Arabic excerpt below is attributed to al-Rāghib’s al-Mufradāt in the source dataset.',
+          meaningsIndonesian: ['Bergegas (14:43, 54:8)', 'Bergegas (70:36)'],
+          classicalArabicExcerpt: qbqEntry?.mufradatArabic || undefined,
+          meaningSource: {
+            id: 'qac' as const,
+            name: 'Quranic Arabic Corpus',
+            url: 'https://corpus.quran.com/qurandictionary.jsp?q=hTE',
+            noteIndonesian: 'Glos ini merangkum pemakaian مُهْطِعِينَ dalam ayat, bukan definisi lengkap akar. Kutipan Arab al-Mufradāt ditampilkan terpisah.',
+            noteEnglish: 'These glosses describe مُهْطِعِينَ in its verse contexts, not the complete root definition. The al-Mufradāt Arabic excerpt is shown separately.',
+          },
+        }
+      : cleanBw === 'n-t-q' || dashedId === 'n-t-q'
     ? {
         titleIndo: 'Mengangkat · bentuk Quran 7:171',
         coreMeaning: 'Quranic Arabic Corpus mencatat satu bentuk I نَتَقْنَا, “Kami mengangkat”, pada QS 7:171. Ini glos bentuk dalam konteks ayat, bukan definisi lengkap akar.',

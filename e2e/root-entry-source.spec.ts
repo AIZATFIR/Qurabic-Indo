@@ -29,6 +29,20 @@ const qacRootExamples = [
     indonesian: 'Quranic Arabic Corpus mencatat satu bentuk I نَتَقْنَا, “Kami mengangkat”, pada QS 7:171.',
     source: 'https://corpus.quran.com/qurandictionary.jsp?q=ntq',
   },
+  {
+    slug: 'h-m-n',
+    arabic: 'ه م ن',
+    english: 'The Quranic Arabic Corpus records مُهَيْمِن twice',
+    indonesian: 'Quranic Arabic Corpus mencatat مُهَيْمِن dua kali',
+    source: 'https://corpus.quran.com/qurandictionary.jsp?q=hmn',
+  },
+  {
+    slug: 'h-T-E',
+    arabic: 'ه ط ع',
+    english: 'The Quranic Arabic Corpus records مُهْطِعِينَ three times',
+    indonesian: 'Quranic Arabic Corpus mencatat مُهْطِعِينَ tiga kali',
+    source: 'https://corpus.quran.com/qurandictionary.jsp?q=hTE',
+  },
 ];
 
 test('roots without a Lane entry show their bilingual Quranic Arabic Corpus reading and source', async ({ page }) => {
