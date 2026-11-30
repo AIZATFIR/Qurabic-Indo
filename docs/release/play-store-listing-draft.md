@@ -6,7 +6,7 @@ This is the single current copy draft; [play-listing-draft.md](play-listing-draf
 
 ## Submission status: hold
 
-Checked 29 November 2026: Al-Afasy streaming plays on production through an official audio-host fallback, but `GET /api/qf/recitations?language=en` and the offline sync route still return `503 EDGE_RATE_LIMIT_REQUIRED`. The dynamic reciter catalog and offline download are unavailable. Keep this listing on hold until content sync is enabled and audio/offline behavior is verified in a signed Android build on a real device.
+Checked 30 November 2026: production Playwright passed 15/15 for the tested web flows, including an Al-Afasy play path; this is not Android-device verification. `GET /api/qf/recitations?language=en`, `GET /api/search/ayah?q=mercy&language=en`, and `POST /api/content-sync` return `503 EDGE_RATE_LIMIT_REQUIRED`. The dynamic reciter catalog, English verse search, and Quran offline sync are not available in production. Keep this listing on hold until the Vercel rate-limit rule and approved Quran Foundation credentials are in place, source rights and Play Console disclosures are settled, and a signed Android build passes device checks.
 
 ## English (United States)
 
