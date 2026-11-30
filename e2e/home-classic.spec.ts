@@ -13,12 +13,13 @@ test('restored classic layout takes precedence over the interim saved minimal pr
   await expect(page.locator('[data-ui="verse-study-preview"]')).toContainText('الْحَيُّ');
   await expect(page.locator('[data-ui="verse-study-preview"] a[href="/baca?surah=2&ayah=255"]')).toBeVisible();
   const hero = heroHeading.locator('xpath=ancestor::header[1]');
-  const backgroundImage = hero.locator('img[src*="quran.jpg"]');
+  const backgroundImage = hero.locator('img[src*="quran-hero.jpg"]');
   await expect(backgroundImage).toBeVisible();
+  await expect.poll(() => backgroundImage.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
   const overlay = await hero.locator('div[aria-hidden="true"]').evaluate((element) => getComputedStyle(element).backgroundImage);
   expect(overlay).toContain('rgba(249, 246, 239, 0.28)');
   const imageCoversHero = await hero.evaluate((element) => {
-    const image = element.querySelector('img[src*="quran.jpg"]');
+    const image = element.querySelector('img[src*="quran-hero.jpg"]');
     if (!image) return false;
     const heroRect = element.getBoundingClientRect();
     const imageRect = image.getBoundingClientRect();
@@ -33,7 +34,7 @@ test('the minimal homepage keeps the Quran manuscript photo behind its hero', as
   await page.addInitScript(() => localStorage.setItem('qurabic_layout_preference_v5', 'minimal'));
   await page.goto('/');
   const hero = page.getByRole('heading', { name: /Baca Al-Qur'an|Read the Quran/i }).locator('xpath=ancestor::header[1]');
-  await expect(hero.locator('img[src*="quran.jpg"]')).toBeVisible();
+  await expect(hero.locator('img[src*="quran-hero.jpg"]')).toBeVisible();
 });
 
 test('classic homepage presents popular roots as distinct study cards', async ({ page }) => {

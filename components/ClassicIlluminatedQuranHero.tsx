@@ -18,7 +18,7 @@ export default function ClassicIlluminatedQuranHero({ onOpenSearch, lastSearch }
 
   return (
     <header className="relative isolate flex min-h-[34rem] items-center justify-center overflow-hidden border-b border-hairline text-center sm:min-h-[40rem]">
-      <Image src="/images/quran.jpg" alt="" fill priority sizes="100vw" className="absolute inset-0 z-0 object-cover object-[50%_42%]" />
+      <Image src="/images/quran-hero.jpg" alt="" fill priority sizes="100vw" className="absolute inset-0 z-0 object-cover object-[50%_42%]" />
       <div aria-hidden="true" className="absolute inset-0 z-10" style={{ background: modern
         ? 'radial-gradient(ellipse 90% 82% at 50% 42%, rgba(7,22,16,.76), rgba(7,22,16,.9) 72%, #071610)'
         : 'radial-gradient(ellipse 90% 78% at 50% 40%, rgba(249,246,239,.28), rgba(249,246,239,.58) 67%, var(--bg-page))' }} />

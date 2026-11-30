@@ -42,7 +42,7 @@ export default function AmbientHeroCanvas() {
         }}
       >
         <Image
-          src="/images/quran.jpg"
+          src="/images/quran-hero.jpg"
           alt="Mushaf Al-Qur'anul Karim"
           fill
           sizes="100vw"

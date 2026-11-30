@@ -65,8 +65,8 @@ export default function QuranAudioPlayer({ audio, surahNameIndo, surahNameArabic
   const audioErrorText = audio.error === 'AUDIO_AUTOPLAY_BLOCKED'
     ? t('Tekan Putar untuk memulai audio.', 'Press Play to start audio.')
     : audio.error === 'RECITATION_UNAVAILABLE'
-      ? t('Audio qari tidak tersedia. Coba lagi.', 'Recitation unavailable. Try again.')
-      : t('Audio gagal dimulai. Coba lagi.', 'Audio failed to start. Try again.');
+      ? t('Tilawah gagal dimuat. Coba putar lagi.', 'Recitation did not load. Try again.')
+      : t('Audio gagal dimuat. Coba putar lagi.', 'Audio did not load. Try again.');
   const controlClass = 'inline-flex min-h-11 min-w-11 items-center justify-center text-ink-secondary hover:bg-canvas-soft hover:text-ink-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-40';
   const selectClass = 'min-h-11 w-full border-b border-hairline bg-canvas-surface py-2 text-sm text-ink-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary';
   const warmCurrentTranslation = () => {
@@ -249,7 +249,7 @@ export default function QuranAudioPlayer({ audio, surahNameIndo, surahNameArabic
               <option value="normal">{t('Arab → Terjemahan Indonesia', 'Arabic → English translation')}</option>
               <option value="reverse">{t('Terjemahan Indonesia → Arab', 'English translation → Arabic')}</option>
             </select>
-          </label> : <p role="status" className="text-sm text-ink-secondary">{t('Audio terjemahan belum tersedia.', 'Translation audio unavailable.')}</p>}
+          </label> : <p role="status" className="text-sm text-ink-secondary">{t('Rekaman terjemahan belum tersedia.', 'Recorded translation audio is unavailable.')}</p>}
           {currentTranslationUnavailable && HUMAN_TRANSLATION_AUDIO_ENABLED && <p role="status" className="mt-2 text-sm text-ink-secondary">{t('Audio terjemahan ayat ini tidak tersedia.', 'Translation audio unavailable for this verse.')}</p>}
         </div>
         {settingsOpen && <div className="space-y-3 border-t border-hairline px-3 py-3">
