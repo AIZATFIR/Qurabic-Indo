@@ -39,6 +39,7 @@ Status berikut diperbarui 30 November 2026 berdasarkan commit `ed8bb53` dan peme
 
 - Kebijakan resmi melarang aplikasi yang tujuan utamanya menampilkan situs melalui WebView tanpa izin pemilik/pengelola situs, serta meminta fungsi yang memadai dan bermakna. Qurabic Android memuat domain milik proyek sendiri (`https://qurabic-indo-corpus.vercel.app/baca`) dan memiliki studi kata/akar, kontrol audio, serta penyimpanan audio native; ini mendukung tujuan produk, tetapi bukan jaminan lolos peninjauan. Pemilik akun harus memastikan izin pengelolaan situs dapat dibuktikan saat pengajuan. Rujukan: [Spam, Webviews and Affiliate Spam](https://support.google.com/googleplay/android-developer/answer/9899034?hl=en) dan [Functionality, Content, and User Experience](https://support.google.com/googleplay/android-developer/answer/9898783?hl=en).
 - Fitur unduh teks offline disebut di draf listing, tetapi endpoint Content Sync production saat ini 503. Jangan kirim listing atau screenshot yang menjanjikan unduhan itu sebelum endpoint berfungsi dan alur diuji di Android fisik. Status listing tetap `hold`.
+- Smoke test Chromium pada production lulus untuk tiga entri akar QAC dalam mode English dan Indonesia. Test terpisah dengan respons `EDGE_RATE_LIMIT_REQUIRED` memastikan tindakan unduh menampilkan pesan bahwa sinkronisasi belum aktif dan tidak mengklaim paket berhasil disimpan. Ini memverifikasi penyajian sumber dan pesan gagal yang aman; bukan bukti Content Sync atau pemakaian offline di Android.
 
 ## Catatan riwayat pemeriksaan
 
