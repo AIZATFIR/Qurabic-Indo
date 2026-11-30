@@ -306,3 +306,8 @@ Capacitor saat ini membuka situs Vercel pada origin HTTPS. Service worker menyim
 - Audit manifest build debug menemukan `AD_ID`, izin atribusi, dan izin Topics karena plugin AdMob ada di varian debug. APK release unsigned yang tersimpan tidak memiliki izin iklan itu; ia bukan AAB dan tidak membuktikan konfigurasi artefak final Play.
 - Android SDK ada, tetapi daftar `adb devices -l` kosong. AAB saat ini tetap artifact 28 November 2026, 18.135.982 byte, unsigned. Semua variabel signing/version code dan QF production belum disetel; tidak ada upload keystore di `android/`.
 - Pemeriksaan production ulang mendapatkan HTTP 503 untuk katalog `/api/qf/recitations?language=en` dan pencarian `/api/search/ayah?q=mercy&language=en`. Uji Play Console, install di Android nyata, unduhan offline setelah sync, upgrade, penyimpanan penuh, dan pemulihan jaringan belum tersedia.
+
+## Pemeriksaan Android statis lanjutan (30 November 2026)
+
+- `:app:lintRelease --no-daemon --max-workers=1 -Dorg.gradle.jvmargs=-Xmx1024m` selesai dengan nol error dan 28 warning. Satu warning urutan `uses-permission` pada manifest diperbaiki di working tree; lint setelah perubahan tetap lulus. Warning sisanya terkait versi Gradle, aturan backup Android 12+, tujuh resource yang dianggap tidak terpakai, bentuk/duplikasi ikon fallback, dan variasi aset splash. Aset dan aturan backup tidak diubah hanya untuk menyembunyikan warning.
+- `:app:assembleDebug --no-daemon --max-workers=1 -Dorg.gradle.jvmargs=-Xmx1024m` lulus; hanya satu task dijalankan dan 113 lainnya `UP-TO-DATE`. APK tidak berubah dari hash yang tercatat sebelumnya. APK debug belum diuji pada perangkat; tidak ada perangkat yang tersedia melalui `adb`.
