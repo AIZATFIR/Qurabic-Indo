@@ -134,8 +134,8 @@ test('production reader hides unverified Indonesian translation audio and explai
   await player.getByRole('button', { name: 'Pengaturan audio' }).click();
   const voiceMode = player.getByRole('combobox', { name: 'Audio terjemahan' });
   await expect(voiceMode).toHaveCount(0);
-  await expect(player.getByRole('combobox', { name: 'Mode handsfree' }).locator('option')).toHaveCount(1);
-  await expect(player.getByRole('status').filter({ hasText: 'Rekaman manusia tidak tersedia.' })).toBeVisible();
+  await expect(player.getByRole('combobox', { name: 'Mode handsfree' })).toHaveCount(0);
+  await expect(player.getByRole('status').filter({ hasText: 'Rekaman terjemahan belum tersedia.' })).toBeVisible();
   expect(generatedRequests).toBe(0);
 });
 
