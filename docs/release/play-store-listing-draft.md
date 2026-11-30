@@ -2,11 +2,13 @@
 
 Draft for localized English (United States) and Indonesian listings. Google Play currently allows 30 characters for the title, 80 for the short description, and 4,000 for the full description. Keep separate screenshots for each language when the images contain text. See Google's [listing setup](https://support.google.com/googleplay/android-developer/answer/9859152) and [localization guidance](https://support.google.com/googleplay/android-developer/answer/9844778).
 
-This is the single current copy draft; [play-listing-draft.md](play-listing-draft.md) is archived for comparison. Local grapheme counts are English title 24/30, short description 74/80, full description 1,472/4,000; Indonesian title 26/30, short description 73/80, full description 1,567/4,000. Recheck the Play Console counters before submission.
+This is the single current copy draft; [play-listing-draft.md](play-listing-draft.md) is archived for comparison. Local grapheme counts are English title 24/30, short description 74/80, full description 1,091/4,000; Indonesian title 26/30, short description 73/80, full description 1,167/4,000. Recheck the Play Console counters before submission.
 
 ## Submission status: hold
 
 Checked 30 November 2026: production Playwright passed 15/15 for the tested web flows, including an Al-Afasy play path; this is not Android-device verification. `GET /api/qf/recitations?language=en`, `GET /api/search/ayah?q=mercy&language=en`, and `POST /api/content-sync` return `503 EDGE_RATE_LIMIT_REQUIRED`. The dynamic reciter catalog, English verse search, and Quran offline sync are not available in production. Keep this listing on hold until the Vercel rate-limit rule and approved Quran Foundation credentials are in place, source rights and Play Console disclosures are settled, and a signed Android build passes device checks.
+
+Do not add offline text-download claims until production Content Sync works and the complete package has been tested on a physical Android device. Do not claim recitation downloads until storage and playback have passed a physical Android test and the source rights are confirmed.
 
 ## English (United States)
 
@@ -35,12 +37,6 @@ Listen and review:
 
 • Listen to human Al-Afasy recitation.
 • Continue to the next ayah or repeat a verse while listening.
-• Save eligible Al-Afasy recitation audio to app storage when Quran Foundation provides the approved recording.
-
-Read offline:
-
-• After connecting and completing the download, save Quran text and Indonesian Kemenag RI and English Saheeh International verse translations for all 114 surahs.
-• Word glosses, root lookups, and other online sources are not included in that text pack.
 
 Some particle explanations are AI-assisted study notes. They are labeled as unreviewed and are not presented as dictionary quotations or religious rulings. Source availability varies by entry; a missing source is not replaced with an invented citation.
 
@@ -73,12 +69,6 @@ Dengarkan dan ulangi:
 
 • Dengarkan tilawah manusia Al-Afasy.
 • Lanjut otomatis ke ayat berikutnya atau ulangi ayat saat menyimak.
-• Simpan audio tilawah Al-Afasy yang memenuhi syarat ke penyimpanan aplikasi jika rekaman resminya tersedia melalui Quran Foundation.
-
-Baca tanpa internet:
-
-• Setelah terhubung dan unduhan selesai, simpan teks Al-Qur’an serta terjemahan ayat Kemenag RI dan Saheeh International untuk seluruh 114 surah.
-• Glos kata, pencarian akar, dan sumber online lainnya tidak termasuk dalam paket teks tersebut.
 
 Sebagian penjelasan partikel merupakan catatan belajar berbantuan AI. Catatan itu diberi label belum ditelaah dan tidak disajikan sebagai kutipan kamus atau fatwa. Ketersediaan sumber berbeda pada tiap entri; sumber yang tidak tersedia tidak diganti dengan kutipan rekaan.
 
