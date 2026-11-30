@@ -402,3 +402,8 @@ Capacitor saat ini membuka situs Vercel pada origin HTTPS. Service worker menyim
 - Akar ه م ن dan ه ط ع kini menggunakan glos kontekstual Quranic Arabic Corpus untuk bentuk مُهَيْمِن dan مُهْطِعِينَ; kutipan Arab al-Mufradāt untuk ه ط ع dipertahankan sebagai sumber terpisah. Ini bukan definisi lengkap akar. [QAC ه م ن](https://corpus.quran.com/qurandictionary.jsp?q=hmn) · [QAC ه ط ع](https://corpus.quran.com/qurandictionary.jsp?q=hTE).
 - Build Next.js saat ini berhasil menghasilkan 22 halaman. Tes kualitas akar lulus dan Playwright root-source lulus 3/3 secara lokal serta 3/3 di production. Vercel untuk `d75f6b8` berstatus `success`.
 - Verifikasi ini hanya mencakup sumber akar yang disebut dan browser Chromium. APK/AAB bertanda tangan, pengujian Android fisik, layanan Content Sync production, serta deklarasi Play Console tetap belum terpenuhi seperti dicatat di atas; aplikasi belum siap diunggah ke Play Store.
+
+## Pemeriksaan APK Android terkini (30 November 2026)
+
+- `:app:assembleDebug :app:lintRelease --no-daemon --max-workers=1 -Dorg.gradle.jvmargs=-Xmx1g` berhasil setelah lokasi Android SDK lokal diberikan melalui environment proses. APK debug `com.qurabic.indo` berukuran 32.993.810 byte, SHA-256 `1fbf6fa538bf7f0873a8596abc96fd3f6b74cf87495e6dec360c6235e7bf832e`, version code `1`, version name `1.0.0`, min SDK `24`, target/compile SDK `36`; APK lolos verifikasi tanda tangan debug dan memuat 0 file `assets/public/data/`.
+- `adb` lokal tersedia di SDK, tetapi daftar perangkat kosong; emulator tidak terpasang. APK debug bukan artefak Play Store. Uji instalasi dan perilaku pada Android fisik belum dilakukan, sedangkan AAB release tetap memerlukan upload keystore dan version code yang disediakan pemilik.
