@@ -6,6 +6,8 @@ Status: draf berbasis inspeksi kode, belum untuk dikirim. Google Play meminta de
 
 Pada 30 November 2026, APK release unsigned dibangun tanpa ID AdMob. `aapt dump permissions` pada APK 18.847.678 byte menunjukkan `INTERNET`, `ACCESS_NETWORK_STATE`, `WAKE_LOCK`, dan satu permission receiver internal bernama `com.qurabic.indo.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. Tidak ada permission lokasi, kamera, mikrofon, penyimpanan eksternal, atau advertising ID pada artefak ini. Audit DEX sebelumnya tidak menemukan paket Firebase, Analytics, Crashlytics, Google Ads, atau UMP. Pemeriksaan kode aktif pada `app`, `components`, `lib/api`, `lib/audio`, dan `lib/offline` juga tidak menemukan integrasi analytics/telemetry. Temuan ini hanya mencakup APK lokal yang unsigned dan tanpa AdMob: aplikasi memuat UI dari Vercel melalui WebView, jadi bundle production, permintaan jaringan nyata, penyimpanan log Vercel, dan peran pemroses penyedia tetap harus diperiksa sebelum formulir Data safety diajukan.
 
+Revalidasi 30 November 2026: `:app:processReleaseManifest` mengonfirmasi varian release tanpa ID AdMob tidak meminta advertising ID. APK debug hasil build ulang memiliki izin advertising ID karena SDK AdMob sengaja dipasang hanya pada varian debug ketika ID production tidak dikonfigurasi; jangan memakai APK debug untuk menyimpulkan deklarasi Data safety release. Varian release tetap unsigned sampai upload key tersedia, dan tidak ada traffic perangkat Android yang direkam.
+
 ## Alur yang terlihat di kode
 
 | Alur | Data yang meninggalkan perangkat | Penerima / tujuan | Bukti dan batas |

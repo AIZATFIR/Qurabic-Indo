@@ -1,12 +1,13 @@
 # Play Store readiness
 
-Status berikut diperbarui 30 November 2026 berdasarkan commit `580b990` dan pemeriksaan ulang repo, build, browser, serta layanan production. Ini bukan pernyataan bahwa aplikasi sudah siap dipublikasikan.
+Status berikut diperbarui 30 November 2026 berdasarkan aplikasi commit `580b990`, catatan commit `ab88087`, dan pemeriksaan ulang repo, build, browser, serta layanan production. Ini bukan pernyataan bahwa aplikasi sudah siap dipublikasikan.
 
 ## Status terkini
 
 - Commit `580b990` sudah berada di `origin/main`; pemeriksaan GitHub melaporkan Vercel `success`. Beranda production menampilkan foto mushaf sebagai latar hero.
 - Next.js production build berhasil dan menghasilkan 22 halaman statis. Playwright production lokal lulus 10/10 skenario terkait audio dan reader; smoke test media lulus dengan tilawah Al-Afasy sungguhan dari `verses.quran.com`. Audio aktif, tetapi bukti ini hanya untuk Chromium, bukan Android fisik.
 - Android SDK Platform 36 dan Build Tools 36 tersedia di `/home/aizatfir/.local/share/android-sdk`. `:app:assembleDebug --rerun-tasks --no-daemon --max-workers=1` berhasil menjalankan 114 task dan menghasilkan APK debug 33.139.175 byte pada 30 November 2026. Metadata: `com.qurabic.indo`, version code `1`, version name `1.0.0`, min SDK `24`, target/compile SDK `36`. Tanda tangannya adalah Android Debug; ini hanya untuk pemasangan uji, bukan Play Store.
+- APK release lokal `app-release-unsigned.apk` berukuran 18.847.678 byte, tertanggal 30 November 13:21, dan tidak lolos verifikasi tanda tangan. Manifest release tanpa AdMob memuat `INTERNET`, `ACCESS_NETWORK_STATE`, `WAKE_LOCK`, serta permission receiver internal. Ini berbeda dari APK debug yang memasukkan izin advertising ID melalui plugin AdMob debug.
 - Tidak ada perangkat pada `adb devices -l` dan emulator belum terpasang. Instalasi, audio speaker, offline pack, dan alur native belum diuji pada perangkat Android.
 - AAB release yang ada berukuran 18.135.982 byte dan tertanggal 28 November; verifikasi `jarsigner` menyatakan berkas itu unsigned. Tidak ada upload keystore di repo. Variabel path/password/alias signing serta version code rilis belum disetel; jangan unggah AAB tersebut.
 - Endpoint production katalog qari Quran Foundation dan pencarian ayat English masing-masing masih HTTP 503. Kredensial Content Sync belum tersedia, sehingga sinkronisasi offline penuh belum dapat diverifikasi.
