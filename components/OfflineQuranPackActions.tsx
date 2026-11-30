@@ -8,8 +8,8 @@ import type { OfflineSyncProgress } from '@/lib/offline/quran-content-sync';
 import { deleteOfflineQuranPackage, getOfflineQuranPackage } from '@/lib/offline/quran-content-store';
 import type { OfflineQuranPackage } from '@/lib/offline/quran-content-store';
 
-const READER_SHELL_CACHE = 'qurabic-reader-shell-v1';
-const READER_RUNTIME_CACHE = 'qurabic-static-runtime-v1';
+const READER_SHELL_CACHE_PREFIX = 'qurabic-reader-shell-';
+const READER_RUNTIME_CACHE_PREFIX = 'qurabic-static-runtime-';
 
 async function isOfflineReaderShellReady(): Promise<boolean> {
   if (typeof window === 'undefined' || !('caches' in window) || !('serviceWorker' in navigator)) return false;
@@ -17,10 +17,12 @@ async function isOfflineReaderShellReady(): Promise<boolean> {
     const registration = await navigator.serviceWorker.getRegistration();
     if (!registration?.active) return false;
     const cacheNames = await window.caches.keys();
-    if (!cacheNames.includes(READER_SHELL_CACHE)) return false;
-    const cache = await window.caches.open(READER_SHELL_CACHE);
-    const runtimeCache = cacheNames.includes(READER_RUNTIME_CACHE)
-      ? await window.caches.open(READER_RUNTIME_CACHE)
+    const shellCacheName = cacheNames.find((name) => name.startsWith(READER_SHELL_CACHE_PREFIX));
+    if (!shellCacheName) return false;
+    const cache = await window.caches.open(shellCacheName);
+    const runtimeCacheName = cacheNames.find((name) => name.startsWith(READER_RUNTIME_CACHE_PREFIX));
+    const runtimeCache = runtimeCacheName
+      ? await window.caches.open(runtimeCacheName)
       : null;
     const reader = await cache.match(new URL('/baca', window.location.origin).toString());
     if (!reader) return false;

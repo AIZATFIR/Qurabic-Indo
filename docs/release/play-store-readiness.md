@@ -2,6 +2,12 @@
 
 Status berikut diperbarui 30 November 2026 setelah commit `3e97711`. Perubahan kode terakhir `d51b49f` berstatus Vercel Production `success`; `3e97711` hanya menambahkan tes browser. Ini bukan pernyataan bahwa aplikasi sudah siap dipublikasikan.
 
+## Revalidasi lokal (1 Desember 2026)
+
+- Playwright pada production mereproduksi peringatan palsu bahwa shell pembaca belum tersimpan, walaupun service worker sudah menyimpan halaman `/baca` beserta aset statisnya. Penyebabnya pemeriksaan UI mencari cache `qurabic-reader-shell-v1`, sedangkan service worker aktif memakai versi `v2`.
+- Perbaikannya mencari cache aktif melalui prefiks nama cache, sehingga perubahan versi service worker tidak membuat status offline salah. Build Next.js lokal berhasil pada heap 1,5 GiB; pemeriksaan tipe lulus. Playwright lokal lulus 6/6 untuk status shell, membaca paket setelah jaringan putus, konsistensi paket, dan kegagalan/retry sinkronisasi. Satu peringatan lint lama pada `VideoCard.tsx` tetap ada.
+- Build dan uji ini hanya membuktikan status cache pada browser Chromium. Status deployment Production harus diverifikasi terpisah setelah sinkronisasi Git; hasil ini belum membuktikan instalasi atau offline native Android.
+
 ## Validasi AAB terkini (30 November 2026)
 
 - AAB release saat ini lolos `bundletool validate` menggunakan `bundletool-all-1.18.3.jar` dari rilis resmi Google. SHA-256 bundle `501ee0b6a12503585748f579a3e29295c1f496efc1523c9c23265c4ed052587c`; SHA-256 alat `a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29` cocok dengan digest aset GitHub resminya.
