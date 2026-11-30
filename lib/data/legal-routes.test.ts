@@ -36,11 +36,13 @@ if (!privacyPage.includes('PrivacyPolicyContent')
   throw new Error('Privacy Policy is missing bilingual local-storage disclosures');
 }
 console.log('Passed: /privacy documents local storage in Indonesian and English');
-if (!privacyContent.includes('Pencarian English diteruskan ke Quran Foundation hanya jika route production diaktifkan')
-  || !privacyContent.includes('English search phrases are forwarded to Quran Foundation only when the production route is enabled')) {
-  throw new Error('Privacy Policy does not describe conditional forwarding for English verse searches');
+if (!privacyContent.includes('Server memakai Quran Foundation Search API jika jalur yang dilindungi tersedia')
+  || !privacyContent.includes('The server uses Quran Foundation Search API when its protected route is available')
+  || !privacyContent.includes('fallback ini mengirim frasa langsung dari browser ke Quran.com')
+  || !privacyContent.includes('that fallback sends the phrase directly from your browser to Quran.com')) {
+  throw new Error('Privacy Policy does not describe both English search routes and their query recipients');
 }
-console.log('Passed: /privacy describes conditional Quran Foundation forwarding in both languages');
+console.log('Passed: /privacy describes protected Quran Foundation search and direct Quran.com fallback in both languages');
 if (!privacyContent.includes("title: 'Retensi dan penghapusan'")
   || !privacyContent.includes("title: 'Retention and deletion'")
   || !privacyContent.includes('Paket Vercel yang dipakai proyek ini belum dikonfirmasi')

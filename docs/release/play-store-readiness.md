@@ -1,17 +1,17 @@
 # Play Store readiness
 
-Status berikut diperbarui 30 November 2026 berdasarkan commit `cc15f4f` dan pemeriksaan ulang repo, browser, serta layanan production. Ini bukan pernyataan bahwa aplikasi sudah siap dipublikasikan.
+Status berikut diperbarui 30 November 2026 berdasarkan commit `478628e` dan pemeriksaan ulang repo, browser, serta layanan production. Ini bukan pernyataan bahwa aplikasi sudah siap dipublikasikan.
 
 ## Status terkini
 
-- Commit `cc15f4f` berada di `origin/main`. Beranda production menampilkan foto mushaf sebagai latar hero; URL gambar merespons HTTP 200 (1.088.723 byte).
+- Commit `478628e` berada di `origin/main`; Vercel berstatus `success`. Beranda production menampilkan foto mushaf sebagai latar hero; URL gambar merespons HTTP 200 (1.088.723 byte).
 - Next.js production build berhasil dan menghasilkan 22 halaman statis. Playwright production lokal lulus 10/10 skenario terkait audio dan reader; smoke test media lulus dengan tilawah Al-Afasy sungguhan dari `verses.quran.com`. Audio aktif, tetapi bukti ini hanya untuk Chromium, bukan Android fisik.
 - Android SDK Platform 36 dan Build Tools 36 tersedia di `/home/aizatfir/.local/share/android-sdk`. `:app:assembleDebug --rerun-tasks --no-daemon --max-workers=1` berhasil menjalankan 114 task dan menghasilkan APK debug 33.139.175 byte pada 30 November 2026. Metadata: `com.qurabic.indo`, version code `1`, version name `1.0.0`, min SDK `24`, target/compile SDK `36`. Tanda tangannya adalah Android Debug; ini hanya untuk pemasangan uji, bukan Play Store.
 - APK release lokal `app-release-unsigned.apk` berukuran 18.847.678 byte, tertanggal 30 November 13:21, dan tidak lolos verifikasi tanda tangan. Manifest release tanpa AdMob memuat `INTERNET`, `ACCESS_NETWORK_STATE`, `WAKE_LOCK`, serta permission receiver internal. Ini berbeda dari APK debug yang memasukkan izin advertising ID melalui plugin AdMob debug.
 - Tidak ada perangkat pada `adb devices -l` dan emulator belum terpasang. Instalasi, audio speaker, offline pack, dan alur native belum diuji pada perangkat Android.
 - AAB release yang ada berukuran 18.135.982 byte dan tertanggal 28 November; verifikasi `jarsigner` menyatakan berkas itu unsigned. Tidak ada upload keystore di repo. Variabel path/password/alias signing serta version code rilis belum disetel; jangan unggah AAB tersebut.
 - Pemeriksaan `:app:bundleRelease` tanpa variabel signing berhenti sebelum membuat artefak dan meminta empat nilai keystore yang wajib. Guard mencegah build Play Store unsigned; percobaan ini tidak mengubah AAB lama.
-- Endpoint production katalog qari Quran Foundation dan pencarian ayat English masing-masing masih HTTP 503. Kredensial Content Sync belum tersedia, sehingga sinkronisasi offline penuh belum dapat diverifikasi.
+- Endpoint Quran Foundation untuk katalog qari, pencarian English, dan Content Sync masih HTTP 503. Pencarian English kini memakai fallback browser ke Quran.com API v4 dan sudah diverifikasi di production saat proxy QF sengaja dibuat 503. Fallback pencarian ini tidak mengaktifkan Content Sync; unduhan offline baru tetap belum tersedia.
 - Status akun/registrasi developer, aplikasi di Play Console, formulir Data safety, closed test, kontak dukungan, dan hak distribusi sumber masih harus diverifikasi sebelum rilis.
 
 ## Revalidasi kerja terbaru (30 November 2026, setelah `cc15f4f`)
@@ -21,6 +21,13 @@ Status berikut diperbarui 30 November 2026 berdasarkan commit `cc15f4f` dan peme
 - Environment tidak mengekspos variabel upload-signing, version code, QF, atau token/proyek Vercel. `adb devices -l` tidak menemukan perangkat. AAB lokal berukuran 18.135.982 byte dari 28 November tetap unsigned menurut `jarsigner`; jangan unggah.
 - UI production menyembunyikan audio terjemahan lisan yang haknya belum terverifikasi dan memberi pemberitahuan ringkas. Tidak ada TTS.
 - Gerbang yang masih butuh akses pemilik: upload keystore dan version code baru, kredensial/aturan layanan production, Play Console (identitas, Data safety, closed test sesuai tipe akun), serta perangkat Android untuk uji install, audio, jaringan, dan offline. Aplikasi belum siap dirilis.
+
+## Revalidasi setelah `478628e` (30 November 2026)
+
+- Commit `478628e` sudah berada di GitHub `main`; Vercel melaporkan `success`. Build lokal Next.js selesai pada heap maksimum 1,5 GiB dan menghasilkan 22/22 halaman. Playwright lokal lulus 8/8 untuk pencarian ayat, pagination, glos, dan audio ayat. Satu warning lama `<img>` di `VideoCard.tsx` tetap ada.
+- Di production, Playwright memaksa route pencarian QF membalas 503 tanpa memalsukan request Quran.com. Browser mendapat HTTP 200 dari `api.quran.com/api/v4/search`, menerima resource Saheeh International 20, dan menampilkan hasil. Fallback mencoba lebih dulu paket offline lengkap, lalu memakai endpoint Quran.com lama tanpa autentikasi; kueri pencarian dikirim langsung dari browser ke Quran.com dan hal ini dijelaskan pada kebijakan privasi. Dokumentasi migrasi QF merekomendasikan API baru berautentikasi untuk integrasi baru, sehingga fallback lama ini hanya menjadi jalur sementara saat layanan QF belum terkonfigurasi: [Quran Foundation migration guide](https://api-docs.quran.com/docs/quickstart/migration/).
+- Route QF Search dan katalog tetap tidak tersedia. Content Sync juga 503, jadi pengguna belum dapat mengunduh paket offline baru. Isi paket offline hanya terbukti melalui fixture test; bukan bukti unduhan production atau uji Android.
+- AAB bertanda tangan, upload keystore, version code rilis, akun Play Console, dan perangkat Android tetap belum tersedia. Jangan unggah AAB unsigned yang ada.
 
 ## Catatan riwayat pemeriksaan
 
