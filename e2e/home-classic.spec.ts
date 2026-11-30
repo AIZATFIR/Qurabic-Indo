@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 test('restored classic layout takes precedence over the interim saved minimal preference', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('qurabic_layout_preference_v4', 'minimal'));
+  await page.addInitScript(() => localStorage.setItem('qurabic_layout_preference_v5', 'minimal'));
   await page.goto('/');
   const heroHeading = page.getByRole('heading', { name: /Dari ayat, telusuri akar katanya|From each verse, trace the words to their roots/i });
   await expect(heroHeading).toBeVisible();
@@ -31,7 +31,7 @@ test('restored classic layout takes precedence over the interim saved minimal pr
 });
 
 test('the minimal homepage keeps the Quran manuscript photo behind its hero', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('qurabic_layout_preference_v5', 'minimal'));
+  await page.addInitScript(() => localStorage.setItem('qurabic_layout_preference_v6', 'minimal'));
   await page.goto('/');
   const hero = page.getByRole('heading', { name: /Baca Al-Qur'an|Read the Quran/i }).locator('xpath=ancestor::header[1]');
   await expect(hero.locator('img[src*="quran-hero.jpg"]')).toBeVisible();
