@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <cloud-backup>
+        <!-- Including only this absent marker prevents app data from being backed up. -->
+        <include domain="root" path="qurabic-backup-disabled-marker" />
+    </cloud-backup>
+    <device-transfer>
+        <!-- Apply the same exclusion to device-to-device transfers. -->
+        <include domain="root" path="qurabic-backup-disabled-marker" />
+    </device-transfer>
+</data-extraction-rules>
