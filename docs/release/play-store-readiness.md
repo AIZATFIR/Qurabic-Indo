@@ -10,6 +10,7 @@ Status berikut diperbarui 30 November 2026 berdasarkan aplikasi commit `580b990`
 - APK release lokal `app-release-unsigned.apk` berukuran 18.847.678 byte, tertanggal 30 November 13:21, dan tidak lolos verifikasi tanda tangan. Manifest release tanpa AdMob memuat `INTERNET`, `ACCESS_NETWORK_STATE`, `WAKE_LOCK`, serta permission receiver internal. Ini berbeda dari APK debug yang memasukkan izin advertising ID melalui plugin AdMob debug.
 - Tidak ada perangkat pada `adb devices -l` dan emulator belum terpasang. Instalasi, audio speaker, offline pack, dan alur native belum diuji pada perangkat Android.
 - AAB release yang ada berukuran 18.135.982 byte dan tertanggal 28 November; verifikasi `jarsigner` menyatakan berkas itu unsigned. Tidak ada upload keystore di repo. Variabel path/password/alias signing serta version code rilis belum disetel; jangan unggah AAB tersebut.
+- Pemeriksaan `:app:bundleRelease` tanpa variabel signing berhenti sebelum membuat artefak dan meminta empat nilai keystore yang wajib. Guard mencegah build Play Store unsigned; percobaan ini tidak mengubah AAB lama.
 - Endpoint production katalog qari Quran Foundation dan pencarian ayat English masing-masing masih HTTP 503. Kredensial Content Sync belum tersedia, sehingga sinkronisasi offline penuh belum dapat diverifikasi.
 - Status akun/registrasi developer, aplikasi di Play Console, formulir Data safety, closed test, kontak dukungan, dan hak distribusi sumber masih harus diverifikasi sebelum rilis.
 
