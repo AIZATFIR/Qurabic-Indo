@@ -277,3 +277,13 @@ Capacitor saat ini membuka situs Vercel pada origin HTTPS. Service worker menyim
 - Build Next.js lokal menghasilkan 22/22 halaman statis. Playwright lokal terkait home/audio lulus 7/7. Build mengeluarkan satu warning lama tentang `<img>` di `components/VideoCard.tsx`.
 - Route production `/api/qf/recitations?language=en`, `/api/search/ayah?q=mercy&language=en`, dan `POST /api/content-sync` masih HTTP 503. Katalog qari dinamis, pencarian ayat English, dan unduhan paket offline belum tersedia untuk pengguna production.
 - Pemeriksaan ulang Android: `adb devices -l` kosong, binary emulator belum terpasang, dan seluruh variabel upload signing/version code serta Quran Foundation belum disetel. AAB dan APK release yang ada tetap bertanggal 28 November dan unsigned. Belum ada instalasi, uji audio speaker, atau uji offline di perangkat Android; paket belum siap diunggah ke Play Console.
+
+## Revalidasi setelah `b7c19ba` (30 November 2026)
+
+- GitHub `main` berada di `b7c19ba`; Vercel melaporkan status `success`. HTML beranda production kini meminta `/images/quran-hero.jpg`, dan file aset memberi HTTP 200.
+- TypeScript lulus. Playwright Chromium untuk beranda dan audio lulus 5/5; audio Al-Afasy meminta URL ayat langsung, menerima respons MP3 HTTP 200, dan pemutar beralih ke status berjalan (`Jeda`). Uji ini memakai browser Chromium, bukan Android WebView fisik.
+- SDK Android 36 ditemukan di `/home/aizatfir/.local/share/android-sdk`. `:app:assembleDebug` berhasil tetapi 114 task `UP-TO-DATE`, sehingga tidak menghasilkan APK baru. SDK `adb` tidak menemukan perangkat; binary emulator tidak ada.
+- `:app:bundleRelease` berhenti di gerbang signing yang memang diwajibkan build: environment belum menyediakan keystore upload, password, alias, atau version code. AAB tersimpan tertanggal 28 November 2026 dan `jarsigner` menyatakan unsigned; jangan unggah.
+- GET `/api/qf/recitations?language=en` dan `/api/search/ayah?q=mercy&language=en` masih HTTP 503 di production. Katalog qari dinamis, pencarian ayat English, dan sinkronisasi offline tetap belum tersedia untuk pengguna production.
+- Rekaman terjemahan lisan manusia tetap tidak ditawarkan karena hak/cakupan rekaman belum diverifikasi. UI menjelaskan singkat bahwa rekaman terjemahan belum tersedia; tidak ada suara sintetis.
+- Kesimpulan rilis tidak berubah: belum ada AAB bertanda tangan, uji perangkat Android nyata, atau validasi Play Console. Aplikasi belum siap diunggah ke Play Store.
