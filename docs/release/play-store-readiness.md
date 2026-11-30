@@ -1,10 +1,10 @@
 # Play Store readiness
 
-Status berikut diperbarui 30 November 2026 berdasarkan commit `ed8bb53` dan pemeriksaan ulang repo, build Android, browser, serta layanan production. Ini bukan pernyataan bahwa aplikasi sudah siap dipublikasikan.
+Status berikut diperbarui 30 November 2026 berdasarkan commit `2b73a5d` dan pemeriksaan ulang repo, build Android, browser, serta layanan production. Ini bukan pernyataan bahwa aplikasi sudah siap dipublikasikan.
 
 ## Status terkini
 
-- Commit `ed8bb53` berada di `origin/main`; Vercel berstatus `success`. Beranda production menampilkan foto mushaf sebagai latar hero; URL gambar merespons HTTP 200 (1.088.723 byte).
+- Commit `2b73a5d` berada di `origin/main`; Vercel berstatus `success`. Beranda production menampilkan foto mushaf sebagai latar hero; URL gambar merespons HTTP 200 (1.088.723 byte).
 - Next.js production build berhasil dan menghasilkan 22 halaman statis. Playwright production lokal lulus 10/10 skenario terkait audio dan reader; smoke test media lulus dengan tilawah Al-Afasy sungguhan dari `verses.quran.com`. Audio aktif, tetapi bukti ini hanya untuk Chromium, bukan Android fisik.
 - Android SDK Platform 36 dan Build Tools 36 tersedia di `/home/aizatfir/.local/share/android-sdk`. `:app:assembleDebug --rerun-tasks --no-daemon --max-workers=1` berhasil menjalankan 114 task dan menghasilkan APK debug 33.139.175 byte pada 30 November 2026. Metadata: `com.qurabic.indo`, version code `1`, version name `1.0.0`, min SDK `24`, target/compile SDK `36`. Tanda tangannya adalah Android Debug; ini hanya untuk pemasangan uji, bukan Play Store.
 - `:app:assembleRelease --no-daemon --max-workers=1` berhasil pada 30 November 18:25 dengan 152 task (9 dijalankan, 143 sudah mutakhir), termasuk `lintVitalRelease`. APK release terbaru berukuran 18.848.622 byte, SHA-256 `c83b82378a03321a3139f8a78f1f1b6b8575761adb70f732a7e568e54e6c1a17`, dan sengaja unsigned karena signing belum dikonfigurasi; `apksigner verify` menolak berkas tersebut. Metadata terverifikasi: `com.qurabic.indo`, version code `1`, version name `1.0.0`, min SDK `24`, target/compile SDK `36`. Manifest release tanpa AdMob memuat `INTERNET`, `ACCESS_NETWORK_STATE`, `WAKE_LOCK`, serta permission receiver internal. Ini berbeda dari APK debug yang memasukkan izin advertising ID melalui plugin AdMob debug.
@@ -38,7 +38,7 @@ Status berikut diperbarui 30 November 2026 berdasarkan commit `ed8bb53` dan peme
 ## Tinjauan kebijakan Google Play (30 November 2026)
 
 - Kebijakan resmi melarang aplikasi yang tujuan utamanya menampilkan situs melalui WebView tanpa izin pemilik/pengelola situs, serta meminta fungsi yang memadai dan bermakna. Qurabic Android memuat domain milik proyek sendiri (`https://qurabic-indo-corpus.vercel.app/baca`) dan memiliki studi kata/akar, kontrol audio, serta penyimpanan audio native; ini mendukung tujuan produk, tetapi bukan jaminan lolos peninjauan. Pemilik akun harus memastikan izin pengelolaan situs dapat dibuktikan saat pengajuan. Rujukan: [Spam, Webviews and Affiliate Spam](https://support.google.com/googleplay/android-developer/answer/9899034?hl=en) dan [Functionality, Content, and User Experience](https://support.google.com/googleplay/android-developer/answer/9898783?hl=en).
-- Fitur unduh teks offline disebut di draf listing, tetapi endpoint Content Sync production saat ini 503. Jangan kirim listing atau screenshot yang menjanjikan unduhan itu sebelum endpoint berfungsi dan alur diuji di Android fisik. Status listing tetap `hold`.
+- Klaim unduhan teks dan tilawah offline sudah dihapus dari draf listing karena Content Sync production masih 503 dan belum ada uji Android fisik. Tambahkan kembali hanya setelah sumber berfungsi, haknya jelas, dan fitur lolos uji perangkat. Status listing tetap `hold`.
 - Smoke test Chromium pada production lulus untuk tiga entri akar QAC dalam mode English dan Indonesia. Test terpisah dengan respons `EDGE_RATE_LIMIT_REQUIRED` memastikan tindakan unduh menampilkan pesan bahwa sinkronisasi belum aktif dan tidak mengklaim paket berhasil disimpan. Ini memverifikasi penyajian sumber dan pesan gagal yang aman; bukan bukti Content Sync atau pemakaian offline di Android.
 
 ## Catatan riwayat pemeriksaan
