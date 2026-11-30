@@ -2,7 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import manifestData from '../../lib/lexicon/data/manifest.json';
 import locationsData from '../../lib/morphology/data/qac-locations.json';
-import { buckwalterToArabic } from '../../lib/morphology/buckwalter';
+import { QURANIC_PARTICLES_DICTIONARY } from '../../lib/morphology/particles-dictionary';
+import { arabicToBuckwalter, buckwalterToArabic } from '../../lib/morphology/buckwalter';
 
 const manifest = manifestData as Record<string, string>;
 const locations = locationsData as Record<string, string[]>;
@@ -48,9 +49,32 @@ function addLemmaKeys(lemma: string): void {
   quranKeys.add(`lemma_bare:${normalized}`);
 }
 
+function addParticleLemmaKeys(arabic: string): void {
+  const cleanArabic = arabic.replace(/[\u0610-\u061A\u0640\u064B-\u065F\u0670\u06D6-\u06ED]/g, '').trim();
+  const lemmaVariants = new Set([arabicToBuckwalter(arabic), arabicToBuckwalter(cleanArabic)].filter(Boolean));
+
+  for (const lemma of lemmaVariants) {
+    quranKeys.add(`lemma_bw:${lemma}`);
+    quranKeys.add(`lemma_bw:${lemma.replace(/[{}~`]/g, '')}`);
+  }
+
+  const normalized = normalizeArabicKey(arabic);
+  if (normalized) {
+    quranKeys.add(`lemma_norm:${normalized}`);
+    quranKeys.add(`lemma_bare:${normalized}`);
+  }
+  quranKeys.add(`lemma_ar:${arabic}`);
+}
+
 for (const [root, lemma] of Object.values(locations)) {
   if (root) addRootKeys(root);
   if (lemma) addLemmaKeys(lemma);
+}
+
+// QAC tags some standalone particles without a lemma. Index those Quranic
+// headwords too, so deployed servers do not depend on the full Lane manifest.
+for (const particle of Object.values(QURANIC_PARTICLES_DICTIONARY)) {
+  addParticleLemmaKeys(particle.arabic || particle.cleanArabic);
 }
 
 const quranManifest: Record<string, string | null> = {};
