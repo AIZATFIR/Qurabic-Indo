@@ -391,3 +391,8 @@ Capacitor saat ini membuka situs Vercel pada origin HTTPS. Service worker menyim
 - `:app:lintRelease` dan `:app:assembleDebug` berhasil dengan satu worker dan heap 1 GiB. APK debug berukuran 32.993.810 byte; APK release tetap 3.191.618 byte. Keduanya memuat fallback offline dan 0 file `assets/public/data/`.
 - Smoke Playwright production lulus 8/8: bahasa tersimpan, pencarian Arab, katalog akar English, audio tilawah manusia, pengulangan/autoplay, gloss bersumber, tidak ada TTS, dan definisi bilingual untuk `wa`, `fi`, serta `kalla`. Ini menguji situs Chromium production, bukan aplikasi WebView Android.
 - Production deployment untuk `b41fa15` berstatus Vercel `success`. Next.js build menghasilkan 22 halaman; smoke Playwright root-source yang sama lulus 2/2 pada production.
+
+## Verifikasi data akar setelah `560aa71` (30 November 2026)
+
+- Akar ن ت ق kini memakai glos bentuk Quranic Arabic Corpus “We raised” dari نَتَقْنَا (7:171); ringkasan QBQ yang tidak cocok telah digantikan dan UI menjelaskan bahwa glos satu bentuk ini bukan definisi akar lengkap. [Sumber QAC](https://corpus.quran.com/qurandictionary.jsp?q=ntq).
+- Build Next.js berhasil membuat 22 halaman. Tes Playwright root-source lulus 3/3 pada production, termasuk sumber MAQAM yang benar dan definisi Arramooz Arab yang dibuka pada akar tanpa entri Lane. Vercel check untuk `560aa71` berstatus `success`.
