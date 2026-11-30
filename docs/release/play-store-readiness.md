@@ -378,3 +378,10 @@ Capacitor saat ini membuka situs Vercel pada origin HTTPS. Service worker menyim
 - Entry baru `مِمَّا`, `وَمِمَّا`, `عَمَّا`, dan `مَعَ` memberi gloss singkat bilingual dengan label “Catatan berbantuan AI · belum ditelaah”. Itu meningkatkan cakupan entry, tetapi tidak memenuhi klaim definisi leksikografis yang ditelaah ahli.
 - `lib/data/root-entry-quality.test.ts` kini lulus dengan 1.642/1.642 akar memiliki profil sumber dan gloss English tanpa filler; tes ini memeriksa kelengkapan kolom, bukan ketepatan filologi, lisensi, atau telaah ahli setiap entri.
 - Rilis masih tertahan oleh rule/kredensial upstream, upload signing dan version code, uji Android fisik, status serta deklarasi Play Console, dan audit lisensi sumber yang tercantum di [data coverage](data-coverage.md). Jangan unggah AAB unsigned.
+
+## Revalidasi setelah `1f2934e` (30 November 2026)
+
+- APK release dibangun ulang dengan Android SDK 36, version code `1`, version name `1.0.0`, min SDK `24`, target SDK `36`. Ukuran turun dari 18.708.041 menjadi 3.191.618 byte setelah data web tidak terpakai dikeluarkan; hash SHA-256 `6736f07b15858b94841afb35c42e149a956128e7db0d0f0438b30e18292bfffe`. Arsip berisi 0 file `assets/public/data/` dan tetap berisi `offline.html`, halaman awal, serta konfigurasi Capacitor. APK tetap unsigned.
+- Google Play mensyaratkan API 36 atau lebih tinggi untuk app baru mulai 31 Agustus 2026; target 36 memenuhi ambang saat ini. Kebijakan dapat berubah sebelum pengiriman: [Target API level requirements](https://support.google.com/googleplay/android-developer/answer/11926878?hl=en).
+- GitHub menerima commit `1f2934e`; Vercel check `success` dan halaman production mengembalikan HTTP 200. Ini memverifikasi deployment web, bukan kesiapan APK Play Store.
+- Pemeriksaan environment tidak menemukan upload keystore, password/alias signing, version code rilis, token Vercel, atau kredensial Quran Foundation; tidak ada perangkat Android tersambung. APK ini tidak boleh diunggah ke Play Console.
