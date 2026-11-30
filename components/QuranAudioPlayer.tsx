@@ -249,7 +249,7 @@ export default function QuranAudioPlayer({ audio, surahNameIndo, surahNameArabic
               <option value="normal">{t('Arab → Terjemahan Indonesia', 'Arabic → English translation')}</option>
               <option value="reverse">{t('Terjemahan Indonesia → Arab', 'English translation → Arabic')}</option>
             </select>
-          </label> : <p role="status" className="text-sm text-ink-secondary">{t('Rekaman terjemahan belum tersedia.', 'Translation recording unavailable.')}</p>}
+          </label> : <p role="status" className="text-sm text-ink-secondary">{t('Audio terjemahan manusia tidak tersedia.', 'No human translation recording.')}</p>}
           {currentTranslationUnavailable && HUMAN_TRANSLATION_AUDIO_ENABLED && <p role="status" className="mt-2 text-sm text-ink-secondary">{t('Belum ada rekaman manusia untuk ayat ini.', 'No human recording for this verse.')}</p>}
         </div>
         {settingsOpen && <div className="space-y-3 border-t border-hairline px-3 py-3">
@@ -303,7 +303,7 @@ export default function QuranAudioPlayer({ audio, surahNameIndo, surahNameArabic
             {offlineStatus === 'deleteError' && <p role="alert" className="text-sm text-red-700 dark:text-red-300">{t('Audio offline tidak dapat dihapus. Coba lagi.', 'Offline audio could not be removed. Please retry.')}</p>}
           </div>
         </div>}
-        {translationAudioUnavailable && <p role="status" className="border-t border-hairline px-3 py-2 text-sm text-ink-secondary">{t('Rekaman manusia untuk ayat ini gagal dimuat.', 'Human translation audio failed to load.')}</p>}
+        {translationAudioUnavailable && <p role="status" className="border-t border-hairline px-3 py-2 text-sm text-ink-secondary">{t('Audio terjemahan tidak tersedia untuk ayat ini.', 'No translation audio for this verse.')}</p>}
         {audio.error && <p role="alert" className="border-t border-hairline px-3 py-2 text-sm leading-relaxed text-red-700 dark:text-red-300">{audioErrorText}</p>}
       </>
       </>}

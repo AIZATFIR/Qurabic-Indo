@@ -135,7 +135,7 @@ test('production reader hides unverified Indonesian translation audio and explai
   const voiceMode = player.getByRole('combobox', { name: 'Audio terjemahan' });
   await expect(voiceMode).toHaveCount(0);
   await expect(player.getByRole('combobox', { name: 'Mode handsfree' })).toHaveCount(0);
-  await expect(player.getByRole('status').filter({ hasText: 'Rekaman terjemahan belum tersedia.' })).toBeVisible();
+  await expect(player.getByRole('status').filter({ hasText: 'Audio terjemahan manusia tidak tersedia.' })).toBeVisible();
   expect(generatedRequests).toBe(0);
 });
 
@@ -162,7 +162,7 @@ test('English handsfree hides unavailable controls and does not request translat
   await page.getByRole('button', { name: 'Handsfree', exact: true }).click();
   await expect(page.getByRole('button', { name: /Arabic → English/ })).toHaveCount(0);
   await expect(page.getByRole('button', { name: /English → Arabic/ })).toHaveCount(0);
-  await expect(page.getByRole('status').filter({ hasText: 'Translation recording unavailable.' })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: 'No human translation recording.' })).toBeVisible();
   expect(requests).toEqual([]);
 });
 
