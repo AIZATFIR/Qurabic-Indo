@@ -15,7 +15,7 @@ def hasReleaseSigning = [releaseStoreFile, releaseStorePassword, releaseKeyAlias
         .every { value -> value != null && !value.trim().isEmpty() }
 def nativeShellAssetsDir = layout.buildDirectory.dir('generated/native-shell-assets')
 
-tasks.register('prepareNativeShellAssets', Sync) {
+def prepareNativeShellAssets = tasks.register('prepareNativeShellAssets', Sync) {
     from('src/main/assets') {
         include 'capacitor.config.json'
         include 'capacitor.plugins.json'
@@ -52,7 +52,8 @@ android {
         main {
             assets {
                 // The app loads Vercel; only its local entry and connection fallback belong in the APK.
-                setSrcDirs([nativeShellAssetsDir])
+                setSrcDirs([])
+                srcDir(prepareNativeShellAssets)
             }
         }
         release {
@@ -86,12 +87,6 @@ android {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
-    }
-}
-
-tasks.configureEach { task ->
-    if (task.name != 'prepareNativeShellAssets' && task.name != 'clean') {
-        task.dependsOn(tasks.named('prepareNativeShellAssets'))
     }
 }
 
