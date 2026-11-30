@@ -12,6 +12,7 @@ import Link from 'next/link';
 import { Search, ArrowRight, BookOpen, Play, Pause, Headphones, Loader2 } from 'lucide-react';
 import QuranWordInteractive from './QuranWordInteractive';
 import { searchOfflineQuranVerses } from '@/lib/offline/quran-content-reader';
+import { searchEnglishVersesWithQuranCom } from '@/lib/api/quran-com-verse-search';
 
 interface VirtualQuranSearchResultsProps {
   query: string;
@@ -163,7 +164,7 @@ export default function VirtualQuranSearchResults({
   const [ayahSearchLoading, setAyahSearchLoading] = useState(false);
   const [ayahSearchError, setAyahSearchError] = useState(false);
   const [englishSearchNotConfigured, setEnglishSearchNotConfigured] = useState(false);
-  const [ayahSearchSource, setAyahSearchSource] = useState<'online' | 'offline'>('online');
+  const [ayahSearchSource, setAyahSearchSource] = useState<'online' | 'offline' | 'quran-com'>('online');
   const [ayahSearchHasMore, setAyahSearchHasMore] = useState(false);
   const [ayahSearchPage, setAyahSearchPage] = useState(1);
   const [ayahSearchMoreLoading, setAyahSearchMoreLoading] = useState(false);
@@ -241,6 +242,18 @@ export default function VirtualQuranSearchResults({
       setAyahSearchError(false);
       return true;
     };
+    const tryLoadQuranComResults = async () => {
+      if (language !== 'en' || controller.signal.aborted) return false;
+      const payload = await searchEnglishVersesWithQuranCom(query, 1, controller.signal);
+      if (controller.signal.aborted) return false;
+      setAyahResults(payload.results);
+      setAyahSearchHasMore(payload.hasMore);
+      setAyahSearchPage(payload.page);
+      setAyahSearchSource('quran-com');
+      setEnglishSearchNotConfigured(false);
+      setAyahSearchError(false);
+      return true;
+    };
     setAyahResults([]);
     setAyahSearchError(false);
     setEnglishSearchNotConfigured(false);
@@ -275,9 +288,12 @@ export default function VirtualQuranSearchResults({
         if (!controller.signal.aborted) {
           const offlineAvailable = await tryLoadOfflineResults();
           if (!offlineAvailable && !controller.signal.aborted) {
-            setAyahResults([]);
-            setEnglishSearchNotConfigured(englishNotConfigured);
-            setAyahSearchError(true);
+            const legacyOnlineAvailable = await tryLoadQuranComResults().catch(() => false);
+            if (!legacyOnlineAvailable && !controller.signal.aborted) {
+              setAyahResults([]);
+              setEnglishSearchNotConfigured(englishNotConfigured);
+              setAyahSearchError(true);
+            }
           }
         }
       } finally {
@@ -304,6 +320,8 @@ export default function VirtualQuranSearchResults({
         const offline = await searchOfflineQuranVerses(query, language, requestedPage);
         if (!offline) throw new Error('Offline Quran search is unavailable.');
         payload = offline;
+      } else if (ayahSearchSource === 'quran-com') {
+        payload = await searchEnglishVersesWithQuranCom(query, requestedPage, controller.signal);
       } else {
         const params = new URLSearchParams({ q: query, language, page: String(requestedPage) });
         const response = await fetch(`/api/search/ayah?${params}`, { signal: controller.signal });
@@ -398,7 +416,9 @@ export default function VirtualQuranSearchResults({
       {query && <p className="text-base leading-relaxed text-ink-secondary">{language === 'en'
         ? ayahSearchSource === 'offline'
           ? 'Offline results · Saheeh International translation saved on this device.'
-          : 'Verse search matches Arabic and Saheeh International (Quran Foundation Search API).'
+          : ayahSearchSource === 'quran-com'
+            ? 'English verse results · Saheeh International · Quran.com API v4.'
+            : 'Verse search matches Arabic and Saheeh International (Quran Foundation Search API).'
         : ayahSearchSource === 'offline'
           ? 'Hasil offline · terjemahan Kemenag RI yang tersimpan di perangkat.'
           : 'Pencarian ayat mencakup teks Arab dan terjemahan Kemenag RI.'}</p>}

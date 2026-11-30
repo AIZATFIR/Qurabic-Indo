@@ -91,6 +91,7 @@ async function fetchSaheehTranslations(matches: EnglishSearchMatch[]): Promise<M
             .replace(/&quot;/g, '"')
             .replace(/&#39;|&apos;/g, "'")
             .replace(/&nbsp;/g, ' ')
+            .replace(/\s+([.,!?;:])/g, '$1')
             .replace(/\s+/g, ' ')
             .trim());
         }
