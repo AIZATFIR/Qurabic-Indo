@@ -35,6 +35,7 @@ Status berikut diperbarui 30 November 2026 setelah commit `a834b99`, dengan peme
 ## Build Android terbaru (30 November 2026)
 
 - `:app:assembleRelease --no-daemon --max-workers=1` selesai berhasil dengan Gradle heap maksimum 1 GiB dan satu worker; task `lintVitalRelease` juga lulus. Ini membuktikan APK release dapat dikemas, bukan siap diunggah.
+- Paket Android hanya membawa shell lokal Capacitor dan halaman fallback offline. Build setelah pembatasan aset berukuran 3.191.618 byte; arsip APK memuat 0 file `assets/public/data/` (sebelumnya 1.644), serta tetap memuat `offline.html`, halaman awal, dan konfigurasi/plugin Capacitor. Dataset tetap disajikan oleh web production, bukan diunduh di dalam APK.
 - APK hasil build tidak bertanda tangan dan tidak lolos `apksigner verify`. Jangan distribusikan sebagai build rilis. AAB lama juga tetap unsigned; build Play Store tetap terkunci sampai pemilik mengatur upload keystore aman dan version code baru.
 - Tidak ada Android fisik/emulator untuk uji instalasi, audio, safe-area, atau alur offline. Content Sync production masih HTTP 503, sehingga unduhan paket Quran penuh belum dapat dibuktikan.
 
