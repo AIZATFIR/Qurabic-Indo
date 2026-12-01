@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 test('offline Quran Foundation packs keep word meanings available in the reader', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('qurabic_language', 'en'));
   await page.goto('/baca?surah=1&ayah=1', { waitUntil: 'domcontentloaded' });
-  await expect(page.getByRole('button', { name: 'Mode Tadabbur Kata Interaktif' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Explore words' })).toBeVisible();
 
   await page.evaluate(async () => {
     const request = indexedDB.open('qurabic-quran-content', 4);
