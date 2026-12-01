@@ -10,7 +10,8 @@ const SYNC_STORE = 'sync-state';
 const PACKAGE_STORE = 'offline-package';
 let databasePromise: Promise<IDBDatabase> | undefined;
 
-export type ContentResourceGroup = 'quran_core' | 'translations' | 'recitations';
+export type ContentResourceGroup = 'quran_core' | 'translations' | 'recitations' | 'tanzil_text' | 'quranenc_translations';
+export type OfflineQuranProvider = 'quran-foundation' | 'tanzil-quranenc';
 
 export interface StoredContentRow {
   resourceGroup: ContentResourceGroup;
@@ -30,9 +31,15 @@ export interface ContentSyncCheckpoint {
 
 export interface OfflineQuranPackage {
   id: 'quran-content';
+  provider?: OfflineQuranProvider;
   resourcesFilter: string;
   savedAt: string;
   lastSuccessfulSyncAt: string;
+  sources?: {
+    arabic?: { name: string; version: string; copyright: string; sourceFileSha256: string; url: string };
+    indonesian?: { name: string; key: string; description: string; version: string; lastUpdate: number; sourceFileSha256: string; termsUrl: string; url: string };
+    english?: { name: string; key: string; description: string; version: string; lastUpdate: number; sourceFileSha256: string; termsUrl: string; url: string };
+  };
   /** False while a multi-resource sync has changed rows but has not committed its token. */
   isConsistent?: boolean;
 }
@@ -395,7 +402,7 @@ export async function getContentRowsForChapter(
 
 export async function getConsistentOfflineChapterRows(
   chapterId: number,
-  translationResourceId: 20 | 33,
+  language: 'id' | 'en',
 ): Promise<{
   packageState: OfflineQuranPackage | undefined;
   coreRows: StoredContentRow[];
@@ -412,25 +419,33 @@ export async function getConsistentOfflineChapterRows(
     chapterId,
   ]);
   const coreRequest = content.index('by-chapter').getAll(range('quran_core', 1));
-  const translationRequest = content.index('by-chapter').getAll(range('translations', translationResourceId));
+  const licensedCoreRequest = content.index('by-chapter').getAll(range('tanzil_text', 1));
+  const translationRequest = content.index('by-chapter').getAll(range('translations', language === 'en' ? 20 : 33));
+  const licensedTranslationRequest = content.index('by-chapter').getAll(range('quranenc_translations', language === 'en' ? 2 : 1));
   let packageState: unknown;
   let coreRows: unknown;
+  let licensedCoreRows: unknown;
   let translationRows: unknown;
+  let licensedTranslationRows: unknown;
   try {
-    [packageState, coreRows, translationRows] = await Promise.all([
+    [packageState, coreRows, licensedCoreRows, translationRows, licensedTranslationRows] = await Promise.all([
       readRequest(packageRequest),
       readRequest(coreRequest),
+      readRequest(licensedCoreRequest),
       readRequest(translationRequest),
+      readRequest(licensedTranslationRequest),
     ]);
   } catch (error) {
     await complete.catch(() => undefined);
     throw error;
   }
   await complete;
+  const savedPackage = packageState as OfflineQuranPackage | undefined;
+  const usesLicensedSources = savedPackage?.provider === 'tanzil-quranenc';
   return {
-    packageState: packageState as OfflineQuranPackage | undefined,
-    coreRows: coreRows as StoredContentRow[],
-    translationRows: translationRows as StoredContentRow[],
+    packageState: savedPackage,
+    coreRows: (usesLicensedSources ? licensedCoreRows : coreRows) as StoredContentRow[],
+    translationRows: (usesLicensedSources ? licensedTranslationRows : translationRows) as StoredContentRow[],
   };
 }
 
@@ -449,6 +464,28 @@ export async function completeOfflineQuranSync(
   const complete = transactionComplete(transaction);
   transaction.objectStore(SYNC_STORE).put(checkpoint);
   transaction.objectStore(PACKAGE_STORE).put(packageState);
+  await complete;
+}
+
+export async function completeLicensedOfflineQuranPack(packageState: OfflineQuranPackage): Promise<void> {
+  const database = await openDatabase();
+  const transaction = database.transaction(PACKAGE_STORE, 'readwrite');
+  const complete = transactionComplete(transaction);
+  transaction.objectStore(PACKAGE_STORE).put(packageState);
+  await complete;
+}
+
+export async function markOfflineQuranPackInconsistent(): Promise<void> {
+  const database = await openDatabase();
+  const transaction = database.transaction(PACKAGE_STORE, 'readwrite');
+  const complete = transactionComplete(transaction);
+  const store = transaction.objectStore(PACKAGE_STORE);
+  const request = store.get('quran-content');
+  request.onsuccess = () => {
+    const packageState = request.result as OfflineQuranPackage | undefined;
+    if (packageState) store.put({ ...packageState, isConsistent: false });
+  };
+  request.onerror = () => transaction.abort();
   await complete;
 }
 
@@ -482,6 +519,9 @@ export async function deleteOfflineQuranPackage(): Promise<void> {
     ['translations', 20],
     ['translations', 33],
     ['recitations', 7],
+    ['tanzil_text', 1],
+    ['quranenc_translations', 1],
+    ['quranenc_translations', 2],
   ];
   for (const [resourceGroup, resourceId] of resources) {
     const request = contentIndex.openCursor(IDBKeyRange.only([resourceGroup, resourceId]));

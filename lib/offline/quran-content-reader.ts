@@ -26,10 +26,7 @@ export async function getOfflineQuranVerseTranslation(
   const savedPackage = await getOfflineQuranPackage();
   if (!savedPackage || savedPackage.isConsistent === false) return null;
 
-  const { packageState, translationRows } = await getConsistentOfflineChapterRows(
-    surahNumber,
-    language === 'en' ? 20 : 33,
-  );
+  const { packageState, translationRows } = await getConsistentOfflineChapterRows(surahNumber, language);
   if (!packageState || packageState.isConsistent === false) return null;
   const verseKey = `${surahNumber}:${ayahNumber}`;
   const row = translationRows.find((item) => stringField(item.data, 'verse_key') === verseKey);
@@ -43,10 +40,7 @@ export async function getOfflineQuranSurah(
   language: 'id' | 'en',
 ): Promise<FullAyahWBW[] | null> {
   if (typeof indexedDB === 'undefined') return null;
-  const { packageState, coreRows, translationRows } = await getConsistentOfflineChapterRows(
-    surahNumber,
-    language === 'en' ? 20 : 33,
-  );
+  const { packageState, coreRows, translationRows } = await getConsistentOfflineChapterRows(surahNumber, language);
   if (!packageState) return null;
   if (packageState.isConsistent === false) {
     throw new Error('The saved Quran pack needs a completed sync before offline reading.');
@@ -131,18 +125,18 @@ export async function searchOfflineQuranVerses(
 } | null> {
   if (typeof indexedDB === 'undefined') return null;
   const packageState = await getOfflineQuranPackage();
-  const translationResourceId = language === 'en' ? 20 : 33;
-  const requiredResources = packageState?.resourcesFilter.split(';') || [];
-  const savedTranslationIds = new Set(
-    (requiredResources.find((resource) => resource.startsWith('translations:'))?.split(':')[1] || '')
-      .split(',')
-      .filter(Boolean),
-  );
-  if (!packageState || packageState.isConsistent === false
-    || !savedTranslationIds.has(String(translationResourceId))
-    || !requiredResources.includes('quran_core:1')) return null;
+  if (!packageState || packageState.isConsistent === false) return null;
+  const isLicensedPack = packageState.provider === 'tanzil-quranenc';
+  const translationResourceId = isLicensedPack ? (language === 'en' ? 2 : 1) : (language === 'en' ? 20 : 33);
+  const requiredResources = new Set(packageState.resourcesFilter.split(';'));
+  const translationResource = isLicensedPack ? 'quranenc_translations' : 'translations';
+  const coreResource = isLicensedPack ? 'tanzil_text:1' : 'quran_core:1';
+  if (!requiredResources.has(coreResource)
+    || !(isLicensedPack
+      ? requiredResources.has('quranenc_translations:1,2')
+      : requiredResources.has('translations:20,33'))) return null;
 
-  const translationRows = await getContentRowsForResource('translations', translationResourceId);
+  const translationRows = await getContentRowsForResource(translationResource, translationResourceId);
   const pageData = searchOfflineTranslationRows(translationRows, query, page, pageSize);
   if (!pageData) return null;
 
@@ -152,7 +146,7 @@ export async function searchOfflineQuranVerses(
     const batch = chapters.slice(index, index + 4);
     const chapterRows = await Promise.all(batch.map(async (surahNumber) => {
       const meta = SURAH_LIST[surahNumber - 1];
-      const rows = await getContentRowsForChapter('quran_core', 1, surahNumber);
+      const rows = await getContentRowsForChapter(isLicensedPack ? 'tanzil_text' : 'quran_core', 1, surahNumber);
       const verses = rows.filter((row) => row.recordType === 'verse');
       if (!meta || verses.length !== meta.ayahsCount) return null;
       return verses;

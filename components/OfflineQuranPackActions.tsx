@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Check, Download, Loader2, RefreshCw, Trash2, X } from 'lucide-react';
 import { useLanguage } from '@/lib/context/LanguageContext';
 import { syncOfflineQuranContent, withOfflineQuranLock } from '@/lib/offline/quran-content-sync';
+import { syncLicensedOfflineQuranPack } from '@/lib/offline/licensed-quran-pack';
 import type { OfflineSyncProgress } from '@/lib/offline/quran-content-sync';
 import { deleteOfflineQuranPackage, getOfflineQuranPackage } from '@/lib/offline/quran-content-store';
 import type { OfflineQuranPackage } from '@/lib/offline/quran-content-store';
@@ -48,6 +49,9 @@ function syncErrorMessage(
   const message = error instanceof Error ? error.message : '';
   if (message.includes('not configured')) {
     return t('Sinkronisasi offline belum diaktifkan pada server aplikasi.', 'Offline sync is not enabled on the app server.');
+  }
+  if (message.includes('server rate protection')) {
+    return t('Unduhan diblokir sampai pelindung laju server disetel.', 'Downloads are blocked until server rate protection is configured.');
   }
   if (message.includes('rate limited')) {
     return t('Server sedang membatasi unduhan. Coba lagi sebentar.', 'The server is limiting downloads. Please try again shortly.');
@@ -117,7 +121,9 @@ export default function OfflineQuranPackActions() {
     try {
       savedPackage = await getOfflineQuranPackage();
       if (!savedPackage || controller.signal.aborted) return;
-      const result = await syncOfflineQuranContent(false, setProgress, controller.signal);
+      const result = savedPackage.provider === 'tanzil-quranenc'
+        ? await syncLicensedOfflineQuranPack(setProgress, controller.signal, false)
+        : await syncOfflineQuranContent(false, setProgress, controller.signal);
       if (result.status === 'updated') {
         setNotice(t('Paket offline diperbarui.', 'Offline pack updated.'));
       }
@@ -173,12 +179,21 @@ export default function OfflineQuranPackActions() {
       } catch {
         persistentStorage = false;
       }
-      await syncOfflineQuranContent(true, setProgress, controller.signal);
+      let usedLicensedSources = false;
+      try {
+        await syncOfflineQuranContent(true, setProgress, controller.signal);
+      } catch (syncError) {
+        if (controller.signal.aborted || !(syncError instanceof Error) || !syncError.message.includes('not configured')) throw syncError;
+        usedLicensedSources = true;
+        await withOfflineQuranLock(() => syncLicensedOfflineQuranPack(setProgress, controller.signal));
+      }
       await refreshPackageState();
       await refreshReaderShellState();
-      setNotice(persistentStorage
-        ? t('Teks Al-Qur’an dan dua terjemahan sudah tersimpan di perangkat.', 'Quran text and both translations are saved on this device.')
-        : t('Teks dan terjemahan tersimpan di perangkat. Sistem dapat mengelola ulang penyimpanan saat ruang sangat terbatas.', 'Text and translations are saved on this device. The system may reclaim storage when space is critically low.'));
+      setNotice(usedLicensedSources
+        ? t('Teks dan terjemahan lengkap tersimpan. Sumber: Tanzil 1.1, Kemenag 1.0.1, Saheeh International 1.1.2. Audio dan bedah kata perlu diunduh atau koneksi terpisah.', 'The complete text and translations are saved. Sources: Tanzil 1.1, Kemenag 1.0.1, Saheeh International 1.1.2. Audio and word study need a separate download or connection.')
+        : persistentStorage
+          ? t('Teks Al-Qur’an dan dua terjemahan sudah tersimpan di perangkat.', 'Quran text and both translations are saved on this device.')
+          : t('Teks dan terjemahan tersimpan di perangkat. Sistem dapat mengelola ulang penyimpanan saat ruang sangat terbatas.', 'Text and translations are saved on this device. The system may reclaim storage when space is critically low.'));
     } catch (caught) {
       if (controller.signal.aborted) {
         setNotice(offlinePackage
@@ -216,6 +231,8 @@ export default function OfflineQuranPackActions() {
     : progress?.phase === 'snapshot'
     ? progress.resourceGroup === 'quran_core'
       ? t('Menyimpan teks Al-Qur’an…', 'Saving Quran text…')
+      : progress.resourceGroup?.startsWith('tanzil_text')
+        ? t('Menyimpan teks Arab…', 'Saving Arabic text…')
       : progress.resourceGroup === 'recitations'
         ? t('Menyelaraskan audio qari…', 'Syncing recitation audio…')
         : t('Menyimpan terjemahan…', 'Saving translations…')
@@ -238,11 +255,30 @@ export default function OfflineQuranPackActions() {
         </p>
         <p className="mt-1 text-xs text-ink-mute">
           {t('Sumber: ', 'Sources: ')}
-          <a href="https://api-docs.quran.com/docs/tutorials/content-sync/getting-started/" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink-primary">
-            Quran Foundation Content Sync
-          </a>
-          {' · Kemenag RI · Saheeh International'}
+          {offlinePackage?.provider === 'tanzil-quranenc' ? (
+            <>
+              <a href={offlinePackage.sources?.arabic?.url || 'https://tanzil.net/docs/Text_License'} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink-primary">Tanzil {offlinePackage.sources?.arabic?.version || '1.1'}</a>
+              {' · '}
+              <a href={offlinePackage.sources?.indonesian?.url || 'https://quranenc.com/id/browse/indonesian_affairs'} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink-primary">Kemenag RI {offlinePackage.sources?.indonesian?.version || ''}</a>
+              {' · '}
+              <a href={offlinePackage.sources?.english?.url || 'https://quranenc.com/en/browse/english_saheeh'} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink-primary">Saheeh International {offlinePackage.sources?.english?.version || ''}</a>
+            </>
+          ) : (
+            <>
+              <a href="https://api-docs.quran.com/docs/tutorials/content-sync/getting-started/" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink-primary">Quran Foundation Content Sync</a>
+              {' · Kemenag RI · Saheeh International'}
+            </>
+          )}
         </p>
+        {offlinePackage?.provider === 'tanzil-quranenc' && (
+          <p className="mt-1 text-xs text-ink-mute">
+            {offlinePackage.sources?.arabic?.copyright || 'Tanzil Project · CC BY 3.0'}
+            {' · '}
+            <a href={offlinePackage.sources?.indonesian?.termsUrl || 'https://quranenc.com/en/home/about/conditions'} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink-primary">
+              {t('Ketentuan QuranEnc', 'QuranEnc terms')}
+            </a>
+          </p>
+        )}
       </div>
 
       {checking ? (

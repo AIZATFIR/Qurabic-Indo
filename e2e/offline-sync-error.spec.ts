@@ -1,7 +1,12 @@
 import { expect, test } from '@playwright/test';
 
 test('offline download explains when server setup prevents syncing', async ({ page }) => {
+  let licensedFallbackRequests = 0;
   await page.addInitScript(() => localStorage.setItem('qurabic_language', 'en'));
+  await page.route('**/data/offline/manifest.json', (route) => {
+    licensedFallbackRequests += 1;
+    return route.continue();
+  });
   await page.route('**/api/content-sync', (route) => route.fulfill({
     status: 503,
     json: {
@@ -14,8 +19,8 @@ test('offline download explains when server setup prevents syncing', async ({ pa
   await page.getByRole('button', { name: 'Save all surahs' }).click();
 
   const syncAlert = page.locator('p[role="alert"]');
-  await expect(syncAlert).toContainText('Offline sync is not enabled on the app server.');
-  await expect(syncAlert).not.toContainText('The pack could not be downloaded.');
+  await expect(syncAlert).toContainText('Downloads are blocked until server rate protection is configured.');
+  await expect.poll(() => licensedFallbackRequests).toBe(0);
 });
 
 test('offline download retries a temporary rate limit before reporting the final response', async ({ page }) => {
@@ -35,7 +40,7 @@ test('offline download retries a temporary rate limit before reporting the final
   await page.getByRole('button', { name: 'Simpan semua surah' }).click();
 
   await expect.poll(() => attempts).toBe(2);
-  await expect(page.locator('p[role="alert"]')).toContainText('Sinkronisasi offline belum diaktifkan');
+  await expect(page.locator('p[role="alert"]')).toContainText('Unduhan diblokir sampai pelindung laju server disetel');
 });
 
 test('offline download explains when it is waiting to retry a rate limit', async ({ page }) => {

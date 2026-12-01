@@ -136,8 +136,11 @@ async function requestContentSync(
     const code = data && typeof data === 'object' && 'code' in data && typeof data.code === 'string'
       ? data.code
       : '';
-    if (code === 'EDGE_RATE_LIMIT_REQUIRED') {
+    if (code === 'content_sync_unavailable') {
       throw new Error('Offline sync is not configured.');
+    }
+    if (code === 'EDGE_RATE_LIMIT_REQUIRED') {
+      throw new Error('Offline sync is blocked because server rate protection is missing.');
     }
     const message = data && typeof data === 'object' && 'error' in data && typeof data.error === 'string'
       ? data.error
