@@ -1,6 +1,46 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('Word Study (Qurabic Indo) Polish & Visual Regression', () => {
+  for (const scenario of [
+    { name: 'Indonesian', language: 'id', fallback: 'Dari / Sebagian dari / Termasuk (Permulaan Titik Tolak)', live: 'dari', source: 'Quran.com · Indonesia' },
+    { name: 'English', language: 'en', fallback: 'from / among', live: 'from', source: 'Quran.com · English' },
+  ] as const) {
+    test(`keeps the local ${scenario.name} particle meaning visible while the Quran.com gloss is loading`, async ({ page }) => {
+      if (scenario.language === 'en') {
+        await page.addInitScript(() => localStorage.setItem('qurabic_language', 'en'));
+      }
+      let releaseResponse = () => {};
+      let markRequestStarted = () => {};
+      const responseGate = new Promise<void>((resolve) => { releaseResponse = resolve; });
+      const requestStarted = new Promise<void>((resolve) => { markRequestStarted = resolve; });
+
+      await page.route('**/api/word-glosses**', async (route) => {
+        markRequestStarted();
+        await responseGate;
+        const locations = new URL(route.request().url()).searchParams.get('locations')?.split(',').filter(Boolean) || [];
+        await route.fulfill({
+          status: 200,
+          json: {
+            meanings: Object.fromEntries(locations.map((location) => [location, scenario.live])),
+            sources: Object.fromEntries(locations.map((location) => [location, 'quran-com-wbw'])),
+            language: scenario.language,
+          },
+        });
+      });
+
+      await page.goto('/kata/%D9%85%D9%90%D9%86%D9%92?location=2%3A4%3A8', { waitUntil: 'domcontentloaded' });
+      await requestStarted;
+      const meaningCard = page.getByText(/Makna Kata|Word meaning/, { exact: true }).locator('xpath=../..');
+      try {
+        await expect(meaningCard.locator('p').first()).toHaveText(scenario.fallback);
+      } finally {
+        releaseResponse();
+      }
+      await expect(meaningCard.locator('p').first()).toHaveText(scenario.live);
+      await expect(meaningCard.getByText(scenario.source, { exact: true })).toBeVisible();
+    });
+  }
+
   test('rootless waw exposes the sourced Lane conjunction entry', async ({ page }) => {
     await page.goto('/kata/%D9%88%D9%8E', { waitUntil: 'domcontentloaded' });
     const lane = page.locator('#lane-heading');

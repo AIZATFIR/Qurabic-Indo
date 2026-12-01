@@ -252,9 +252,15 @@ export default function WordStudy({ study, onClose, isModalMode = false }: WordS
 
   const livePrimaryMeaning = liveWordGlosses[primaryLocation];
   const livePrimarySource = liveWordGlossSources[primaryLocation];
-  const displayPrimary = livePrimaryMeaning || (wordGlossLoading
+  const localPrimaryMeaning = language === 'en'
+    ? primaryMeaning.textEnglish || 'Word translation unavailable'
+    : primaryMeaning.text;
+  const hasLocalPrimaryMeaning = language === 'en'
+    ? Boolean(primaryMeaning.textEnglish)
+    : primaryMeaning.text !== 'Makna kata belum tersedia';
+  const displayPrimary = livePrimaryMeaning || (wordGlossLoading && !hasLocalPrimaryMeaning
     ? t('Memuat makna kata…', 'Loading word meaning…')
-    : language === 'en' ? (primaryMeaning.textEnglish || 'Word translation unavailable') : primaryMeaning.text);
+    : localPrimaryMeaning);
   const displaySourceBadge = livePrimaryMeaning
     ? livePrimarySource === 'maqam-english-gloss'
       ? language === 'en' ? 'MAQAM · English stem gloss' : 'MAQAM · glos bentuk dasar (Inggris)'
