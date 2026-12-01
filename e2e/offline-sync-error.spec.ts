@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 
-test('offline download explains when server setup prevents syncing', async ({ page }) => {
+test('manual offline download uses verified static sources when the Quran sync rate gate is unavailable', async ({ page }) => {
+  test.setTimeout(120_000);
   let licensedFallbackRequests = 0;
   await page.addInitScript(() => localStorage.setItem('qurabic_language', 'en'));
   await page.route('**/data/offline/manifest.json', (route) => {
@@ -15,32 +16,26 @@ test('offline download explains when server setup prevents syncing', async ({ pa
     },
   }));
   await page.goto('/baca?surah=18', { waitUntil: 'domcontentloaded' });
-  await page.getByRole('button', { name: 'Reading settings' }).click();
-  await page.getByRole('button', { name: 'Save all surahs' }).click();
+  await page.getByRole('button', { name: /Pengaturan Tampilan|Reading settings/ }).click();
+  await page.getByRole('button', { name: /Simpan semua surah|Save all surahs/ }).click();
 
-  const syncAlert = page.locator('p[role="alert"]');
-  await expect(syncAlert).toContainText('Downloads are blocked until server rate protection is configured.');
-  await expect.poll(() => licensedFallbackRequests).toBe(0);
+  await expect.poll(() => licensedFallbackRequests, { timeout: 10_000 }).toBe(1);
+  const savedNotice = page.getByRole('status').filter({ hasText: /Teks dan terjemahan lengkap tersimpan\.|The complete text and translations are saved\./ });
+  await expect(savedNotice).toBeVisible({ timeout: 90_000 });
 });
 
-test('offline download retries a temporary rate limit before reporting the final response', async ({ page }) => {
+test('offline download retries rate limits before reporting when the source stays limited', async ({ page }) => {
   let attempts = 0;
   await page.route('**/api/content-sync', (route) => {
     attempts += 1;
-    if (attempts === 1) {
-      return route.fulfill({ status: 429, headers: { 'Retry-After': '0' }, json: { error: 'Rate limited.' } });
-    }
-    return route.fulfill({
-      status: 503,
-      json: { error: 'Offline sync is not enabled.', code: 'EDGE_RATE_LIMIT_REQUIRED' },
-    });
+    return route.fulfill({ status: 429, headers: { 'Retry-After': '0' }, json: { error: 'Rate limited.' } });
   });
   await page.goto('/baca?surah=18', { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'Pengaturan Tampilan' }).click();
   await page.getByRole('button', { name: 'Simpan semua surah' }).click();
 
-  await expect.poll(() => attempts).toBe(2);
-  await expect(page.locator('p[role="alert"]')).toContainText('Unduhan diblokir sampai pelindung laju server disetel');
+  await expect.poll(() => attempts).toBe(3);
+  await expect(page.locator('p[role="alert"]')).toContainText('Server sedang membatasi unduhan');
 });
 
 test('offline download explains when it is waiting to retry a rate limit', async ({ page }) => {

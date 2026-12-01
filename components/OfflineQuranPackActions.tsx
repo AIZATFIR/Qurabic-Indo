@@ -183,7 +183,9 @@ export default function OfflineQuranPackActions() {
       try {
         await syncOfflineQuranContent(true, setProgress, controller.signal);
       } catch (syncError) {
-        if (controller.signal.aborted || !(syncError instanceof Error) || !syncError.message.includes('not configured')) throw syncError;
+        const safeStaticFallback = syncError instanceof Error
+          && (syncError.message.includes('not configured') || syncError.message.includes('server rate protection'));
+        if (controller.signal.aborted || !safeStaticFallback) throw syncError;
         usedLicensedSources = true;
         await withOfflineQuranLock(() => syncLicensedOfflineQuranPack(setProgress, controller.signal));
       }
