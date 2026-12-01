@@ -17,6 +17,13 @@ Status berikut diperbarui 30 November 2026 setelah commit `3e97711`. Perubahan k
 - Playwright Chromium langsung pada production lulus 2/2 dengan respons katalog 503 dan respons katalog sukses tiruan. Saat qari selain Al-Afasy dipilih, tombol unduh offline nonaktif; saat Al-Afasy dipilih, tombolnya aktif. Audio dalam tes memakai media mock, jadi ini tidak membuktikan playback suara nyata atau perangkat Android.
 - Build production Next.js dan `tsc --noEmit` lulus. API katalog masih memerlukan konfigurasi production; ketersediaan 13 qari statis tidak mengatasi Content Sync, signing, perangkat, hak sumber, atau pemeriksaan Play Console yang masih menjadi release hold.
 
+## Kandidat AAB bertanda tangan (1 Desember 2026)
+
+- File signing upload lokal ditemukan di `/home/aizatfir/.local/share/qurabic-android-upload/release.env` dengan izin `600`; nilainya tidak masuk repository. `:app:bundleRelease --rerun-tasks --no-daemon --max-workers=1 -Dorg.gradle.jvmargs=-Xmx1024m` berhasil menghasilkan AAB bertanda tangan, 3.086.653 byte, SHA-256 `62c0fbc104af73eb570b8f3d0f776d35049923b7f318d5432e7c43017a77174b`.
+- `jarsigner -verify` lulus dan fingerprint sertifikat pada AAB cocok dengan upload keystore lokal. `bundletool 1.18.3` dari rilis resmi Google (`a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29`) memvalidasi bundle. Manifest menyatakan `com.qurabic.indo`, version `1.0.0` / code `1`, min SDK `24`, target SDK `36`, dan tidak memuat izin AD_ID.
+- AAB tidak menyertakan data Qur’an lokal (`0` file `assets/public/data/`) dan konfigurasi Capacitor tetap membuka situs production. Jadi bundle ini bertanda tangan dan valid secara struktur, tetapi belum membuktikan mode offline aplikasi. Kode versi `1` serta sertifikat upload belum dicocokkan dengan Play Console; jangan unggah sebelum dipastikan cocok dan belum pernah dipakai. Tidak ada perangkat Android yang terhubung untuk uji instalasi/playback/offline.
+- Google menyatakan aplikasi baru dan update yang dikirim sejak 31 Agustus 2026 harus menargetkan API 36 atau lebih tinggi; bundle ini memenuhi target tersebut. [Persyaratan target API Google Play](https://support.google.com/googleplay/android-developer/answer/11926878?hl=en-en) · [Pengujian AAB resmi Android](https://developer.android.com/guide/app-bundle/test).
+
 ## Revalidasi lokal (1 Desember 2026)
 
 - Playwright pada production mereproduksi peringatan palsu bahwa shell pembaca belum tersimpan, walaupun service worker sudah menyimpan halaman `/baca` beserta aset statisnya. Penyebabnya pemeriksaan UI mencari cache `qurabic-reader-shell-v1`, sedangkan service worker aktif memakai versi `v2`.
