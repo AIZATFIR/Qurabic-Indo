@@ -2,15 +2,16 @@
 
 Riwayat audit lama di bawah mencatat tanggal dan commit masing-masing. Lihat bagian status production terkini sebelum mengambil keputusan rilis. Ini bukan pernyataan bahwa aplikasi sudah siap dipublikasikan.
 
-## Status terkini (1 Desember 2026, commit `1963848`)
+## Status terkini (1 Desember 2026, commit `3cfe0cf`)
 
-- Commit `1963848` sudah berada di `origin/main`; deployment Vercel untuk commit aplikasi `a7269ef` dan dokumentasi `1963848` berstatus `success`. Production menyajikan `/data/offline/manifest.json` dengan hash sumber Tanzil v1.1, Kemenag v1.0.1, dan Saheeh International v1.1.2.
-- Playwright Chromium terhadap production lulus 7/7: paket lengkap mencakup 6.236 teks Arab, 6.236 terjemahan Kemenag, dan 6.236 terjemahan Saheeh; ayat dapat dibaca offline dalam Indonesian dan English. Error edge tidak memulai fallback. Ini uji browser, bukan uji Android.
-- Audio web tetap memuat 13 qari bawaan saat katalog gagal, dan menggabungkannya dengan katalog resmi saat tersedia. Playwright production pada giliran ini lulus 1/1 untuk daftar gabungan 14 qari; pemutaran media di tes memakai mock. Unduhan offline Android tetap khusus Mishary Rashid Al-Afasy.
-- Satu probe POST aman yang tidak memanggil upstream Quran Foundation menerima HTTP 503 `EDGE_RATE_LIMIT_REQUIRED`. Rule rate limit Vercel belum siap; jalur unduh konten berhenti di sana dan kini tidak melewati pengaman itu dengan fallback. Kredensial Quran Foundation belum teruji karena request ditolak di edge.
-- Build Next.js lokal, `tsc --noEmit`, 43 berkas unit test, dan 7 tes Playwright production lulus. Peringatan lint lama `VideoCard.tsx` tentang elemen `<img>` tetap ada.
+- Commit `3cfe0cf` sudah berada di `origin/main` dan deployment Vercel berstatus `success`. Production menyajikan `/data/offline/manifest.json` dengan hash sumber Tanzil v1.1, Kemenag v1.0.1, dan Saheeh International v1.1.2.
+- Pada commit `a7269ef`, Playwright Chromium terhadap production lulus 7/7: paket lengkap mencakup 6.236 teks Arab, 6.236 terjemahan Kemenag, dan 6.236 terjemahan Saheeh; ayat dapat dibaca offline dalam Indonesian dan English. Ini uji browser, bukan uji Android; perilaku gate unduhan manual diperbarui dan diperiksa pada commit `3cfe0cf` di bawah.
+- Playwright production lulus 1/1 untuk unduhan manual saat Content Sync menjawab `EDGE_RATE_LIMIT_REQUIRED`: app mengambil snapshot statis berlisensi yang hash-nya diverifikasi, menyimpan teks dan kedua terjemahan, lalu membuka ayat dalam mode offline. Jalur ini tidak menghubungi upstream Quran Foundation; pembaruan otomatis tetap tertahan oleh gate.
+- Audio web tetap memuat 13 qari bawaan saat katalog gagal, dan menggabungkannya dengan katalog resmi saat tersedia. Playwright production pada deploy ini lulus 1/1 untuk daftar gabungan 14 qari; pemutaran media di tes memakai mock. Unduhan tilawah Android tetap khusus Mishary Rashid Al-Afasy, tetapi belum dapat diuji karena metadata QF masih tertahan gate.
+- Rule rate limit Vercel belum siap. API Quran Foundation tetap gagal tertutup dengan HTTP 503 `EDGE_RATE_LIMIT_REQUIRED`; kredensialnya belum teruji karena request ditolak di edge. Pencarian ayat English melalui endpoint itu juga masih tertahan.
+- Build Next.js lokal, `tsc --noEmit`, ESLint pada file yang berubah, serta 3/3 tes Playwright lokal untuk unduh dan retry lulus. Build mencetak satu warning lama `VideoCard.tsx` tentang elemen `<img>`. Production Playwright juga lulus untuk unduhan teks offline (1/1) dan daftar qari web (1/1).
 - AAB bertanda tangan dibangun ulang dari konfigurasi lokal sebagai `com.qurabic.indo`, version name `1.0.2`, version code `3`, target SDK 36; ukuran 3.086.666 byte, SHA-256 `8ba5b9c2cdee86dd3992dcd823c243d0735e3d195ade1c8e9af97967fb6e113d`. `jarsigner` dan `bundletool 1.18.3 validate` lulus; sidik jari sertifikat sama dengan upload key lokal. Ini kandidat lokal, belum dikonfirmasi terhadap versi di Play Console.
-- Play Console dan perangkat Android masih belum tersedia untuk verifikasi version code, instalasi, baca, audio nyata, safe area, dan offline native. Rule rate limit Quran Foundation juga belum siap. AAB tidak memuat snapshot Quran; paket data diunduh setelah aplikasi membuka reader online. Belum layak dinyatakan siap diunggah.
+- Play Console dan perangkat Android masih belum tersedia untuk verifikasi version code, instalasi, baca, audio nyata, safe area, unduh tilawah, dan offline native. AAB tidak memuat snapshot Quran; paket teks diunduh setelah aplikasi membuka reader online. Belum layak dinyatakan siap diunggah.
 
 ## Status production sebelum offline pack (1 Desember 2026, commit `d5f168b`)
 
