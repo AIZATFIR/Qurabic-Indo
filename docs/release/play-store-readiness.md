@@ -2,7 +2,7 @@
 
 Riwayat audit lama di bawah mencatat tanggal dan commit masing-masing. Lihat bagian status production terkini sebelum mengambil keputusan rilis. Ini bukan pernyataan bahwa aplikasi sudah siap dipublikasikan.
 
-## Status terkini (1 Desember 2026, commit `3cfe0cf`)
+## Status terkini (1 Desember 2026, app commit `3cfe0cf`)
 
 - Commit `3cfe0cf` sudah berada di `origin/main` dan deployment Vercel berstatus `success`. Production menyajikan `/data/offline/manifest.json` dengan hash sumber Tanzil v1.1, Kemenag v1.0.1, dan Saheeh International v1.1.2.
 - Pada commit `a7269ef`, Playwright Chromium terhadap production lulus 7/7: paket lengkap mencakup 6.236 teks Arab, 6.236 terjemahan Kemenag, dan 6.236 terjemahan Saheeh; ayat dapat dibaca offline dalam Indonesian dan English. Ini uji browser, bukan uji Android; perilaku gate unduhan manual diperbarui dan diperiksa pada commit `3cfe0cf` di bawah.
@@ -11,6 +11,8 @@ Riwayat audit lama di bawah mencatat tanggal dan commit masing-masing. Lihat bag
 - Rule rate limit Vercel belum siap. API Quran Foundation tetap gagal tertutup dengan HTTP 503 `EDGE_RATE_LIMIT_REQUIRED`; kredensialnya belum teruji karena request ditolak di edge. Pencarian ayat English melalui endpoint itu juga masih tertahan.
 - Build Next.js lokal, `tsc --noEmit`, ESLint pada file yang berubah, serta 3/3 tes Playwright lokal untuk unduh dan retry lulus. Build mencetak satu warning lama `VideoCard.tsx` tentang elemen `<img>`. Production Playwright juga lulus untuk unduhan teks offline (1/1) dan daftar qari web (1/1).
 - AAB bertanda tangan dibangun ulang dari konfigurasi lokal sebagai `com.qurabic.indo`, version name `1.0.2`, version code `3`, target SDK 36; ukuran 3.086.666 byte, SHA-256 `8ba5b9c2cdee86dd3992dcd823c243d0735e3d195ade1c8e9af97967fb6e113d`. `jarsigner` dan `bundletool 1.18.3 validate` lulus; sidik jari sertifikat sama dengan upload key lokal. Ini kandidat lokal, belum dikonfirmasi terhadap versi di Play Console.
+- APK uji release yang dibangun dari versi yang sama juga `com.qurabic.indo` 1.0.2/code 3; ukurannya 3.199.810 byte, SHA-256 `2e74b7b71142be4e54662750f203705dd25d5ec49dc70b14cad34b3fef1ae2e3`. `apksigner verify` lulus, fingerprint cocok dengan AAB, dan permission manifest hanya internet, status jaringan, wake lock, serta receiver internal; tidak ada AD_ID. APK belum dipasang.
+- `:app:lintRelease` lulus dengan 0 error dan 10 warning; sisanya mencakup warning Gradle, resource legacy yang dianggap tak terpakai, dan ikon launcher persegi. Warning ikon tidak diubah karena perubahan bentuk akan mengubah branding ikon yang diminta.
 - Play Console dan perangkat Android masih belum tersedia untuk verifikasi version code, instalasi, baca, audio nyata, safe area, unduh tilawah, dan offline native. AAB tidak memuat snapshot Quran; paket teks diunduh setelah aplikasi membuka reader online. Belum layak dinyatakan siap diunggah.
 
 ## Status production sebelum offline pack (1 Desember 2026, commit `d5f168b`)
@@ -43,14 +45,14 @@ Riwayat audit lama di bawah mencatat tanggal dan commit masing-masing. Lihat bag
 - Perbaikannya mencari cache aktif melalui prefiks nama cache, sehingga perubahan versi service worker tidak membuat status offline salah. Build Next.js lokal berhasil pada heap 1,5 GiB; pemeriksaan tipe lulus. Playwright lokal lulus 6/6 untuk status shell, membaca paket setelah jaringan putus, konsistensi paket, dan kegagalan/retry sinkronisasi. Satu peringatan lint lama pada `VideoCard.tsx` tetap ada.
 - Build dan uji ini hanya membuktikan status cache pada browser Chromium. Status deployment Production harus diverifikasi terpisah setelah sinkronisasi Git; hasil ini belum membuktikan instalasi atau offline native Android.
 
-## Artefak Android lokal (1 Desember 2026)
+## Artefak Android lokal sebelumnya (1 Desember 2026, sebelum version 1.0.2)
 
 - Konfigurasi signing privat tersedia lokal dengan izin direktori/file `700/600`. Sertifikat pada AAB kandidat dan kunci lokal cocok pada SHA-256 `D1:75:0C:9A:B1:2F:AA:01:DB:7E:21:65:C3:E0:43:51:9E:CF:0B:AC:A1:38:70:58:AB:C8:D0:5E:34:EA:9E:AC`. Versi kandidat tetap `1.0.0` / kode `1`; Play Console belum tersedia untuk memeriksa bahwa keduanya cocok dan belum dipakai.
 - `bundleRelease` selesai tanpa error menggunakan environment signing privat dan SDK lokal, tetapi task bundle berstatus up-to-date: AAB tidak berubah dan tetap SHA-256 `501ee0b6a12503585748f579a3e29295c1f496efc1523c9c23265c4ed052587c` dari 30 November. Verifikasi tanda tangan menemukan sertifikat yang sama dengan kunci lokal.
 - `assembleRelease` berhasil membuat APK lokal bertanda tangan di `android/app/build/outputs/apk/release/app-release.apk` (3.199.810 byte; SHA-256 `8bd2c1213cca11943d0376f118eb94650d42a925c3ba3f8f2f9ebc6b01c24827`). `apksigner verify` lulus; `aapt` membaca package `com.qurabic.indo`, version code `1`, version name `1.0.0`, dan target SDK `36`. APK ini hanya untuk uji pemasangan, bukan bukti dapat diperbarui dari atau diunggah ke Play Store.
 - `adb devices -l` tetap kosong. Uji instalasi, peluncuran WebView, audio speaker, safe area, dan penggunaan offline di Android fisik belum dilakukan.
 
-## Validasi AAB terkini (30 November 2026)
+## Validasi AAB code 1 sebelumnya (30 November 2026; digantikan kandidat code 3 di atas)
 
 - AAB release saat ini lolos `bundletool validate` menggunakan `bundletool-all-1.18.3.jar` dari rilis resmi Google. SHA-256 bundle `501ee0b6a12503585748f579a3e29295c1f496efc1523c9c23265c4ed052587c`; SHA-256 alat `a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29` cocok dengan digest aset GitHub resminya.
 - Manifest dalam AAB memuat `com.qurabic.indo`, version code `1`, version name `1.0.0`, min SDK `24`, target SDK `36`; izin yang tampak hanya internet, status jaringan, wake lock, dan receiver internal.
@@ -62,10 +64,11 @@ Riwayat audit lama di bawah mencatat tanggal dan commit masing-masing. Lihat bag
 
 ### Yang perlu disiapkan pemilik sebelum uji rilis
 
-1. **Vercel Firewall:** pada project situs Qurabic, buka `Firewall` → `Configure` → `New Rule`. Pilih kondisi `@vercel/firewall`, beri Rate limit ID `qurabic-upstream-proxy`, batasi 30 permintaan per IP per 60 detik dengan respons 429, lalu `Review Changes` → `Publish`. Ini konfigurasi di dashboard; bukan token/API key dan tidak perlu dikirim melalui chat. Kode production memang gagal tertutup sampai ID itu tersedia. [Panduan resmi Vercel](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting-sdk).
+1. **Vercel Firewall:** pada project situs Qurabic, buka `Firewall` → `Configure` → `New Rule`. Pilih kondisi `@vercel/firewall`, beri Rate limit ID `qurabic-upstream-proxy`, batasi 30 permintaan per IP per 60 detik dengan respons 429, lalu `Review Changes` → `Publish`. Ini dibutuhkan untuk proxy Quran Foundation (katalog qari dinamis, metadata/unduh tilawah, Content Sync otomatis, dan pencarian); pengunduhan teks manual tetap memakai snapshot statis yang hash-nya diverifikasi. Ini konfigurasi dashboard, bukan token/API key. [Panduan resmi Vercel](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting-sdk).
 2. **Akses Quran Foundation:** daftarkan aplikasi backend/server di Developer Console dan minta izin scope yang dipakai aplikasi: `content.sync.read`, `content.quran.read`, `content.translations.read`, `content.audio.read`, serta `search`. Simpan Client ID dan Client Secret hanya sebagai environment server di Vercel. Jangan masukkan ke Android/web client atau chat. Quran Foundation mensyaratkan Content Sync untuk sumber yang disediakan lewat layanan itu ketika dipakai offline. [OAuth quickstart](https://api-docs.quran.com/docs/quickstart/) · [aturan Content Sync](https://api-docs.quran.com/docs/tutorials/faq/).
-3. **Perangkat Android:** setelah rule aktif, pasang APK uji pada HP nyata dan cek baca, audio, jaringan putus/sambung, dan paket offline. Saat ini tidak ada perangkat tersambung di workspace.
-4. **Play Console:** sebelum unggah, pastikan package `com.qurabic.indo` belum memakai key lain dan version code `1` masih tersedia. Upload key yang tersedia saat ini hanya kandidat lokal dan belum dicocokkan dengan status Play Console.
+3. **Perangkat Android:** pasang APK uji 1.0.2/code 3 pada HP nyata dan cek buka/baca, unduh paket teks, putar audio, safe area, serta kondisi jaringan putus/sambung. Uji unduh tilawah setelah rate limit dan akses Quran Foundation aktif. Saat ini tidak ada perangkat tersambung di workspace.
+4. **Play Console:** sebelum unggah, pastikan package `com.qurabic.indo` dapat memakai upload key lokal yang fingerprint-nya `D1:75:0C:9A:B1:2F:AA:01:DB:7E:21:65:C3:E0:43:51:9E:CF:0B:AC:A1:38:70:58:AB:C8:D0:5E:34:EA:9E:AC`, version code `3` belum dipakai, dan pemilik menyimpan backup key terenkripsi secara aman. Belum ada akses Play Console untuk memverifikasi hal ini.
+5. **Sumber dan formulir toko:** selesaikan pemeriksaan hak distribusi QAC, Data safety dari traffic perangkat, listing, kontak dukungan, dan persyaratan closed test yang tampil di akun Play Console.
 
 Kalau akun atau perangkat itu belum tersedia, tidak perlu mengirim kredensial atau membuatnya sekarang. Status rilis tetap tertahan sampai pemilik punya akses dan konfigurasi tersebut selesai.
 
