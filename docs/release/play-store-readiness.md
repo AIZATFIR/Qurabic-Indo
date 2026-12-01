@@ -1,14 +1,14 @@
 # Play Store readiness
 
-Status berikut diperbarui 30 November 2026 setelah commit `3e97711`. Perubahan kode terakhir `d51b49f` berstatus Vercel Production `success`; `3e97711` hanya menambahkan tes browser. Ini bukan pernyataan bahwa aplikasi sudah siap dipublikasikan.
+Riwayat audit lama di bawah mencatat tanggal dan commit masing-masing. Lihat bagian status production terkini sebelum mengambil keputusan rilis. Ini bukan pernyataan bahwa aplikasi sudah siap dipublikasikan.
 
-## Status production terkini (1 Desember 2026, commit `df55bd1`)
+## Status production terkini (1 Desember 2026, commit `32ad471`)
 
-- Vercel Production berstatus `success`. Halaman akar `r-A-y` merespons HTTP 200; Playwright production lulus 1/1 untuk enam tautan lema keluarga kata Qabas.
-- Playwright production lulus 2/2 untuk audio: tilawah Al-Afasy berhasil diputar dari CDN (respons audio HTTP 200), dan handsfree terjemahan tetap nonaktif sampai hak rekamannya terverifikasi. Ini bukti Chromium, bukan uji speaker Android.
-- Katalog qari Quran Foundation, pencarian ayat English, dan `POST /api/content-sync` masih merespons HTTP 503 `EDGE_RATE_LIMIT_REQUIRED`. Pembatas laju `qurabic-upstream-proxy` belum tersedia di production; audio online Al-Afasy tetap bekerja melalui CDN langsung, tetapi unduhan offline dan katalog qari dinamis belum tersedia.
-- Workspace ini tidak memiliki sesi/token Vercel atau kredensial server Quran Foundation, dan tidak ada perangkat Android yang tersambung. Ini bukan bukti bahwa pemilik akun tidak memilikinya.
-- Kesimpulan: situs dan tilawah online yang diuji berfungsi; aplikasi Android belum siap dirilis karena sinkronisasi offline, verifikasi perangkat, hak sumber, dan pemeriksaan Play Console masih terbuka.
+- GitHub melaporkan deployment Vercel `success` untuk `32ad471`. `/privacy` merespons HTTP 200 dan Playwright pada production lulus 2/2 untuk kebijakan log dan pengungkapan host audio dalam Bahasa Indonesia serta English.
+- Web mempertahankan 13 qari EveryAyah/MP3Quran; perubahan ini hanya menambahkan pengungkapan host dan koneksi pada kebijakan privasi. Daftar audio web tidak dipangkas.
+- Katalog qari Quran Foundation, pencarian ayat English, dan `POST /api/content-sync` masih merespons HTTP 503. Body Content Sync menyatakan pembatas laju edge belum disetel; unduhan offline dan katalog native dinamis karena itu belum tersedia di production.
+- Build Next.js lokal pada heap 1,5 GiB lulus. Peringatan lint `VideoCard.tsx` tentang elemen `<img>` masih ada. Build dan Playwright Chromium bukan uji Android fisik.
+- Kesimpulan: pembaruan sumber dan privasi sudah tayang; aplikasi Android belum siap dirilis karena Content Sync, uji perangkat, hak sumber, dan pemeriksaan Play Console masih terbuka.
 
 ## Revalidasi pilihan qari (1 Desember 2026)
 
