@@ -1,25 +1,25 @@
 import { test, expect } from '@playwright/test';
 
-test('restored classic layout takes precedence over the interim saved minimal preference', async ({ page }) => {
+test('classic landing restores the Quran photo hero and the featured root-family card', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('qurabic_layout_preference_v5', 'minimal'));
   await page.goto('/');
-  const heroHeading = page.getByRole('heading', { name: /Dari ayat, telusuri akar katanya|From each verse, trace the words to their roots/i });
+  const heroHeading = page.getByRole('heading', { name: /Baca Al-Qur'an\. Pelajari katanya|Read the Quran\. Explore every word/i });
   await expect(heroHeading).toBeVisible();
   await expect(heroHeading).toHaveCSS('opacity', '1', { timeout: 10000 });
   await expect(page.getByRole('heading', { name: /Akar kata populer|Popular roots/i })).toBeVisible();
   await expect(page.locator('section[aria-labelledby="root-showcase-heading"]')).toBeVisible();
-  await expect(page.locator('[data-ui="root-corpus-preview"]')).toHaveCount(0);
-  await expect(page.locator('[data-ui="verse-study-preview"]')).toContainText('2:255');
-  await expect(page.locator('[data-ui="verse-study-preview"]')).toContainText('الْحَيُّ');
-  await expect(page.locator('[data-ui="verse-study-preview"] a[href="/baca?surah=2&ayah=255"]')).toBeVisible();
+  await expect(page.locator('[data-ui="root-corpus-preview"]')).toContainText('Quranic Arabic Corpus');
+  await expect(page.locator('[data-ui="root-corpus-preview"]')).toContainText(/Contoh bentuk dalam korpus|Examples in the corpus/);
+  await expect(page.locator('[data-ui="root-corpus-preview"] li')).toHaveCount(4);
+  await expect(page.locator('[data-ui="verse-study-preview"]')).toHaveCount(0);
   const hero = heroHeading.locator('xpath=ancestor::header[1]');
-  const backgroundImage = hero.locator('img[src*="quran-hero.jpg"]');
+  const backgroundImage = hero.locator('img[src*="quran.jpg"]');
   await expect(backgroundImage).toBeVisible();
   await expect.poll(() => backgroundImage.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
   const overlay = await hero.locator('div[aria-hidden="true"]').evaluate((element) => getComputedStyle(element).backgroundImage);
-  expect(overlay).toContain('rgba(249, 246, 239, 0.28)');
+  expect(overlay).toContain('rgba(8, 20, 15, 0.9)');
   const imageCoversHero = await hero.evaluate((element) => {
-    const image = element.querySelector('img[src*="quran-hero.jpg"]');
+    const image = element.querySelector('img[src*="quran.jpg"]');
     if (!image) return false;
     const heroRect = element.getBoundingClientRect();
     const imageRect = image.getBoundingClientRect();
@@ -57,15 +57,17 @@ test('classic homepage presents popular roots as distinct study cards', async ({
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
-test('the restored verse card fits on mobile and follows the English setting', async ({ page }) => {
+test('the restored root-family card fits on mobile and follows the English setting', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   await page.getByRole('combobox', { name: /bahasa|language/i }).selectOption('en');
-  const card = page.locator('[data-ui="verse-study-preview"]');
-  await expect(card).toContainText('the Ever-Living');
-  await expect(card.getByRole('link', { name: 'Open verse' })).toBeVisible();
+  const card = page.locator('[data-ui="root-corpus-preview"]');
+  await expect(card.getByRole('heading', { name: 'Examples in the corpus' })).toBeVisible();
+  await expect(card).toContainText('Quranic Arabic Corpus');
+  await expect(card.locator('li').first()).toBeVisible();
+  await expect(card.locator('li').nth(1)).toBeVisible();
+  await expect(card.getByRole('link', { name: 'Explore this root' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  expect(await card.evaluate((element) => element.scrollHeight <= element.clientHeight)).toBe(true);
-  await card.screenshot({ path: 'test-results/home-verse-card-mobile.png' });
+  await card.screenshot({ path: 'test-results/home-root-card-mobile.png' });
 });

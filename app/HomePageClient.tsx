@@ -2,7 +2,7 @@
 
 import { useState, useEffect, type CSSProperties } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Bookmark, ExternalLink, Volume2 } from 'lucide-react';
+import { ArrowRight, Bookmark, ExternalLink } from 'lucide-react';
 import type { RootCardData } from '@/components/RootCard';
 import { useBookmarks } from '@/lib/hooks/useBookmarks';
 import { useLanguage } from '@/lib/context/LanguageContext';
@@ -12,13 +12,21 @@ import IlluminatedQuranHero from '@/components/IlluminatedQuranHero';
 import RootCard from '@/components/RootCard';
 import { ContainerScroll } from '@/components/ui/container-scroll-animation';
 
+export type FeaturedRootPreview = {
+  id: string;
+  rootArabic: string;
+  rootLatin: string;
+  totalOccurrences: number;
+  sampleForms: Array<{ id: string; arabic: string; frequency: number }>;
+};
+
 const EXPLORE_LINKS = [
   { href: '/ayat-random', title: ['Ayat acak', 'Random verse'], description: ['Baca satu ayat dan pelajari kata-katanya.', 'Read a verse and explore its words.'] },
   { href: '/morfologi', title: ['Indeks akar kata', 'Root index'], description: ['Telusuri akar, bentuk kata, dan ayat tempatnya digunakan.', 'Browse roots, word forms, and the verses where they occur.'] },
   { href: '/rekomendasi', title: ['Bahan belajar', 'Learning resources'], description: ['Temukan video dan aplikasi untuk melanjutkan belajar.', 'Find videos and apps for further study.'] },
 ];
 
-export default function HomePage({ startingRoots }: { startingRoots: RootCardData[] }) {
+export default function HomePage({ startingRoots, featuredRoot }: { startingRoots: RootCardData[]; featuredRoot: FeaturedRootPreview | null }) {
   const { language, t } = useLanguage();
   const { theme, layoutMode } = useTheme();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -34,48 +42,55 @@ export default function HomePage({ startingRoots }: { startingRoots: RootCardDat
   }, [isSearchOpen]);
 
   if (layoutMode === 'classic') {
+    const sampleForms = featuredRoot?.sampleForms || [];
 
     return (
       <div className="pb-16 sm:pb-24 font-sans">
         <IlluminatedQuranHero onOpenSearch={() => setIsSearchOpen(true)} lastSearch={lastSearch || undefined} />
 
-        <section aria-labelledby="root-showcase-heading" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <ContainerScroll titleComponent={
-            <div className="space-y-4 mb-8">
-              <h2 id="root-showcase-heading" className="text-3xl sm:text-5xl font-light text-ink-primary tracking-tight font-sans">
-                {t('Membedah Satu Ayat', 'Explore one verse')} <br />
-                <span className="font-semibold text-primary">{t('Hingga ke Akar Maknanya', 'Down to the roots of its words')}</span>
+        {featuredRoot && <section aria-labelledby="root-showcase-heading" className="mx-auto max-w-7xl px-4 sm:px-8">
+          <ContainerScroll compact titleComponent={
+            <div className="mb-6 space-y-3">
+              <h2 id="root-showcase-heading" className="text-3xl font-semibold tracking-tight text-ink-primary sm:text-5xl">
+                {t('Satu akar, banyak kata.', 'One root, many words.')}
               </h2>
-              <p className="text-sm sm:text-base text-ink-mute max-w-xl mx-auto font-sans leading-relaxed">
-                {t('Buka kata dalam ayat untuk melihat terjemahan, akar, dan rujukannya.', 'Open a word in its verse to explore its translation, root, and sources.')}
+              <p className="mx-auto max-w-2xl text-base leading-relaxed text-ink-secondary sm:text-lg">
+                {t('Bandingkan bentuk dan frekuensinya di dalam korpus.', 'Compare forms and frequencies in the corpus.')}
               </p>
             </div>
           }>
-            <div data-ui="verse-study-preview" className="p-5 sm:p-10 flex flex-col justify-between h-full gap-4 sm:gap-6 overflow-hidden">
-              <div className="flex items-center justify-between gap-2 border-b border-hairline pb-4 text-xs font-sans text-ink-mute">
-                <div className="flex items-center gap-2"><span className="w-2.5 h-2.5 rounded-full bg-primary" aria-hidden="true" /><span className="font-semibold text-ink-primary">{t('QS. Al-Baqarah 2:255 · Ayat Kursi', 'Al-Baqarah 2:255 · Ayat al-Kursi')}</span></div>
-                <span className="hidden sm:inline px-2.5 py-0.5 rounded-md bg-canvas-soft border border-hairline font-mono text-[11px]">{t('Mushaf', 'Quran reader')}</span>
+            <div className="flex h-full flex-col bg-[#edf2ed] p-5 text-[#1c2b22] sm:p-8" data-ui="root-corpus-preview">
+              <div className="flex items-center justify-between border-b border-[#d9ddd4] pb-4 text-sm">
+                <span className="font-semibold">Qurabic · {t('Indeks akar', 'Root index')}</span>
+                <span className="text-[#657168]">Quranic Arabic Corpus</span>
               </div>
-              <div className="space-y-4 sm:space-y-6 text-center my-auto">
-                <div className="flex flex-wrap justify-center items-center gap-2 sm:gap-4 font-arabic text-2xl sm:text-3xl lg:text-4xl text-ink-primary font-bold leading-loose" dir="rtl" lang="ar">
-                  <span className="p-2 rounded-xl">اللَّهُ</span>
-                  <span className="p-2 rounded-xl">لَا إِلَـٰهَ</span>
-                  <span className="p-2 rounded-xl">إِلَّا هُوَ</span>
-                  <span className="p-2 rounded-xl bg-primary-subdued text-primary ring-2 ring-primary/30">الْحَيُّ</span>
-                  <span className="p-2 rounded-xl bg-canvas-soft border border-hairline">الْقَيُّومُ</span>
+              <div className="flex flex-1 flex-row items-center justify-center gap-3 py-3 sm:gap-10 sm:py-5">
+                <div className="w-[38%] shrink-0 text-center sm:min-w-56">
+                  <p lang="ar" dir="rtl" className="font-arabic text-4xl leading-relaxed text-[#205b43] sm:text-7xl">{featuredRoot.rootArabic}</p>
+                  <p className="mt-1 text-lg font-semibold">{featuredRoot.rootLatin}</p>
+                  <p className="mt-2 text-sm text-[#657168]">{featuredRoot.totalOccurrences.toLocaleString(language === 'en' ? 'en-US' : 'id-ID')} {t('kemunculan', 'occurrences')}</p>
                 </div>
-                <div className="p-4 sm:p-5 rounded-2xl bg-canvas-soft/80 border border-hairline max-w-2xl mx-auto space-y-2 text-left">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-sans"><span className="font-semibold text-primary">{t('Makna kata', 'Word meaning')} · Quran.com</span><span className="text-ink-mute font-mono">{t('Akar', 'Root')}: ح - ي - ي (ḥ-y-y)</span></div>
-                  <p className="text-sm sm:text-base text-ink-secondary leading-relaxed font-sans"><strong className="text-ink-primary" lang="ar">الْحَيُّ</strong> — {t('yang hidup', 'the Ever-Living')}</p>
+                <div className="min-w-0 flex-1 border-l border-[#d9ddd4] pl-3 sm:pl-8">
+                  <h3 className="mb-3 text-sm font-semibold text-[#526057]">{t('Contoh bentuk dalam korpus', 'Examples in the corpus')}</h3>
+                  <ul className="divide-y divide-[#d9ddd4]">
+                    {sampleForms.map((form, index) => (
+                      <li key={form.id} className={`items-center justify-between gap-4 py-2.5 ${index < 2 ? 'flex' : 'hidden sm:flex'}`}>
+                        <span lang="ar" dir="rtl" className="font-arabic text-2xl">{form.arabic}</span>
+                        <span className="text-right text-sm text-[#657168]">{form.frequency}×</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               </div>
-              <div className="pt-4 border-t border-hairline flex items-center justify-between gap-3 text-xs text-ink-mute font-sans">
-                <div className="flex items-center gap-2"><Volume2 className="w-4 h-4 text-primary" aria-hidden="true" /><span>{t('Tilawah: Mishary Rashid Al-Afasy', 'Recitation: Mishary Rashid Al-Afasy')}</span></div>
-                <Link href="/baca?surah=2&ayah=255" className="inline-flex items-center gap-1.5 text-primary font-semibold hover:underline"><span>{t('Buka ayat', 'Open verse')}</span><ArrowRight className="w-3.5 h-3.5" aria-hidden="true" /></Link>
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#d9ddd4] pt-4">
+                <p className="text-xs leading-relaxed text-[#657168]">{t('Frekuensi dan anotasi morfologi bersumber dari Quranic Arabic Corpus.', 'Frequency and morphology annotations are from the Quranic Arabic Corpus.')}</p>
+                <Link href={`/akar/${featuredRoot.id}`} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#205b43] hover:underline underline-offset-4 focus-visible:outline-primary">
+                  {t('Bedah akar ini', 'Explore this root')} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
               </div>
             </div>
           </ContainerScroll>
-        </section>
+        </section>}
 
         <section aria-labelledby="roots-heading" className="mx-auto max-w-7xl px-5 pt-12 sm:px-8 sm:pt-16">
           <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-hairline pb-4">

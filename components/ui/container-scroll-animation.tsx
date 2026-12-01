@@ -92,7 +92,7 @@ export const Card = ({
         boxShadow:
           '0 0 #0000004d, 0 9px 20px #0000004a, 0 37px 37px #00000042, 0 84px 50px #00000026, 0 149px 60px #0000000a, 0 233px 65px #00000003',
       }}
-      className={`max-w-5xl -mt-12 mx-auto w-full p-2 md:p-6 bg-canvas-surface/90 backdrop-blur-md border border-hairline rounded-[30px] shadow-2xl overflow-hidden ${compact ? 'h-[21rem] md:h-[29rem]' : 'h-[30rem] md:h-[40rem]'}`}
+      className={`max-w-5xl -mt-12 mx-auto w-full p-2 md:p-6 bg-canvas-surface/90 backdrop-blur-md border border-hairline rounded-[30px] shadow-2xl overflow-hidden ${compact ? 'h-[21rem] md:h-[32rem]' : 'h-[30rem] md:h-[40rem]'}`}
     >
       <div className="bg-canvas-page h-full w-full rounded-2xl overflow-hidden border border-hairline/80 flex flex-col">
         {children}
