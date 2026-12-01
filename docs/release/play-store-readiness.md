@@ -2,6 +2,12 @@
 
 Riwayat audit lama di bawah mencatat tanggal dan commit masing-masing. Lihat bagian status production terkini sebelum mengambil keputusan rilis. Ini bukan pernyataan bahwa aplikasi sudah siap dipublikasikan.
 
+## Verifikasi sumber terjemahan per kata (1 Desember 2026)
+
+- QUL menyediakan unduhan bulk WBW Indonesia (resource 96) dan English berwarna (resource 564), tetapi halaman lisensi masing-masing secara eksplisit menyatakan “We don’t have copyright information for this resource.” Ketersediaan JSON/SQLite dan FAQ QUL yang mengizinkan penggunaan komersial dengan syarat per-resource tidak membuktikan hak redistribusi untuk dua resource tersebut. Jangan bundel atau salin ke Qurabic sebelum pemegang hak/licence diketahui. [Indonesia WBW](https://qul.tarteel.ai/resources/translation/96) · [English WBW](https://qul.tarteel.ai/resources/translation/564) · [FAQ QUL](https://qul.tarteel.ai/faq)
+- Jalur yang terdokumentasi untuk WBW Indonesia dan English adalah Quran Foundation Content Sync (`word_by_word_translations:100` dan `:59`). Syaratnya berupa sinkronisasi berkala saat jaringan tersedia; data tidak boleh diterbitkan sebagai paket/data feed terpisah atau ditanam sebagai bundle statis. Jalur ini cocok untuk cache end-user di dalam aplikasi, bukan unduhan dataset publik. [FAQ resmi QF](https://api-docs.quran.com/docs/tutorials/faq/) · [Developer Terms](https://api-docs.quran.com/legal/developer-terms/)
+- Status implementation belum berubah: route Content Sync production tertahan HTTP 503 `EDGE_RATE_LIMIT_REQUIRED`. Karena itu WBW offline tidak dapat ditambahkan dengan cara yang patuh dari lingkungan saat ini. Jalur teknis setelah rule edge dibenahi: sync dua resource ke storage privat app, tampilkan atribusi, dan refresh maksimal 7 hari ketika layanan bisa dijangkau. Data/QUL SQLite yang belum berlisensi tidak dipakai sebagai workaround.
+
 ## Status terkini (1 Desember 2026, app commit `3cfe0cf`)
 
 - Commit `3cfe0cf` sudah berada di `origin/main` dan deployment Vercel berstatus `success`. Production menyajikan `/data/offline/manifest.json` dengan hash sumber Tanzil v1.1, Kemenag v1.0.1, dan Saheeh International v1.1.2.
