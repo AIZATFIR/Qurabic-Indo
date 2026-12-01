@@ -61,7 +61,7 @@ export default function RootDetailView({ root: initialRoot, lemmaSamples: initia
   const [lemmaGlossLoading, setLemmaGlossLoading] = useState(false);
   const [lemmaGlossError, setLemmaGlossError] = useState(false);
   const [retryLemmaGloss, setRetryLemmaGloss] = useState(0);
-  const initialLoadState = getRootEntryLoadState(initialRoot.statistics.uniqueAyahs, initialRoot.lexicon !== undefined, initialRoot.occurrences.length);
+  const initialLoadState = getRootEntryLoadState(initialRoot.statistics.uniqueAyahs, initialRoot.lexicon, initialRoot.occurrences.length);
   const [rootDataLoading, setRootDataLoading] = useState(initialLoadState.rootData);
   const [occurrencesLoading, setOccurrencesLoading] = useState(initialLoadState.occurrences);
   const [rootDataError, setRootDataError] = useState(false);
@@ -131,7 +131,7 @@ export default function RootDetailView({ root: initialRoot, lemmaSamples: initia
   const hasLaneDefinition = Boolean(laneDefinition);
 
   useEffect(() => {
-    const loadState = getRootEntryLoadState(initialRoot.statistics.uniqueAyahs, initialRoot.lexicon !== undefined, initialRoot.occurrences.length);
+    const loadState = getRootEntryLoadState(initialRoot.statistics.uniqueAyahs, initialRoot.lexicon, initialRoot.occurrences.length);
     const needsRootData = loadState.rootData;
     const needsOccurrences = loadState.occurrences;
     let active = true;
