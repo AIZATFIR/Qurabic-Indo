@@ -1,16 +1,16 @@
 import { normalizeQuranFoundationAudioUrl } from '../api/audio';
 
-export const QURAN_CONTENT_FILTER = 'quran_core:1;translations:20,33;recitations:7';
+export const QURAN_CONTENT_FILTER = 'quran_core:1;translations:20,33;recitations:7;word_by_word_translations:59,100';
 
 const DATABASE_NAME = 'qurabic-quran-content';
-const DATABASE_VERSION = 3;
+const DATABASE_VERSION = 4;
 const CONTENT_STORE = 'content';
 const STAGING_STORE = 'staged-content';
 const SYNC_STORE = 'sync-state';
 const PACKAGE_STORE = 'offline-package';
 let databasePromise: Promise<IDBDatabase> | undefined;
 
-export type ContentResourceGroup = 'quran_core' | 'translations' | 'recitations' | 'tanzil_text' | 'quranenc_translations';
+export type ContentResourceGroup = 'quran_core' | 'translations' | 'word_by_word_translations' | 'recitations' | 'tanzil_text' | 'quranenc_translations';
 export type OfflineQuranProvider = 'quran-foundation' | 'tanzil-quranenc';
 
 export interface StoredContentRow {
@@ -19,6 +19,7 @@ export interface StoredContentRow {
   recordType: string;
   recordKey: string;
   chapterId?: number;
+  wordId?: number;
   data: Record<string, unknown>;
   updatedAt: string;
 }
@@ -58,6 +59,10 @@ function openDatabase(): Promise<IDBDatabase> {
         });
         content.createIndex('by-resource', ['resourceGroup', 'resourceId'], { unique: false });
         content.createIndex('by-chapter', ['resourceGroup', 'resourceId', 'chapterId'], { unique: false });
+      }
+      const content = request.transaction!.objectStore(CONTENT_STORE);
+      if (!content.indexNames.contains('by-resource-word')) {
+        content.createIndex('by-resource-word', ['resourceGroup', 'resourceId', 'wordId'], { unique: false });
       }
       if (!database.objectStoreNames.contains(STAGING_STORE)) {
         const staging = database.createObjectStore(STAGING_STORE, {
@@ -145,6 +150,7 @@ function makeStoredRow(
     recordType,
     recordKey,
     chapterId: getChapterId(recordType, data),
+    wordId: typeof data.word_id === 'number' && Number.isInteger(data.word_id) ? data.word_id : undefined,
     data,
     updatedAt: new Date().toISOString(),
   };
@@ -165,7 +171,8 @@ export async function stageContentResourceBatch(
     for (const record of records) {
       const recordType = typeof record.record_type === 'string'
         ? record.record_type
-        : resourceGroup === 'translations' ? 'translation' : '';
+        : resourceGroup === 'translations' ? 'translation'
+          : resourceGroup === 'word_by_word_translations' ? 'word_translation' : '';
       const recordKey = record.id === undefined || record.id === null ? '' : String(record.id);
       staging.add({ snapshotId, ...makeStoredRow(resourceGroup, resourceId, recordType, recordKey, record) });
     }
@@ -208,6 +215,7 @@ export async function commitStagedContentResource(
         recordType: staged.recordType,
         recordKey: staged.recordKey,
         chapterId: staged.chapterId,
+        wordId: staged.wordId,
         data: staged.data,
         updatedAt: staged.updatedAt,
       });
@@ -258,7 +266,7 @@ export async function applyContentMutations(
       const recordType = typeof mutation.record_type === 'string' ? mutation.record_type : '';
       const recordKey = typeof mutation.record_key === 'string' ? mutation.record_key : '';
       const type = mutation.type;
-      if (!Number.isInteger(resourceId) || !((resourceGroup === 'quran_core' && resourceId === 1) || (resourceGroup === 'translations' && (resourceId === 20 || resourceId === 33)) || (resourceGroup === 'recitations' && resourceId === 7))) {
+      if (!Number.isInteger(resourceId) || !((resourceGroup === 'quran_core' && resourceId === 1) || (resourceGroup === 'translations' && (resourceId === 20 || resourceId === 33)) || (resourceGroup === 'word_by_word_translations' && (resourceId === 59 || resourceId === 100)) || (resourceGroup === 'recitations' && resourceId === 7))) {
         throw new Error('Content sync returned an unsupported resource');
       }
 
@@ -315,6 +323,14 @@ export async function getContentRowsForResource(
   const transaction = database.transaction(CONTENT_STORE, 'readonly');
   const request = transaction.objectStore(CONTENT_STORE).index('by-resource').getAll(
     IDBKeyRange.only([resourceGroup, resourceId]),
+  );
+  return readRequest(request) as Promise<StoredContentRow[]>;
+}
+
+export async function getContentRowsForWordRange(resourceId: number, firstWordId: number, lastWordId: number): Promise<StoredContentRow[]> {
+  const database = await openDatabase();
+  const request = database.transaction(CONTENT_STORE, 'readonly').objectStore(CONTENT_STORE).index('by-resource-word').getAll(
+    IDBKeyRange.bound(['word_by_word_translations', resourceId, firstWordId], ['word_by_word_translations', resourceId, lastWordId]),
   );
   return readRequest(request) as Promise<StoredContentRow[]>;
 }
@@ -518,6 +534,8 @@ export async function deleteOfflineQuranPackage(): Promise<void> {
     ['quran_core', 1],
     ['translations', 20],
     ['translations', 33],
+    ['word_by_word_translations', 59],
+    ['word_by_word_translations', 100],
     ['recitations', 7],
     ['tanzil_text', 1],
     ['quranenc_translations', 1],
@@ -532,6 +550,7 @@ export async function deleteOfflineQuranPackage(): Promise<void> {
     request.onerror = () => transaction.abort();
   }
   transaction.objectStore(SYNC_STORE).delete(QURAN_CONTENT_FILTER);
+  transaction.objectStore(SYNC_STORE).delete('quran_core:1;translations:20,33;recitations:7');
   transaction.objectStore(PACKAGE_STORE).delete('quran-content');
   transaction.objectStore(STAGING_STORE).clear();
   await complete;

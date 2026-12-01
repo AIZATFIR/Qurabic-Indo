@@ -58,7 +58,7 @@ test('web keeps its full reciter list when the official catalog loads', async ({
   }));
 
   await page.goto('/baca?surah=18&ayah=1', { waitUntil: 'domcontentloaded' });
-  await page.getByRole('button', { name: 'Putar Tilawah', exact: true }).click();
+  await page.getByRole('button', { name: 'Putar Tilawah Ayat 1', exact: true }).click();
   await page.getByRole('button', { name: 'Pengaturan audio' }).click();
   const qariSelect = page.getByRole('combobox', { name: 'Qari' });
   await expect(qariSelect.locator('option')).toHaveCount(14);

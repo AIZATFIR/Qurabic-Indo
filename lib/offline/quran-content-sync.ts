@@ -19,6 +19,7 @@ import { deleteCachedAudioForUrl, pruneUntrackedQuranFoundationAudio } from '../
 import { normalizeQuranFoundationAudioUrl } from '../api/audio';
 import { consumeQuranSnapshotStream } from './quran-snapshot-stream';
 import { SURAH_LIST } from '../data/surah-list';
+import { hasCompleteWordIdSet } from './quran-word-translations';
 
 const MAX_SYNC_PAGES = 100;
 const MAX_CONTENT_SYNC_RATE_LIMIT_RETRIES = 2;
@@ -161,18 +162,18 @@ function getEnvelope(payload: Record<string, unknown>): SyncEnvelope {
 }
 
 function getSnapshotIdentity(path: string): { group: ContentResourceGroup; id: number } {
-  const match = /^\/api\/v4\/resources\/snapshots\/(quran_core|translations|recitations)\/(\d+)$/.exec(path);
+  const match = /^\/api\/v4\/resources\/snapshots\/(quran_core|translations|word_by_word_translations|recitations)\/(\d+)$/.exec(path);
   if (!match) throw new Error('Quran sync requested an unsupported resource snapshot.');
   return { group: match[1] as ContentResourceGroup, id: Number(match[2]) };
 }
 
 function getMutationIdentity(mutation: SyncMutation): { group: ContentResourceGroup; id: number } {
-  if ((mutation.resource_group !== 'quran_core' && mutation.resource_group !== 'translations' && mutation.resource_group !== 'recitations') || !Number.isInteger(mutation.resource_id)) {
+  if ((mutation.resource_group !== 'quran_core' && mutation.resource_group !== 'translations' && mutation.resource_group !== 'word_by_word_translations' && mutation.resource_group !== 'recitations') || !Number.isInteger(mutation.resource_id)) {
     throw new Error('Quran sync returned an unsupported resource.');
   }
   const group = mutation.resource_group as ContentResourceGroup;
   const id = Number(mutation.resource_id);
-  const allowed = group === 'quran_core' ? id === 1 : group === 'translations' ? id === 20 || id === 33 : id === 7;
+  const allowed = group === 'quran_core' ? id === 1 : group === 'translations' ? id === 20 || id === 33 : group === 'word_by_word_translations' ? id === 59 || id === 100 : id === 7;
   if (!allowed) throw new Error('Quran sync returned an unsupported resource.');
   return { group, id };
 }
@@ -183,6 +184,7 @@ function validateSnapshotCounts(
   counts: Map<string, number>,
   coreVerseKeys: Set<string>,
   translationKeys: Set<string>,
+  wordTranslationIds: Set<number>,
   recitationVerseKeys: Set<string>,
 ) {
   if (group === 'quran_core' && id === 1) {
@@ -201,6 +203,11 @@ function validateSnapshotCounts(
       throw new Error('Quran sync returned an incomplete translation snapshot.');
     }
     return;
+  }
+
+  if (group === 'word_by_word_translations' && (id === 59 || id === 100)
+    && !hasCompleteWordIdSet(wordTranslationIds, QURAN_RESOURCE_COUNTS.word)) {
+    throw new Error('Quran sync returned an incomplete word-by-word translation snapshot.');
   }
 
   if (group === 'recitations' && id === 7 && recitationVerseKeys.size !== QURAN_RESOURCE_COUNTS.verse) {
@@ -237,6 +244,7 @@ async function storeSnapshotStream(
   const counts = new Map<string, number>();
   const coreVerseKeys = new Set<string>();
   const translationKeys = new Set<string>();
+  const wordTranslationIds = new Set<number>();
   const recitationVerseKeys = new Set<string>();
   const currentRecitationUrls = new Set<string>();
   const hadRecitationMetadata = resourceGroup === 'recitations'
@@ -282,6 +290,17 @@ async function storeSnapshotStream(
         if (recordIds.has(recordId)) throw new Error('Quran sync returned a duplicate translation record ID.');
         recordIds.add(recordId);
         translationKeys.add(verseKey);
+      } else if (resourceGroup === 'word_by_word_translations') {
+        const wordId = record.word_id;
+        const text = record.text;
+        const recordId = String(record.id);
+        if (!Number.isInteger(wordId) || Number(wordId) < 1 || typeof text !== 'string' || !text.trim()
+          || recordIds.has(recordId) || wordTranslationIds.has(Number(wordId))) {
+          throw new Error('Quran sync returned an invalid word-by-word translation row.');
+        }
+        recordIds.add(recordId);
+        wordTranslationIds.add(Number(wordId));
+        counts.set('word_translation', (counts.get('word_translation') || 0) + 1);
       } else {
         const recordType = typeof record.record_type === 'string' ? record.record_type : '';
         const recordId = `${recordType}:${String(record.id)}`;
@@ -310,7 +329,7 @@ async function storeSnapshotStream(
     if (snapshot.resource_group !== resourceGroup || Number(snapshot.resource_id) !== resourceId) {
       throw new Error('Quran sync snapshot does not match the requested resource.');
     }
-    validateSnapshotCounts(resourceGroup, resourceId, counts, coreVerseKeys, translationKeys, recitationVerseKeys);
+    validateSnapshotCounts(resourceGroup, resourceId, counts, coreVerseKeys, translationKeys, wordTranslationIds, recitationVerseKeys);
     if (signal?.aborted) throw new DOMException('Offline Quran sync cancelled', 'AbortError');
     await commitStagedContentResource(snapshotId, resourceGroup, resourceId);
     if (resourceGroup === 'recitations') {
@@ -396,6 +415,7 @@ async function applySyncPage(
         for (const url of urls) await deleteCachedAudioForUrl(url);
         continue;
       }
+      if (identity.group === 'word_by_word_translations') continue;
       await deleteOfflineQuranPackage();
       throw new Error('A Quran resource is no longer available. Download the offline pack again after the app updates.');
     }
@@ -471,7 +491,7 @@ async function runOfflineQuranContentSync(
     if (!completed || !finalToken) throw new Error('Quran sync exceeded the allowed page limit.');
     if (signal?.aborted) throw new DOMException('Offline Quran sync cancelled', 'AbortError');
     if (bootstrap) {
-      for (const required of ['quran_core:1', 'translations:20', 'translations:33']) {
+      for (const required of ['quran_core:1', 'translations:20', 'translations:33', 'word_by_word_translations:59', 'word_by_word_translations:100']) {
         if (!seenResources.has(required)) throw new Error('The complete Quran text and translation pack is not available yet.');
       }
     }
