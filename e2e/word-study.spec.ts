@@ -417,6 +417,7 @@ test.describe('Word Study (Qurabic Indo) Polish & Visual Regression', () => {
       { slug: 'z-H-z-H', headword: 'زَحْزَحَ', citation: 'Book I, Part 3, p. 1218', laneRoot: 'Lane root: زح' },
       { slug: 'w-s-w-s', headword: 'وَسْوَسَ', citation: 'Book I, Part 8, p. 2939', laneRoot: 'Lane root: وس' },
       { slug: 'y-d-y', headword: 'يَدٌ', citation: 'Book I, Part 8, p. 3063', laneRoot: 'Lane root: يد' },
+      { slug: 'm-r-A', headword: 'مَرْءٌ', citation: 'Book I, Part 7, p. 2702', laneRoot: 'Lane root: مراء' },
     ];
 
     for (const example of examples) {

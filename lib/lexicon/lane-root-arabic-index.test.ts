@@ -59,4 +59,12 @@ describe('Lane root lookup through the Arabic index', () => {
     assert.ok(arabicInput, 'Arabic root input should resolve through Lane’s Arabic root index');
     assert.ok(arabicInput.entries.some((entry) => entry.entryId === 'lane_22014'));
   });
+
+  it('matches final hamza roots filed with Lane’s explicit hamza mark', () => {
+    const result = getLaneRootRecord('mrA', true);
+    assert.ok(result, 'Quran root mrA should resolve through Lane’s final-hamza spelling');
+    assert.strictEqual(result.volume, 7);
+    assert.strictEqual(result.page, 2702);
+    assert.ok(result.entries.some((entry) => entry.entryId === 'lane_12453' && entry.headwordArabic === 'مَرْءٌ'));
+  });
 });

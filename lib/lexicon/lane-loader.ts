@@ -107,6 +107,9 @@ function getRootKeyVariants(rootBw: string): string[] {
     variants.push(clean.slice(0, -1) + 'w');
   }
 
+  // Lane writes final hamzah explicitly for some roots that QAC romanizes with A.
+  if (clean.endsWith('A')) variants.push(`${clean}'`);
+
   // 2. Geminate ungeminated (QAC 'Dmm' -> Lane 'Dm', 'gll' -> 'gl')
   if (clean.length === 3 && clean[1] === clean[2]) {
     variants.push(clean.slice(0, 2));
@@ -283,7 +286,7 @@ export function getLaneRootRecord(rootBw: string, quranOnly = false): LaneRootLe
           const matchingRootBw = rootEntries.find(e => candidates.includes(e.rootBw))?.rootBw;
           return {
             rootArabic: first.rootArabic || buckwalterToArabic(rootBw),
-            rootBw: matchingRootBw || rootBw,
+            rootBw: /[\u0600-\u06FF]/.test(rootBw) ? matchingRootBw || rootBw : rootBw,
             volume: first.volume,
             page: first.page,
             entries: rootEntries,
