@@ -2,6 +2,14 @@
 
 Status berikut diperbarui 30 November 2026 setelah commit `3e97711`. Perubahan kode terakhir `d51b49f` berstatus Vercel Production `success`; `3e97711` hanya menambahkan tes browser. Ini bukan pernyataan bahwa aplikasi sudah siap dipublikasikan.
 
+## Status production terkini (1 Desember 2026, commit `df55bd1`)
+
+- Vercel Production berstatus `success`. Halaman akar `r-A-y` merespons HTTP 200; Playwright production lulus 1/1 untuk enam tautan lema keluarga kata Qabas.
+- Playwright production lulus 2/2 untuk audio: tilawah Al-Afasy berhasil diputar dari CDN (respons audio HTTP 200), dan handsfree terjemahan tetap nonaktif sampai hak rekamannya terverifikasi. Ini bukti Chromium, bukan uji speaker Android.
+- Katalog qari Quran Foundation, pencarian ayat English, dan `POST /api/content-sync` masih merespons HTTP 503 `EDGE_RATE_LIMIT_REQUIRED`. Pembatas laju `qurabic-upstream-proxy` belum tersedia di production; audio online Al-Afasy tetap bekerja melalui CDN langsung, tetapi unduhan offline dan katalog qari dinamis belum tersedia.
+- Workspace ini tidak memiliki sesi/token Vercel atau kredensial server Quran Foundation, dan tidak ada perangkat Android yang tersambung. Ini bukan bukti bahwa pemilik akun tidak memilikinya.
+- Kesimpulan: situs dan tilawah online yang diuji berfungsi; aplikasi Android belum siap dirilis karena sinkronisasi offline, verifikasi perangkat, hak sumber, dan pemeriksaan Play Console masih terbuka.
+
 ## Revalidasi lokal (1 Desember 2026)
 
 - Playwright pada production mereproduksi peringatan palsu bahwa shell pembaca belum tersimpan, walaupun service worker sudah menyimpan halaman `/baca` beserta aset statisnya. Penyebabnya pemeriksaan UI mencari cache `qurabic-reader-shell-v1`, sedangkan service worker aktif memakai versi `v2`.
