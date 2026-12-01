@@ -1,4 +1,4 @@
-const RESOURCE_FILTER = 'quran_core:1;translations:20,33;recitations:7';
+const RESOURCE_FILTER = 'quran_core:1;translations:20,33;recitations:7;word_by_word_translations:59,100';
 const PAGE_SIZE = '100';
 const FETCH_TIMEOUT_MS = 15_000;
 
@@ -123,10 +123,14 @@ function getApprovedUpstreamPath(operation: SyncOperation, params: URLSearchPara
   }
 
   const snapshotPath = params.get('snapshot_path') || '';
-  if (!/^\/api\/v4\/resources\/snapshots\/(?:quran_core\/1|translations\/(?:20|33)|recitations\/7)$/.test(snapshotPath)) {
+  if (!isAllowedQuranSnapshotPath(snapshotPath)) {
     throw new ContentSyncError('This Quran resource is not enabled for offline sync.', 400, 'invalid_content_sync_resource');
   }
   return snapshotPath;
+}
+
+export function isAllowedQuranSnapshotPath(path: string): boolean {
+  return /^\/api\/v4\/resources\/snapshots\/(?:quran_core\/1|translations\/(?:20|33)|recitations\/7|word_by_word_translations\/(?:59|100))$/.test(path);
 }
 
 export async function requestQuranContentSync(operationValue: string, params: URLSearchParams): Promise<Response> {

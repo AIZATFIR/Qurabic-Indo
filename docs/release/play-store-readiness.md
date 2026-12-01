@@ -2,6 +2,19 @@
 
 Riwayat audit lama di bawah mencatat tanggal dan commit masing-masing. Lihat bagian status production terkini sebelum mengambil keputusan rilis. Ini bukan pernyataan bahwa aplikasi sudah siap dipublikasikan.
 
+## Revalidasi branch kerja (1 Desember 2026, commit `022ab07`)
+
+- Jalur paket offline sekarang mencakup terjemahan kata per kata resmi Quran Foundation: English resource `59` dan Indonesian resource `100`. Snapshot ditolak kecuali berisi tepat 83.665 ID kata unik dalam rentang Quran core. Pembaca dapat menampilkan glos yang tersimpan tanpa jaringan; paket fallback Tanzil/QuranEnc tetap tidak mengklaim glos ini.
+- `tsc --noEmit`, tes unit terkait, tes Playwright audio/offline/privasi, dan build Next.js lokal lulus. Build menghasilkan 22/22 halaman; satu warning lama pada `<img>` di `VideoCard.tsx` tetap ada.
+- Vercel check untuk branch `codex/publish-audio-notice` berstatus `success` (preview), bukan deployment `origin/main`. Produksi tetap HTTP 503 untuk katalog qari dan `POST /api/content-sync` dengan `EDGE_RATE_LIMIT_REQUIRED`; karena itu akses snapshot WBW dari Quran Foundation dan unduhan WBW production belum terbukti.
+- Daftar qari web tidak dipangkas: Playwright memastikan 13 pilihan bawaan tetap tampil saat katalog gagal, dan gabungan katalog uji menampilkan 14 pilihan. Tidak ada kode runtime audio yang berubah; unduhan Android tetap terbatas pada Al-Afasy.
+
+## Verifikasi sumber terjemahan per kata (1 Desember 2026)
+
+- QUL menyediakan unduhan bulk WBW Indonesia (resource 96) dan English berwarna (resource 564), tetapi halaman lisensi masing-masing secara eksplisit menyatakan “We don’t have copyright information for this resource.” Ketersediaan JSON/SQLite dan FAQ QUL yang mengizinkan penggunaan komersial dengan syarat per-resource tidak membuktikan hak redistribusi untuk dua resource tersebut. Jangan bundel atau salin ke Qurabic sebelum pemegang hak/licence diketahui. [Indonesia WBW](https://qul.tarteel.ai/resources/translation/96) · [English WBW](https://qul.tarteel.ai/resources/translation/564) · [FAQ QUL](https://qul.tarteel.ai/faq)
+- Jalur yang terdokumentasi untuk WBW Indonesia dan English adalah Quran Foundation Content Sync (`word_by_word_translations:100` dan `:59`). Syaratnya berupa sinkronisasi berkala saat jaringan tersedia; data tidak boleh diterbitkan sebagai paket/data feed terpisah atau ditanam sebagai bundle statis. Jalur ini cocok untuk cache end-user di dalam aplikasi, bukan unduhan dataset publik. [FAQ resmi QF](https://api-docs.quran.com/docs/tutorials/faq/) · [Developer Terms](https://api-docs.quran.com/legal/developer-terms/)
+- Implementasi Content Sync tersedia di branch kerja, tetapi route production masih HTTP 503 `EDGE_RATE_LIMIT_REQUIRED`, jadi pemakaian WBW offline belum aktif atau terverifikasi pada situs produksi. Setelah rule edge dibenahi, sync harus memakai dua resource resmi, disimpan hanya sebagai bagian dari paket pengguna, diberi atribusi, dan diperbarui dalam batas tujuh hari saat layanan bisa dijangkau. Data QUL yang lisensinya tidak diketahui tidak dipakai.
+
 ## Status terkini (1 Desember 2026, app commit `3cfe0cf`)
 
 - Commit `3cfe0cf` sudah berada di `origin/main` dan deployment Vercel berstatus `success`. Production menyajikan `/data/offline/manifest.json` dengan hash sumber Tanzil v1.1, Kemenag v1.0.1, dan Saheeh International v1.1.2.

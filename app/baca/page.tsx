@@ -63,7 +63,8 @@ function BacaQuranPageContent() {
   const [isMobileControlsOpen, setIsMobileControlsOpen] = useState(false);
   const [focusMode, setFocusMode] = useState(false);
   const [ayahs, setAyahs] = useState<FullAyahWBW[]>([]);
-  const [offlineTextOnly, setOfflineTextOnly] = useState(false);
+  const [offlinePackActive, setOfflinePackActive] = useState(false);
+  const [offlineWordStudyAvailable, setOfflineWordStudyAvailable] = useState(false);
   const [offlinePackNeedsSync, setOfflinePackNeedsSync] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
@@ -245,7 +246,8 @@ function BacaQuranPageContent() {
     async function loadSurahData() {
       setLoading(true);
       setLoadError(false);
-      setOfflineTextOnly(false);
+      setOfflinePackActive(false);
+      setOfflineWordStudyAvailable(false);
       setOfflinePackNeedsSync(false);
       let offlineData: FullAyahWBW[] | null = null;
       try {
@@ -260,7 +262,8 @@ function BacaQuranPageContent() {
 
       if (offlineData?.length) {
         setAyahs(offlineData);
-        setOfflineTextOnly(true);
+        setOfflinePackActive(true);
+        setOfflineWordStudyAvailable(offlineData.some((ayah) => ayah.words.some((word) => Boolean(word.meaningIndo))));
         setLoading(false);
       }
 
@@ -275,7 +278,7 @@ function BacaQuranPageContent() {
         if (cancelled) return;
         if (data.length === 0) throw new Error('No Quran verses were returned by the available sources');
         setAyahs(data);
-        setOfflineTextOnly(false);
+        setOfflinePackActive(false);
       } catch {
         if (!cancelled && !offlineData?.length) setLoadError(true);
       } finally {
@@ -545,7 +548,7 @@ function BacaQuranPageContent() {
                       {t('Tampilan Teks', 'Text display')}
                     </span>
                     <div className="flex items-center gap-2">
-                      {readingMode === 'tadabbur' && !offlineTextOnly && (
+                      {readingMode === 'tadabbur' && (!offlinePackActive || offlineWordStudyAvailable) && (
                         <button
                           onClick={() => setShowInlineMeaning(value => !value)}
                           aria-pressed={showInlineMeaning}
@@ -954,12 +957,11 @@ function BacaQuranPageContent() {
             </div>
           )}
 
-          {offlineTextOnly && !loading && (
+          {offlinePackActive && !loading && (
             <p role="status" className="border-b border-hairline px-5 py-3 text-sm leading-relaxed text-ink-secondary">
-              {t(
-                'Teks Arab dan terjemahan dibaca dari paket offline. Bedah kata dan audio memerlukan koneksi atau unduhan terpisah.',
-                'Arabic text and translation are from the offline pack. Word study and audio require a connection or separate downloads.',
-              )}
+              {offlineWordStudyAvailable
+                ? t('Teks, terjemahan, dan arti kata per kata dibaca dari paket offline. Bedah akar dan tilawah memerlukan koneksi atau unduhan audio.', 'Text, translation, and word-by-word meanings are from the offline pack. Root study and recitation require a connection or downloaded audio.')
+                : t('Teks Arab dan terjemahan dibaca dari paket offline. Arti kata dan tilawah memerlukan koneksi atau unduhan terpisah.', 'Arabic text and translation are from the offline pack. Word meanings and recitation require a connection or separate downloads.')}
             </p>
           )}
 
@@ -1122,7 +1124,7 @@ function BacaQuranPageContent() {
                       }`}
                     >
                       {ayah.words.map((word, wIdx) => {
-                        if (offlineTextOnly) {
+                        if (offlinePackActive) {
                           return (
                             <span
                               key={`${selectedSurah}:${ayah.ayahNumber}:offline:${word.position || wIdx + 1}`}
@@ -1132,6 +1134,11 @@ function BacaQuranPageContent() {
                               dir="rtl"
                             >
                               {word.arabic}
+                              {readingMode === 'tadabbur' && showInlineMeaning && word.meaningIndo && (
+                                <span data-inline-meaning dir="auto" className="mt-1 max-w-[200px] font-sans text-sm leading-snug text-ink-secondary">
+                                  {word.meaningIndo}
+                                </span>
+                              )}
                             </span>
                           );
                         }

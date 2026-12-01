@@ -1,7 +1,8 @@
 import type { FullAyahWBW, WBWWord } from '@/lib/api/quran-corpus-api';
-import { getConsistentOfflineChapterRows, getContentRowsForChapter, getContentRowsForResource, getOfflineQuranPackage } from './quran-content-store';
+import { getConsistentOfflineChapterRows, getContentRowsForChapter, getContentRowsForResource, getContentRowsForWordRange, getOfflineQuranPackage } from './quran-content-store';
 import { SURAH_LIST } from '@/lib/data/surah-list';
 import { searchOfflineTranslationRows } from './quran-translation-search';
+import { attachOfflineWordTranslations, hasOfflineWordTranslationResource } from './quran-word-translations';
 
 function stringField(data: Record<string, unknown>, field: string): string {
   return typeof data[field] === 'string' ? data[field] as string : '';
@@ -54,6 +55,11 @@ export async function getOfflineQuranSurah(
     throw new Error('The saved Quran text for this surah is incomplete.');
   }
 
+  const wordTranslationId = language === 'en' ? 59 : 100;
+  const wordTranslationRows = hasOfflineWordTranslationResource(packageState.resourcesFilter, wordTranslationId)
+    ? await getContentRowsForWordRange(wordTranslationId, Math.min(...words.map((row) => numberField(row.data, 'id'))), Math.max(...words.map((row) => numberField(row.data, 'id'))))
+    : [];
+
   const translations = new Map<string, string>();
   for (const row of translationRows) {
     const verseKey = stringField(row.data, 'verse_key');
@@ -85,9 +91,16 @@ export async function getOfflineQuranSurah(
     wordsByVerse.set(verseKey, verseWords);
   }
 
+  const wordsWithOfflineTranslations = new Map(attachOfflineWordTranslations(
+    [...wordsByVerse.values()].flat(),
+    wordTranslationRows,
+  ).map((word) => [word.id, word.meaningIndo]));
+
   return verses.map((row) => {
     const verseKey = stringField(row.data, 'verse_key') || `${surahNumber}:${numberField(row.data, 'verse_number')}`;
-    const verseWords = (wordsByVerse.get(verseKey) || []).sort((a, b) => a.position - b.position);
+    const verseWords = (wordsByVerse.get(verseKey) || [])
+      .map((word) => ({ ...word, meaningIndo: wordsWithOfflineTranslations.get(word.id) || word.meaningIndo }))
+      .sort((a, b) => a.position - b.position);
     const translation = translations.get(verseKey);
     if (!stringField(row.data, 'text_uthmani') || !verseWords.length || !translation) {
       throw new Error('The saved Quran text or translation for this surah is incomplete.');

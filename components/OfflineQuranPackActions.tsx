@@ -194,8 +194,8 @@ export default function OfflineQuranPackActions() {
       setNotice(usedLicensedSources
         ? t('Teks dan terjemahan lengkap tersimpan. Sumber: Tanzil 1.1, Kemenag 1.0.1, Saheeh International 1.1.2. Audio dan bedah kata perlu diunduh atau koneksi terpisah.', 'The complete text and translations are saved. Sources: Tanzil 1.1, Kemenag 1.0.1, Saheeh International 1.1.2. Audio and word study need a separate download or connection.')
         : persistentStorage
-          ? t('Teks Al-Qur’an dan dua terjemahan sudah tersimpan di perangkat.', 'Quran text and both translations are saved on this device.')
-          : t('Teks dan terjemahan tersimpan di perangkat. Sistem dapat mengelola ulang penyimpanan saat ruang sangat terbatas.', 'Text and translations are saved on this device. The system may reclaim storage when space is critically low.'));
+          ? t('Teks, dua terjemahan, dan arti kata per kata tersimpan di perangkat.', 'Quran text, both translations, and word-by-word meanings are saved on this device.')
+          : t('Teks, terjemahan, dan arti kata per kata tersimpan. Sistem dapat mengelola ulang penyimpanan saat ruang sangat terbatas.', 'Text, translations, and word-by-word meanings are saved. The system may reclaim storage when space is critically low.'));
     } catch (caught) {
       if (controller.signal.aborted) {
         setNotice(offlinePackage
@@ -237,11 +237,15 @@ export default function OfflineQuranPackActions() {
         ? t('Menyimpan teks Arab…', 'Saving Arabic text…')
       : progress.resourceGroup === 'recitations'
         ? t('Menyelaraskan audio qari…', 'Syncing recitation audio…')
+        : progress.resourceGroup === 'word_by_word_translations'
+          ? t('Menyimpan arti kata per kata…', 'Saving word-by-word meanings…')
         : t('Menyimpan terjemahan…', 'Saving translations…')
     : t(`Menyelaraskan halaman ${progress?.page || 1}…`, `Syncing page ${progress?.page || 1}…`);
   const savedAt = offlinePackage?.lastSuccessfulSyncAt
     ? new Intl.DateTimeFormat(language === 'id' ? 'id-ID' : 'en', { dateStyle: 'medium' }).format(new Date(offlinePackage.lastSuccessfulSyncAt))
     : '';
+  const offlineWordStudySaved = offlinePackage?.provider !== 'tanzil-quranenc'
+    && offlinePackage?.resourcesFilter.split(';').includes('word_by_word_translations:59,100');
 
   return (
     <section aria-labelledby="offline-quran-heading" className="space-y-3 border-t border-hairline pt-4">
@@ -250,10 +254,9 @@ export default function OfflineQuranPackActions() {
           {t('Baca tanpa internet', 'Read offline')}
         </h3>
         <p className="mt-1 text-sm leading-relaxed text-ink-secondary">
-          {t(
-            'Simpan teks Al-Qur’an dan terjemahan Indonesia Kemenag RI serta Saheeh International. Paket ini mencakup semua 114 surah; audio dan bedah kata tidak termasuk.',
-            'Save Quran text and the Kemenag RI Indonesian and Saheeh International translations. The pack includes all 114 surahs; audio and word study are separate.',
-          )}
+          {offlineWordStudySaved
+            ? t('Paket mencakup semua 114 surah, terjemahan, dan arti kata per kata Indonesia serta English. Audio tilawah diunduh terpisah.', 'This pack includes all 114 surahs, translations, and Indonesian and English word-by-word meanings. Recitation audio is downloaded separately.')
+            : t('Simpan teks Al-Qur’an dan terjemahan Indonesia Kemenag RI serta Saheeh International. Paket mencakup semua 114 surah; arti kata per kata ikut tersedia bila sinkronisasi resmi berhasil.', 'Save Quran text and the Kemenag RI Indonesian and Saheeh International translations. The pack includes all 114 surahs; word-by-word meanings are included when official sync succeeds.')}
         </p>
         <p className="mt-1 text-xs text-ink-mute">
           {t('Sumber: ', 'Sources: ')}
