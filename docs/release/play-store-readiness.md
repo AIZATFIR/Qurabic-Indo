@@ -2,13 +2,14 @@
 
 Riwayat audit lama di bawah mencatat tanggal dan commit masing-masing. Lihat bagian status production terkini sebelum mengambil keputusan rilis. Ini bukan pernyataan bahwa aplikasi sudah siap dipublikasikan.
 
-## Status production terkini (1 Desember 2026, commit `32ad471`)
+## Status production terkini (1 Desember 2026, commit `d5f168b`)
 
-- GitHub melaporkan deployment Vercel `success` untuk `32ad471`. `/privacy` merespons HTTP 200 dan Playwright pada production lulus 2/2 untuk kebijakan log dan pengungkapan host audio dalam Bahasa Indonesia serta English.
-- Web mempertahankan 13 qari EveryAyah/MP3Quran; perubahan ini hanya menambahkan pengungkapan host dan koneksi pada kebijakan privasi. Daftar audio web tidak dipangkas.
-- Katalog qari Quran Foundation, pencarian ayat English, dan `POST /api/content-sync` masih merespons HTTP 503. Body Content Sync menyatakan pembatas laju edge belum disetel; unduhan offline dan katalog native dinamis karena itu belum tersedia di production.
-- Build Next.js lokal pada heap 1,5 GiB lulus. Peringatan lint `VideoCard.tsx` tentang elemen `<img>` masih ada. Build dan Playwright Chromium bukan uji Android fisik.
-- Kesimpulan: pembaruan sumber dan privasi sudah tayang; aplikasi Android belum siap dirilis karena Content Sync, uji perangkat, hak sumber, dan pemeriksaan Play Console masih terbuka.
+- GitHub melaporkan deployment Vercel `success` untuk `d5f168b`. Tes Playwright Chromium pada production lulus 1/1 untuk root `m-r-A`; halaman menampilkan entri Lane `مَرْءٌ` beserta sitasi Part 7, halaman 2702. Perbaikan ini juga membuat halaman meminta detail akar saat data awalnya berisi `lexicon: null`.
+- Pilihan qari web tetap seperti sebelumnya: 13 qari bawaan dipertahankan saat katalog gagal, dan daftar digabung dengan katalog resmi saat tersedia. Pembatasan simpan offline ke Mishary hanya berlaku di aplikasi Android.
+- `/api/qf/recitations?language=en` dan `/api/search/ayah?q=mercy&language=en` masih HTTP 503 `EDGE_RATE_LIMIT_REQUIRED`; Content Sync masih tertahan oleh konfigurasi rate limit edge dan kredensial Quran Foundation. Katalog native dinamis dan unduhan offline belum siap di production.
+- AAB lokal baru untuk source `d5f168b`: version code `2`, version name `1.0.1`, 3.086.660 byte, SHA-256 `4f8ab6d6e680b47658a2b6ff9ac5cf016dfb4e927fa1641b2c533f6a6e38aef2f`. `jarsigner` memverifikasi signature; fingerprint sertifikat cocok dengan upload key lokal. `bundletool 1.18.3 validate` lulus. Manifest memuat `com.qurabic.indo`, min SDK 24, target SDK 36.
+- Version code `2` belum dicocokkan dengan Play Console. Bundle masih membuka situs production dari Capacitor dan membawa 0 file data offline Quran; tidak ada perangkat Android tersambung untuk uji install, baca, audio, atau offline. AAB ini kandidat uji lokal, belum layak dinyatakan siap upload.
+- Build Next.js lokal pada heap 1,5 GiB dan `tsc --noEmit` lulus. Peringatan lint `VideoCard.tsx` tentang elemen `<img>` masih ada. Ini bukan uji Android fisik.
 
 ## Revalidasi pilihan qari (1 Desember 2026)
 
