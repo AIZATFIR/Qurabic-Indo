@@ -10,6 +10,13 @@ Status berikut diperbarui 30 November 2026 setelah commit `3e97711`. Perubahan k
 - Workspace ini tidak memiliki sesi/token Vercel atau kredensial server Quran Foundation, dan tidak ada perangkat Android yang tersambung. Ini bukan bukti bahwa pemilik akun tidak memilikinya.
 - Kesimpulan: situs dan tilawah online yang diuji berfungsi; aplikasi Android belum siap dirilis karena sinkronisasi offline, verifikasi perangkat, hak sumber, dan pemeriksaan Play Console masih terbuka.
 
+## Revalidasi pilihan qari (1 Desember 2026)
+
+- Commit `0c39856` sudah berada di `origin/main`; Vercel melaporkan `success`.
+- Penyebab pilihan web hilang adalah fallback production hanya mempertahankan qari dengan ID Quran Foundation. Sekarang browser web tetap menampilkan 13 qari lama ketika katalog gagal dan menggabungkannya dengan katalog resmi saat tersedia. Aplikasi native tetap menggunakan daftar Quran Foundation.
+- Playwright Chromium langsung pada production lulus 2/2 dengan respons katalog 503 dan respons katalog sukses tiruan. Saat qari selain Al-Afasy dipilih, tombol unduh offline nonaktif; saat Al-Afasy dipilih, tombolnya aktif. Audio dalam tes memakai media mock, jadi ini tidak membuktikan playback suara nyata atau perangkat Android.
+- Build production Next.js dan `tsc --noEmit` lulus. API katalog masih memerlukan konfigurasi production; ketersediaan 13 qari statis tidak mengatasi Content Sync, signing, perangkat, hak sumber, atau pemeriksaan Play Console yang masih menjadi release hold.
+
 ## Revalidasi lokal (1 Desember 2026)
 
 - Playwright pada production mereproduksi peringatan palsu bahwa shell pembaca belum tersimpan, walaupun service worker sudah menyimpan halaman `/baca` beserta aset statisnya. Penyebabnya pemeriksaan UI mencari cache `qurabic-reader-shell-v1`, sedangkan service worker aktif memakai versi `v2`.

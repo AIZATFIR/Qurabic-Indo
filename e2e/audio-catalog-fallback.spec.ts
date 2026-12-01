@@ -40,8 +40,28 @@ test('Al-Afasy recitation continues from an official audio host when the catalog
   await qariSelect.selectOption('al_luhaidan');
   await expect(page.getByRole('button', { name: 'Simpan ayat 1 offline' })).toBeDisabled();
   await qariSelect.selectOption('alafasy');
+  await expect(page.getByRole('button', { name: 'Simpan ayat 1 offline' })).toBeEnabled();
   await page.getByRole('button', { name: 'Pengaturan audio' }).click();
   await expect(page.getByRole('button', { name: /Jeda Tilawah/ })).toBeVisible({ timeout: 15000 });
   await expect.poll(() => page.evaluate(() => (window as Window & { __qurabicAudioSources?: string[] }).__qurabicAudioSources || []))
     .toContain('https://verses.quran.com/Alafasy/mp3/018001.mp3');
+});
+
+test('web keeps its full reciter list when the official catalog loads', async ({ page }) => {
+  await page.route('**/api/qf/recitations*', (route) => route.fulfill({
+    json: {
+      recitations: [
+        { id: 7, reciterName: 'Mishary Rashid Alafasy', style: 'Murattal' },
+        { id: 2, reciterName: 'Abdul Basit', style: 'Murattal' },
+      ],
+    },
+  }));
+
+  await page.goto('/baca?surah=18&ayah=1', { waitUntil: 'domcontentloaded' });
+  await page.getByRole('button', { name: 'Putar Tilawah', exact: true }).click();
+  await page.getByRole('button', { name: 'Pengaturan audio' }).click();
+  const qariSelect = page.getByRole('combobox', { name: 'Qari' });
+  await expect(qariSelect.locator('option')).toHaveCount(14);
+  await expect(qariSelect.locator('option[value="al_luhaidan"]')).toHaveCount(1);
+  await expect(qariSelect.locator('option[value="qf-2"]')).toHaveCount(1);
 });
