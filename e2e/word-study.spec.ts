@@ -326,7 +326,9 @@ test.describe('Word Study (Qurabic Indo) Polish & Visual Regression', () => {
     await expect(datasetSummary).toBeVisible();
     await datasetSummary.locator('summary').click();
     await expect(datasetSummary.locator('p[lang="en"]')).toContainText('The root رَأَى primarily means');
-    await expect(meaningSection.getByRole('link', { name: 'Open a related Qur’anic lemma in Qabas · Birzeit' })).toHaveAttribute('href', 'https://sina.birzeit.edu/qabas/lemma/202001196');
+    const qabasFamily = meaningSection.locator('details').filter({ hasText: 'Open the related family lemmas in Qabas · Birzeit' });
+    await qabasFamily.locator('summary').click();
+    await expect(qabasFamily.getByRole('link').first()).toHaveAttribute('href', 'https://sina.birzeit.edu/qabas/lemma/202001196');
   });
 
   test('root page loads sourced Arabic forms outside the Quran only when requested', async ({ page }) => {

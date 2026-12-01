@@ -115,9 +115,16 @@ export default function RootDetailView({ root: initialRoot, lemmaSamples: initia
     return sample ? [{ key, sample }] : [];
   }), [visibleFamilyLemmas, lemmaSamples]);
   const visibleGlossSignature = visibleSamples.map(({ key, sample }) => `${key}:${sample.coordinate}`).join('|');
-  const firstQabasLemmaId = familyLemmas
-    .map((lemma) => lemmaSamples[`${lemma.pos}:${lemma.lemmaBw}`]?.qabasLemmaId)
-    .find(Boolean);
+  const qabasFamilyLemmaLinks = useMemo(() => {
+    const seen = new Set<string>();
+    return familyLemmas.flatMap((lemma) => {
+      const sample = lemmaSamples[`${lemma.pos}:${lemma.lemmaBw}`];
+      const id = sample?.qabasLemmaId;
+      if (!id || seen.has(id)) return [];
+      seen.add(id);
+      return [{ id, arabic: sample.formArabic, pos: lemma.pos }];
+    });
+  }, [familyLemmas, lemmaSamples]);
   const laneDefinition = lexicon?.entries
     .flatMap((entry) => entry.senses.map((sense) => ({ entry, sense })))
     .find(({ sense }) => Boolean(sense.englishText || sense.text));
@@ -440,9 +447,20 @@ export default function RootDetailView({ root: initialRoot, lemmaSamples: initia
           <LaneSourceText text={laneDefinition.sense.englishText || laneDefinition.sense.text} className="py-2 text-base leading-relaxed text-ink-primary" />
           <p className="text-sm text-ink-secondary">{language === 'en' ? `Book I, Part ${laneDefinition.sense.citation?.volume || laneDefinition.entry.volume}, p. ${laneDefinition.sense.citation?.page || laneDefinition.entry.page}` : `Buku I, Bagian ${laneDefinition.sense.citation?.volume || laneDefinition.entry.volume}, hlm. ${laneDefinition.sense.citation?.page || laneDefinition.entry.page}`}</p>
         </details>}
-        {firstQabasLemmaId && <a href={`https://sina.birzeit.edu/qabas/lemma/${firstQabasLemmaId}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
-          <span>{t('Lihat lema terkait di Qabas · Birzeit', 'Open a related Qur’anic lemma in Qabas · Birzeit')}</span><ExternalLink className="h-4 w-4" aria-hidden="true" />
-        </a>}
+        {qabasFamilyLemmaLinks.length > 0 && <details className="max-w-4xl border-l-2 border-primary/40 pl-4 sm:pl-5">
+          <summary className="min-h-11 cursor-pointer py-2 text-base font-medium text-ink-secondary focus-visible:outline-primary">
+            {t('Lihat lema keluarga kata di Qabas · Birzeit', 'Open the related family lemmas in Qabas · Birzeit')} ({number(qabasFamilyLemmaLinks.length)})
+          </summary>
+          <ul className="space-y-1 py-2">
+            {qabasFamilyLemmaLinks.map((lemma) => <li key={lemma.id}>
+              <a href={`https://sina.birzeit.edu/qabas/lemma/${lemma.id}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 text-base text-primary underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+                <bdi lang="ar" dir="rtl" className="font-arabic">{lemma.arabic}</bdi>
+                <span className="text-sm text-ink-secondary">· {posLabel(lemma.pos)}</span>
+                <ExternalLink className="h-4 w-4" aria-hidden="true" />
+              </a>
+            </li>)}
+          </ul>
+        </details>}
         {root.classicalArabicExcerpt && <details className="border-l-2 border-primary/40 pl-4 sm:pl-5">
           <summary className="min-h-11 cursor-pointer py-2 text-base font-medium text-ink-secondary focus-visible:outline-primary">{t('Buka kutipan Arab · Al-Mufradat karya al-Raghib', 'Open Arabic excerpt · al-Raghib’s Al-Mufradat')}</summary>
           <p lang="ar" dir="rtl" className="max-h-48 overflow-y-auto whitespace-pre-line break-words py-2 text-lg leading-9 text-ink-primary">{root.classicalArabicExcerpt}</p>
