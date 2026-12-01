@@ -6,9 +6,9 @@ This is the single current copy draft; [play-listing-draft.md](play-listing-draf
 
 ## Submission status: hold
 
-Checked 30 November 2026: production Playwright passed 15/15 for the tested web flows, including an Al-Afasy play path; this is not Android-device verification. `GET /api/qf/recitations?language=en`, `GET /api/search/ayah?q=mercy&language=en`, and `POST /api/content-sync` return `503 EDGE_RATE_LIMIT_REQUIRED`. The dynamic reciter catalog, English verse search, and Quran offline sync are not available in production. Keep this listing on hold until the Vercel rate-limit rule and approved Quran Foundation credentials are in place, source rights and Play Console disclosures are settled, and a signed Android build passes device checks.
+Checked 1 December 2026: production Playwright passed 15/15 for tested web flows, including Al-Afasy playback, and 1/1 for saving the complete Tanzil/QuranEnc text pack after the Quran Foundation route returned `EDGE_RATE_LIMIT_REQUIRED`, then reading a verse offline. These are browser tests, not Android-device verification. The dynamic Quran Foundation reciter catalog, its audio metadata/download path, and the protected English search endpoint remain unavailable in production because the Vercel rate-limit rule and Quran Foundation credentials have not been verified. Keep this listing on hold until source rights and Play Console disclosures are settled and a signed Android build passes device checks.
 
-Do not add offline text-download claims until production Content Sync works and the complete package has been tested on a physical Android device. Do not claim recitation downloads until storage and playback have passed a physical Android test and the source rights are confirmed.
+The production site can currently save the complete offline text pack from hash-verified, first-party Tanzil and QuranEnc snapshots when the Content Sync gate is unavailable. Do not add this offline claim to the Play listing until the same flow has passed on a physical Android device. Do not claim recitation downloads until storage and playback have passed a physical Android test and the source rights are confirmed.
 
 ## English (United States)
 
