@@ -14,6 +14,27 @@ export interface AlQuranReading {
 const readings = readingsData as AlQuranReading[];
 const normalize = (text: string) => stripArabicHarakat(text).replace(/\s+/g, '');
 
+export function searchAlQuranRootReadings(query: string, offset = 0, limit = 30): { items: AlQuranReading[]; total: number } {
+  const safeOffset = Number.isFinite(offset) ? Math.max(0, Math.floor(offset)) : 0;
+  const safeLimit = Number.isFinite(limit) ? Math.min(50, Math.max(1, Math.floor(limit))) : 30;
+  const cleanQuery = query.trim().toLocaleLowerCase();
+  const arabicQuery = /[\u0600-\u06ff]/.test(query);
+  const roots = readings.filter((reading) => reading.categorie === 'RACINE');
+  const matches = cleanQuery
+    ? roots.filter((reading) =>
+        arabicQuery
+          ? normalize(reading.racine) === normalize(query)
+          : reading.definition_en
+              .split(/\n\s*\*\*Uses\*\*/)[0]
+              .replace(/<\/?mark>/g, '')
+              .toLocaleLowerCase()
+              .includes(cleanQuery),
+      )
+    : roots;
+
+  return { items: matches.slice(safeOffset, safeOffset + safeLimit), total: matches.length };
+}
+
 export function getAlQuranRootReading(root: string): AlQuranReading | null {
   const cleanRoot = root.replace(/-/g, '');
   const arabicRoot = /[\u0600-\u06ff]/.test(cleanRoot) ? cleanRoot : buckwalterToArabic(cleanRoot);

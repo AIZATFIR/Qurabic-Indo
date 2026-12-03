@@ -1,9 +1,28 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { getAlQuranWordReadings, getAlQuranRootReading } from './al-quran-root-readings';
+import { getAlQuranWordReadings, getAlQuranRootReading, searchAlQuranRootReadings } from './al-quran-root-readings';
 import { getCanonicalRootDetail, getCanonicalWordDetail } from '../morphology/canonical-service';
 
 describe('al-quran.fr root and particle readings', () => {
+  it('searches the published root readings and paginates without mixing non-root categories', () => {
+    const first = searchAlQuranRootReadings('', 0, 5);
+    assert.equal(first.total, 1684);
+    assert.equal(first.items.length, 5);
+    assert.ok(first.items.every((item) => item.categorie === 'RACINE'));
+
+    const sabr = searchAlQuranRootReadings('صبر', 0, 10);
+    assert.equal(sabr.total, 1);
+    assert.equal(sabr.items[0].racine, 'صبر');
+
+    const english = searchAlQuranRootReadings('patience', 0, 10);
+    assert.ok(english.total > 0);
+    assert.ok(english.items.every((item) => /patience/i.test(item.definition_en.split(/\n\s*\*\*Uses\*\*/)[0])));
+
+    const second = searchAlQuranRootReadings('', 5, 5);
+    assert.equal(second.items.length, 5);
+    assert.notEqual(second.items[0].racine, first.items[0].racine);
+  });
+
   it('matches only exact QAC root spellings and keeps the source category', () => {
     const reading = getAlQuranRootReading('q-s-w');
     assert.equal(reading?.racine, 'قسو');
