@@ -5,6 +5,9 @@
 | Before playback | Player stays hidden; no playback warning. |
 | Waiting for audio | Player remains visible with a loading indicator and the selected ayah. Translation startup/buffering may wait up to 10 seconds before trying the next source. |
 | Arabic running | Player identifies the selected human reciter and current ayah. |
+| MP3Quran surah recording with valid ayah timings | Playback stays on the original full-surah file; current ayah follows the timing index, next/previous seek to its boundaries, and repeat replays that segment. |
+| MP3Quran timing load or validation fails | Full-surah playback remains available; ayah navigation/repeat stay disabled and the player labels it as a full-surah recording. |
+| Timed recitation paused, resumed, or reloaded | Pause preserves the current segment; resume continues it; reload never starts audio automatically. |
 | Translation running | Player identifies the human translation and selected interface language. |
 | Done | Playback stops at the configured end; the player offers Play again and does not claim another track is active. |
 | Cancelled or paused | Player shows a paused state; resuming continues or restarts the same ayah. |

@@ -33,7 +33,7 @@ export default function QuranAudioPlayer({ audio, surahNameIndo, surahNameArabic
   const stopAfterCurrentAyahRef = useRef(false);
   const progressFillRef = useRef<HTMLSpanElement>(null);
   const progressThumbRef = useRef<HTMLSpanElement>(null);
-  const { currentAyah, playbackState, isPlaying, isLoading, isReadingTranslation, translationAudioUnavailable, handsfreeMode, currentQariMeta, readLiveProgress } = audio;
+  const { currentAyah, playbackState, isPlaying, isLoading, isReadingTranslation, translationAudioUnavailable, handsfreeMode, currentQariMeta, readLiveProgress, supportsAyahNavigation } = audio;
   const currentTranslationUnavailable = handsfreeMode !== 'off' && currentAyah !== null && !audio.isHumanTranslationAvailableForCurrentAyah;
   const idleWithoutTrack = playbackState === 'idle' && currentAyah === null;
   const currentRecitationUrl = getAudioCandidateUrls(surahNumber, currentAyah || 1, audio.selectedQari, currentQariMeta)[0] || '';
@@ -217,21 +217,21 @@ export default function QuranAudioPlayer({ audio, surahNameIndo, surahNameArabic
         </button>
       ) : playerMode === 'compact' ? (
         <div className="flex min-h-14 items-center gap-0 px-1">
-          <button type="button" onClick={audio.prevAyah} disabled={!currentAyah || currentQariMeta.isSurahLevel || (currentAyah <= 1 && audio.currentTime <= 3)} className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-ink-secondary disabled:opacity-40" aria-label={t('Ayat sebelumnya', 'Previous verse')}><SkipBack className="h-4 w-4" /></button>
+          <button type="button" onClick={audio.prevAyah} disabled={!currentAyah || !supportsAyahNavigation || (currentAyah <= 1 && audio.currentTime <= 3)} className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-ink-secondary disabled:opacity-40" aria-label={t('Ayat sebelumnya', 'Previous verse')}><SkipBack className="h-4 w-4" /></button>
           <button type="button" onClick={audio.togglePlayPause} className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full bg-primary text-white" aria-label={toggleLabel} title={toggleLabel}>
             {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
           </button>
           <span className={`min-w-0 flex-1 text-center text-xs font-medium tabular-nums ${audio.error ? 'whitespace-normal leading-tight text-ink-secondary' : 'truncate'}`} aria-live="polite">
-            {audio.error ? audioErrorText : currentAyah === null ? (language === 'en' ? currentQariMeta.nameEnglish : currentQariMeta.name) : <><bdi>{currentQariMeta.isSurahLevel ? surahNumber : `${surahNumber}:${currentAyah}`}</bdi><span className="ms-1 font-normal text-ink-secondary">{currentQariMeta.isSurahLevel ? t('Surat penuh', 'Full surah') : currentTranslationUnavailable ? t('Tanpa terjemahan', 'No translation audio') : translationAudioUnavailable ? t('Terjemahan terlewat', 'Translation skipped') : isReadingTranslation ? t('Terjemahan', 'Translation') : t('Tilawah', 'Recitation')}</span></>}
+            {audio.error ? audioErrorText : currentAyah === null ? (language === 'en' ? currentQariMeta.nameEnglish : currentQariMeta.name) : <><bdi>{currentQariMeta.isSurahLevel && !supportsAyahNavigation ? surahNumber : `${surahNumber}:${currentAyah}`}</bdi><span className="ms-1 font-normal text-ink-secondary">{currentQariMeta.isSurahLevel && !supportsAyahNavigation ? t('Surat penuh', 'Full surah') : currentTranslationUnavailable ? t('Tanpa terjemahan', 'No translation audio') : translationAudioUnavailable ? t('Terjemahan terlewat', 'Translation skipped') : isReadingTranslation ? t('Terjemahan', 'Translation') : t('Tilawah', 'Recitation')}</span></>}
           </span>
-          <button type="button" onClick={audio.nextAyah} disabled={!currentAyah || currentAyah >= totalAyahs || currentQariMeta.isSurahLevel} className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-ink-secondary disabled:opacity-40" aria-label={t('Ayat selanjutnya', 'Next verse')}><SkipForward className="h-4 w-4" /></button>
+          <button type="button" onClick={audio.nextAyah} disabled={!currentAyah || currentAyah >= totalAyahs || !supportsAyahNavigation} className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-ink-secondary disabled:opacity-40" aria-label={t('Ayat selanjutnya', 'Next verse')}><SkipForward className="h-4 w-4" /></button>
           <button type="button" onClick={() => { setSettingsOpen(true); setPlayerMode('expanded'); }} className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-ink-secondary hover:bg-canvas-soft" aria-label={t('Pengaturan audio', 'Audio settings')} title={t('Pilih qari dan pengaturan audio', 'Choose a reciter and audio settings')}><Settings2 className="h-4 w-4" /></button>
           <button type="button" onClick={() => setPlayerMode('hidden')} className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-ink-secondary hover:bg-canvas-soft" aria-label={t('Sembunyikan pemutar', 'Hide audio player')}><X className="h-4 w-4" /></button>
         </div>
       ) : <>
       <div className="sticky top-0 z-10 flex items-center gap-2 bg-canvas-surface px-3 pt-2 pb-1">
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold" title={surahNameArabic}>{surahDisplayName} · {currentQariMeta.isSurahLevel ? t('Surat penuh', 'Full surah') : `${t('Ayat', 'Verse')} ${currentAyah || 1}/${totalAyahs}`}</p>
+          <p className="truncate text-sm font-semibold" title={surahNameArabic}>{surahDisplayName} · {currentQariMeta.isSurahLevel && !supportsAyahNavigation ? t('Surat penuh', 'Full surah') : `${t('Ayat', 'Verse')} ${currentAyah || 1}/${totalAyahs}`}</p>
           <p className="truncate text-xs text-ink-secondary" aria-live="polite">
             {isReadingTranslation
               ? language === 'en' ? t('Terjemahan Inggris', 'English translation') : t('Terjemahan Indonesia', 'Indonesian translation')
@@ -261,13 +261,13 @@ export default function QuranAudioPlayer({ audio, surahNameIndo, surahNameArabic
           </span>
         </label>
         <div className="flex items-center gap-2 px-3 pb-2">
-          <button className={controlClass} onClick={audio.prevAyah} disabled={currentQariMeta.isSurahLevel || ((currentAyah || 1) <= 1 && audio.currentTime <= 3)} aria-label={t('Ayat sebelumnya', 'Previous verse')}><SkipBack className="h-4 w-4" /></button>
-          <button className={controlClass} onClick={audio.nextAyah} disabled={(currentAyah || 1) >= totalAyahs || currentQariMeta.isSurahLevel} aria-label={t('Ayat selanjutnya', 'Next verse')}><SkipForward className="h-4 w-4" /></button>
+          <button className={controlClass} onClick={audio.prevAyah} disabled={!supportsAyahNavigation || ((currentAyah || 1) <= 1 && audio.currentTime <= 3)} aria-label={t('Ayat sebelumnya', 'Previous verse')}><SkipBack className="h-4 w-4" /></button>
+          <button className={controlClass} onClick={audio.nextAyah} disabled={(currentAyah || 1) >= totalAyahs || !supportsAyahNavigation} aria-label={t('Ayat selanjutnya', 'Next verse')}><SkipForward className="h-4 w-4" /></button>
           <label className="flex min-w-0 flex-1 items-center gap-1 text-sm">
             <span>{t('Ulangi:', 'Repeat:')}</span>
             <select aria-label={t('Ulangi', 'Repeat')} title={`${t('Ulangi', 'Repeat')}: ${repeatLabel}`} value={audio.repeatMode} onChange={event => audio.setRepeatMode(event.target.value as RepeatMode)} className="min-h-11 min-w-0 flex-1 bg-canvas-surface text-sm text-ink-primary">
               <option value="off">{t('Mati', 'Off')}</option>
-              <option value="ayah" disabled={currentQariMeta.isSurahLevel}>{t('Ayat ini', 'This verse')}</option>
+              <option value="ayah" disabled={!supportsAyahNavigation}>{t('Ayat ini', 'This verse')}</option>
               <option value="surah">{t('Surat ini', 'This surah')}</option>
             </select>
           </label>
@@ -302,8 +302,8 @@ export default function QuranAudioPlayer({ audio, surahNameIndo, surahNameArabic
             </select>
           </label>
           <p className="text-sm text-ink-secondary">{qariDescription(currentQariMeta)}</p>
-          {currentQariMeta.isSurahLevel && <p className="text-sm leading-relaxed text-ink-secondary">{t('Rekaman qari ini tersedia per surat penuh. Pilih qari lain untuk handsfree dan ulangi per ayat.', 'This reciter has full-surah recordings. Choose another reciter for handsfree and verse repeat.')}</p>}
-          <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={audio.autoNext} disabled={currentQariMeta.isSurahLevel} onChange={event => audio.setAutoNext(event.target.checked)} className="h-4 w-4 accent-primary" />{t('Lanjut otomatis ke ayat berikutnya', 'Continue to the next verse automatically')}</label>
+          {currentQariMeta.isSurahLevel && !supportsAyahNavigation && <p className="text-sm leading-relaxed text-ink-secondary">{t('Rekaman surat penuh tersedia; penanda ayat belum tersedia.', 'Full-surah recording available; verse timing is not available.')}</p>}
+          <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={audio.autoNext} disabled={!supportsAyahNavigation} onChange={event => audio.setAutoNext(event.target.checked)} className="h-4 w-4 accent-primary" />{t('Lanjut otomatis ke ayat berikutnya', 'Continue to the next verse automatically')}</label>
           <p className="text-sm text-ink-secondary">{t('Simpan tilawah qari ini ke penyimpanan aplikasi untuk diputar offline.', 'Save this recitation in app storage for offline listening.')}</p>
           {!offlineDownloadSupported && <p className="text-sm leading-relaxed text-ink-secondary">{t('Qari ini tetap bisa diputar online. Unduhan offline tersedia untuk Al-Afasy dan rekaman satu-surah MP3Quran di Android.', 'This reciter can still stream online. Offline downloads support Al-Afasy and MP3Quran full-surah recordings on Android.')}</p>}
           <div className="space-y-2 border-t border-hairline pt-3">

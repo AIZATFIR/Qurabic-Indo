@@ -55,11 +55,23 @@ export interface QariMeta {
   surahAudioBaseUrl?: string;
   surahAudioFallbackUrl?: string;
   isSurahLevel?: boolean;
+  mp3QuranTimingReadId?: number;
   qfRecitationId?: number;
 }
 
 /** Convert the public MP3Quran catalogue into complete-Quran surah recordings. */
-export function parseMp3QuranReciterCatalog(payload: unknown): QariMeta[] {
+export function parseMp3QuranTimingReadIds(payload: unknown): Set<number> {
+  if (!Array.isArray(payload)) return new Set();
+  return new Set(payload.flatMap((value) => {
+    if (!value || typeof value !== 'object') return [];
+    const read = value as Record<string, unknown>;
+    return Number.isInteger(read.id) && Number(read.id) > 0 && read.soar_count === 114 && typeof read.folder_url === 'string' && isMp3QuranAudioUrl(read.folder_url)
+      ? [Number(read.id)]
+      : [];
+  }));
+}
+
+export function parseMp3QuranReciterCatalog(payload: unknown, timingReadIds: ReadonlySet<number> = new Set()): QariMeta[] {
   if (!payload || typeof payload !== 'object' || !Array.isArray((payload as { reciters?: unknown }).reciters)) return [];
   const fullCoverage = Array.from({ length: 114 }, (_, index) => index + 1);
   return ((payload as { reciters: Array<Record<string, unknown>> }).reciters).flatMap((reciter) => {
@@ -82,11 +94,12 @@ export function parseMp3QuranReciterCatalog(payload: unknown): QariMeta[] {
           name: reciterName,
           nameEnglish: reciterName,
           arabicName: '',
-          descriptionId: `Rekaman satu surat · ${editionName} · MP3Quran`,
-          descriptionEn: `Full-surah recording · ${editionName} · MP3Quran`,
+          descriptionId: `Rekaman satu surat${timingReadIds.has(Number(moshaf.id)) ? ' · lompat ayat' : ''} · ${editionName} · MP3Quran`,
+          descriptionEn: `Full-surah recording${timingReadIds.has(Number(moshaf.id)) ? ' · verse navigation' : ''} · ${editionName} · MP3Quran`,
           everyAyahFolder: '',
           surahAudioBaseUrl,
           isSurahLevel: true,
+          ...(timingReadIds.has(Number(moshaf.id)) ? { mp3QuranTimingReadId: Number(moshaf.id) } : {}),
         }];
       } catch {
         return [];

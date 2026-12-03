@@ -38,6 +38,14 @@ test('MP3Quran catalogue parser keeps only complete surahs on trusted HTTPS host
   assert.equal(catalog[0].isSurahLevel, true);
 });
 
+test('MP3Quran editions with ayah timing IDs are marked for verse navigation', () => {
+  const surahs = Array.from({ length: 114 }, (_, index) => index + 1).join(',');
+  const catalog = Reflect.apply(parseMp3QuranReciterCatalog, undefined, [{ reciters: [{ id: 123, name: 'Mishary Alafasy', moshaf: [
+    { id: 123, name: 'Hafs', server: 'https://cdn.mp3quran.net/audio/mishary-alafasy/r1/', surah_list: surahs },
+  ] }] }, new Set([123])]) as Array<typeof AVAILABLE_QARIS[number] & { mp3QuranTimingReadId?: number }>;
+  assert.equal(catalog[0].mp3QuranTimingReadId, 123);
+});
+
 test('recitation URLs identify the requested verse and real reciter', () => {
   assert.match(getAyahAudioUrl(18, 10), /018010\.mp3$/);
   assert.ok(getAudioCandidateUrls(18, 10).some(url => url.includes('everyayah.com')));
