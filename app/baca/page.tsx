@@ -656,7 +656,7 @@ function BacaQuranPageContent() {
       <div className={`mx-auto px-4 sm:px-6 lg:px-8 ${focusMode ? 'max-w-5xl py-3 sm:py-5 space-y-4' : 'max-w-6xl xl:max-w-7xl py-6 sm:py-10 space-y-8'}`}>
         
         {/* Continuous Scholarly Reading Surface */}
-        <div className={`bg-canvas-surface overflow-hidden ${classicLayout ? 'rounded-3xl border border-hairline shadow-subtle' : ''}`}>
+        <div data-ui="quran-reading-surface" className={`quran-reading-paper overflow-hidden ${classicLayout ? 'rounded-3xl border border-hairline shadow-subtle' : ''}`}>
           
           {!focusMode && <>
           {/* Surah Header */}
