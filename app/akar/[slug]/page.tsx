@@ -8,6 +8,7 @@ import { getQabasLemmaId } from '@/lib/lexicon/qabas-lemma-lookup';
 import { getMaqamRootFamily } from '@/lib/lexicon/maqam';
 import { getMaqamOnlyRoot } from '@/lib/data/maqam-only-roots';
 import MaqamOnlyRootView from '@/components/MaqamOnlyRootView';
+import { getLaneRootRecord } from '@/lib/lexicon/lane-loader';
 
 export function generateStaticParams() {
   // Render root pages on demand via dynamicParams = true to eliminate build-time CPU/memory locks
@@ -75,7 +76,8 @@ export default async function RootDetailPage({ params: paramsPromise }: PageProp
   const maqamOnlyRoot = getMaqamOnlyRoot(params.slug);
   if (maqamOnlyRoot) {
     const family = await getMaqamRootFamily(maqamOnlyRoot.rootArabic);
-    return <MaqamOnlyRootView root={maqamOnlyRoot} family={family} />;
+    const laneRoot = getLaneRootRecord(maqamOnlyRoot.rootArabic);
+    return <MaqamOnlyRootView root={maqamOnlyRoot} family={family} laneRoot={laneRoot} />;
   }
   let rootModel = getCanonicalRootDetail(params.slug, { includeOccurrences: false });
 
