@@ -656,7 +656,7 @@ function BacaQuranPageContent() {
       <div className={`mx-auto px-4 sm:px-6 lg:px-8 ${focusMode ? 'max-w-5xl py-3 sm:py-5 space-y-4' : 'max-w-6xl xl:max-w-7xl py-6 sm:py-10 space-y-8'}`}>
         
         {/* Continuous Scholarly Reading Surface */}
-        <div data-ui="quran-reading-surface" className={`quran-reading-paper overflow-hidden ${classicLayout ? 'rounded-3xl border border-hairline shadow-subtle' : ''}`}>
+        <div data-ui="quran-reading-surface" className={`quran-reading-paper overflow-hidden ${classicLayout ? 'rounded-3xl border border-hairline shadow-subtle' : ''}`} style={{ backgroundColor: theme === 'bookpaper' ? 'var(--bg-reading-paper)' : undefined }}>
           
           {!focusMode && <>
           {/* Surah Header */}
@@ -1041,11 +1041,12 @@ function BacaQuranPageContent() {
                     id={`ayah-${ayah.ayahNumber}`}
                     className={`scroll-mt-14 p-6 sm:p-8 md:p-10 transition-all space-y-5 ${
                       isActiveAyah
-                        ? `bg-primary-subdued/25 ${classicLayout ? 'shadow-subtle rounded-2xl' : ''}`
+                        ? `${theme === 'bookpaper' ? '' : 'bg-primary-subdued/25'} ${classicLayout ? 'shadow-subtle rounded-2xl' : ''}`
                         : isTargetFocused
                         ? `bg-primary-subdued/15 ${classicLayout ? 'rounded-2xl' : ''}`
                         : 'hover:bg-canvas-soft/20'
                     }`}
+                    style={theme === 'bookpaper' && (isActiveAyah || isTargetFocused) ? { backgroundColor: 'var(--bg-reading-active)' } : undefined}
                   >
                     {/* Ayah Header Bar */}
                     <div className="flex items-center justify-between">

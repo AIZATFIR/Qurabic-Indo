@@ -22,7 +22,7 @@ function runThemeTests() {
   assert.ok(THEME_OPTIONS.every((o) => o.label && o.description && o.bgHex && o.primaryHex && o.borderHex), 'Every theme should have labels and color swatches');
   const classic = THEME_OPTIONS.find((o) => o.id === 'bookpaper');
   assert.equal(classic?.bgHex, '#FAF5ED', 'Classic Bookpaper should use the original page color');
-  assert.equal(classic?.readingHex, '#F7F0E3', 'Classic Bookpaper should give the central Quran surface a visibly warmer paper tone');
+  assert.equal(classic?.readingHex, '#F2E7D5', 'Classic Bookpaper should use a distinct warm tone on the central Quran surface');
   assert.equal(classic?.primaryHex, '#2D5A43', 'Classic Bookpaper should use the original green accent');
   console.log('Passed Test 2: Nine theme options have labels, descriptions, and color swatches');
 
