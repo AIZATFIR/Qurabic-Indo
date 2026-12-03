@@ -350,7 +350,7 @@ test.describe('Word Study (Qurabic Indo) Polish & Visual Regression', () => {
     expect(requests).toBeGreaterThanOrEqual(2);
   });
 
-  test('root page labels the QBQ summary and links a Quranic lemma directly to Qabas', async ({ page }) => {
+  test('root page shows the Lane entry and links a Quranic lemma directly to Qabas', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('qurabic_language', 'en'));
     const supplementalRequests: string[] = [];
     page.on('request', request => {
@@ -364,10 +364,7 @@ test.describe('Word Study (Qurabic Indo) Polish & Visual Regression', () => {
     expect(renderedHtml).not.toContain('Memuat data akar dan kamus');
     expect(supplementalRequests).toHaveLength(0);
     await expect(meaningSection).toContainText('Original English dictionary entry · Lane, 1863');
-    const datasetSummary = meaningSection.locator('details').filter({ has: page.getByText('Open dataset summary · authorship is undocumented', { exact: true }) });
-    await expect(datasetSummary).toBeVisible();
-    await datasetSummary.locator('summary').click();
-    await expect(datasetSummary.locator('p[lang="en"]')).toContainText('The root رَأَى primarily means');
+    await expect(meaningSection).not.toContainText('Quran bil-Quran');
     const qabasFamily = meaningSection.locator('details').filter({ hasText: 'Open the related family lemmas in Qabas · Birzeit' });
     await qabasFamily.locator('summary').click();
     await expect(qabasFamily.getByRole('link').first()).toHaveAttribute('href', 'https://sina.birzeit.edu/qabas/lemma/202001196');
@@ -425,30 +422,23 @@ test.describe('Word Study (Qurabic Indo) Polish & Visual Regression', () => {
     await expect(meaningSection.getByRole('link', { name: /Lihat lema لُؤْلُؤَةٌ/ })).toHaveAttribute('href', 'https://www.laneslexicon.com/word/لؤلؤة');
   });
 
-  test('root page discloses QBQ authorship limits and preserves the cited Lane entry', async ({ page }) => {
+  test('root page uses the cited Lane entry without the unverified QBQ summary', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('qurabic_language', 'id'));
     await page.goto('/akar/d-y-n', { waitUntil: 'domcontentloaded' });
 
     const meaningSection = page.locator('section[aria-labelledby="root-meaning-heading"]');
-    const datasetSummary = meaningSection.locator('details').filter({ has: page.getByText('Buka ringkasan dataset · proses penulisan tidak terdokumentasi', { exact: true }) });
-    await expect(datasetSummary).toBeVisible();
-    await expect(meaningSection.locator('p[lang="en"]').first()).toContainText('He was, or became, obedient');
-    await datasetSummary.locator('summary').click();
-    await expect(datasetSummary.locator('p[lang="en"]')).toContainText('The root "dyn" primarily means to be obedient');
+    await expect(meaningSection).not.toContainText('Quran bil-Quran');
     await expect(meaningSection.locator('p').filter({ hasText: 'Kutipan asli Lane · bahasa Inggris' })).toBeVisible();
     await expect(meaningSection).toContainText('Buku I, Bagian 3, hlm. 943');
   });
 
-  test('root page labels the QBQ summary and keeps the Lane excerpt available on demand', async ({ page }) => {
+  test('root page keeps the Quran-based reading and Lane entry without an unverified summary', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('qurabic_language', 'en'));
     await page.goto('/akar/S-b-r', { waitUntil: 'domcontentloaded' });
 
     const meaningSection = page.locator('section[aria-labelledby="root-meaning-heading"]');
-    const datasetSummary = meaningSection.locator('details').filter({ has: page.getByText('Open dataset summary · authorship is undocumented', { exact: true }) });
-    await expect(datasetSummary).toBeVisible();
-    await expect(meaningSection.locator('p[lang="en"]').first()).toContainText('He confined him; held him in custody');
-    await datasetSummary.locator('summary').click();
-    await expect(datasetSummary.locator('p[lang="en"]')).toContainText('The root "Sbr" primarily means to confine or restrain');
+    await expect(meaningSection).not.toContainText('Quran bil-Quran');
+    await expect(meaningSection.getByRole('heading', { name: 'A Quran-based root reading' })).toBeVisible();
     await expect(meaningSection.getByText('Read the full Lane excerpt · English', { exact: true })).toBeVisible();
   });
 
