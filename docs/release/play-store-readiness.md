@@ -2,9 +2,13 @@
 
 Riwayat audit lama di bawah mencatat tanggal dan commit masing-masing. Lihat bagian status production terkini sebelum mengambil keputusan rilis. Ini bukan pernyataan bahwa aplikasi sudah siap dipublikasikan.
 
-## Current work (4 December 2026, local release branch)
+## Current work (4 December 2026, after PR #40)
 
-- PR [#34](https://github.com/AIZATFIR/Qurabic-Indo/pull/34) is merged as `e7fad0d` and production is verified. It adds 143 MAQAM-only roots to search and the index after normalizing alif spellings against QAC. Each opens a separately sourced page with forms, POS, counts, and English stem glosses; it does not infer classical root definitions. The focused mobile flow passed (1/1), and the build generated 22/22 static pages.
+- PR [#38](https://github.com/AIZATFIR/Qurabic-Indo/pull/38) merged as `afb01c9`; production deployment succeeded. MAQAM-only root pages now show al-Quran.fr readings with the publisher's AI/editor disclosure and Arramooz definitions where Lane has no entry. Production HTML for `mq-646-628-648` includes the sourced root-reading section.
+- PR [#39](https://github.com/AIZATFIR/Qurabic-Indo/pull/39) merged as `4490ef1`; production deployment succeeded. Arramooz definitions paginate in 60-form pages, preserving source Arabic and exposing an explicit next-page action.
+- PR [#40](https://github.com/AIZATFIR/Qurabic-Indo/pull/40) merged as `f73a523`. It adds on-demand Arramooz forms for MAQAM-only roots that already have Lane, so readers can inspect forms beyond the Quranic family without eagerly loading another dictionary. Local Playwright coverage passed 5/5 for this root-page suite, and TypeScript passed. Production deployment was still pending at the last status check; verify before claiming the control is live.
+- Coverage limitation: the local match audit found Lane, al-Quran.fr, or Arramooz root entries for 121 of 143 MAQAM-only roots; 22 have no match in these sources. The app does not invent definitions for them. This audit is not a full coverage claim for all Arabic or all Quranic lemmas.
+- PR [#34](https://github.com/AIZATFIR/Qurabic-Indo/pull/34) previously added 143 MAQAM-only roots to search and the index after normalizing alif spellings against QAC. These pages retain source separation and do not infer classical root definitions.
 - The current signed Android candidate is `com.qurabic.indo` 1.0.4/code 5, target SDK 36, 3,082,464 bytes, SHA-256 `0c7ae309b803a0e0c1e225288c5f989974d68331525b563cfe672277e21a3bca`. Bundle validation and signature verification pass. This is a local artifact; its package, version code, and signing certificate are not verified in Play Console.
 - Release gates remain open: source-rights clearance, production Quran Foundation configuration, final Data safety, Play Console listing/account checks, any applicable closed test, and a physical Android install/audio/offline test. No Android device or `adb` is available in this environment. The app is not ready to publish.
 
