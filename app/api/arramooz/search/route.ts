@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getArramoozDatabase } from '@/lib/lexicon/arramooz-database';
+import { getLaneRootRecord } from '@/lib/lexicon/lane-loader';
+import { arabicToBuckwalter } from '@/lib/morphology/buckwalter';
+import { attachLaneEnglishDefinitions } from '@/lib/lexicon/arramooz-shared';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -91,7 +94,7 @@ async function loadRoot(root: string, offset = 0, paginate = false) {
     forms: page.map((row) => ({
       arabic: String(row.arabic || ''),
       unvocalized: String(row.unvocalized || ''),
-      pos: row.pos === 'verb' ? 'verb' : 'noun',
+      pos: row.pos === 'verb' ? 'verb' as const : 'noun' as const,
       wordType: typeof row.wordType === 'string' ? row.wordType : undefined,
       wazn: typeof row.wazn === 'string' ? row.wazn : undefined,
       definition: definition(row.definition),
@@ -113,7 +116,12 @@ export async function GET(request: NextRequest) {
 
   try {
     const rootPage = await findRoots(term, exactRoot, exactRoot ? 0 : offset);
-    const groups = await Promise.all(rootPage.roots.map((item) => loadRoot(item, paginateForms ? offset : 0, paginateForms)));
+    const groups = await Promise.all(rootPage.roots.map(async (item) => {
+      const group = await loadRoot(item, paginateForms ? offset : 0, paginateForms);
+      if (!paginateForms) return group;
+      const laneRoot = getLaneRootRecord(arabicToBuckwalter(item));
+      return { ...group, forms: attachLaneEnglishDefinitions(group.forms, laneRoot) };
+    }));
     return NextResponse.json({
       source: 'Arramooz Arabic Morphological Dictionary',
       groups,

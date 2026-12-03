@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { filterOtherArabicForms, type ArramoozForm } from './arramooz-shared';
+import { attachLaneEnglishDefinitions, filterOtherArabicForms, type ArramoozForm } from './arramooz-shared';
 import { getArramoozForms } from './arramooz';
+import { getLaneRootRecord } from './lane-loader';
 
 describe('Arramooz supplemental forms', () => {
   it('removes forms already listed in the Quranic family regardless of diacritics', () => {
@@ -16,6 +17,18 @@ describe('Arramooz supplemental forms', () => {
     const records = getArramoozForms('S-b-r');
     assert.ok(records.some((record) => record.pos === 'verb' && record.arabic === 'صَبَرَ'));
     assert.ok(records.some((record) => record.pos === 'noun' && record.wazn && record.definition));
+  });
+
+  it('adds a cited Lane sense only for an exact Arabic headword match', () => {
+    const records: ArramoozForm[] = [
+      { arabic: 'صَبَّارٌ', pos: 'noun' },
+    ];
+    const enriched = attachLaneEnglishDefinitions(records, getLaneRootRecord('Sbr'));
+    assert.match(enriched[0].laneEnglishDefinition || '', /A stony tract/i);
+    assert.match(enriched[0].laneSourceCitation || '', /An Arabic-English Lexicon/);
+    const homograph = attachLaneEnglishDefinitions([{ arabic: 'صُبَّارٌ', pos: 'noun' }], getLaneRootRecord('Sbr'));
+    assert.match(homograph[0].laneEnglishDefinition || '', /see SubaArN/i);
+    assert.doesNotMatch(homograph[0].laneEnglishDefinition || '', /stony tract/i);
   });
 
   it('caps visible results without losing the full result count', () => {

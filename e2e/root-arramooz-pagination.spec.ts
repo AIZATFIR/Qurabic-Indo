@@ -6,11 +6,13 @@ test('root entry loads Arramooz forms in pages and keeps loaded rows', async ({ 
     const offset = Number(new URL(route.request().url()).searchParams.get('offset')) || 0;
     requestedOffsets.push(offset);
     const forms = Array.from({ length: 60 }, (_, index) => ({
-      arabic: `بَابٌ${offset + index}`,
-      unvocalized: `باب${offset + index}`,
+      arabic: offset + index === 0 ? 'مُسْتَصْبِرٌ' : `بَابٌ${offset + index}`,
+      unvocalized: offset + index === 0 ? 'مستصبر' : `باب${offset + index}`,
       pos: 'noun',
       wordType: 'اسم',
       definition: 'تعريف المصدر',
+      laneEnglishDefinition: offset + index === 0 ? ': see SaAbirN, in two places. A stony tract, of which the stones are black and worn and crumbling.' : undefined,
+      laneSourceCitation: offset + index === 0 ? 'Edward William Lane, An Arabic-English Lexicon, Book I, Part 4, p. 1645' : undefined,
     }));
     await route.fulfill({
       status: 200,
@@ -24,6 +26,8 @@ test('root entry loads Arramooz forms in pages and keeps loaded rows', async ({ 
   await page.goto('/akar/S-b-r', { waitUntil: 'networkidle' });
   const section = page.locator('section[aria-labelledby="other-root-forms-heading"]');
   await section.getByRole('button', { name: /Tampilkan bentuk tambahan|Show additional forms/ }).click();
+  await expect(section.getByText(/A stony tract, of which the stones are black and worn and crumbling/)).toBeVisible();
+  await expect(section.getByText('Lane’s Arabic-English Lexicon')).toBeVisible();
   await expect(section.getByText('60 dari 120 bentuk termuat')).toBeVisible();
   await section.getByRole('button', { name: 'Tampilkan 48 bentuk lagi' }).click();
   await expect(section.getByText('بَابٌ59', { exact: true })).toBeVisible();

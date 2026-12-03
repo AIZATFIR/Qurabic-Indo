@@ -553,11 +553,16 @@ export default function RootDetailView({ root: initialRoot, lemmaSamples: initia
               {visible.map((form, index) => <li key={`${form.pos}:${form.arabic}:${index}`} className="flex flex-wrap items-start justify-between gap-x-6 gap-y-1 py-3">
                 <div><p lang="ar" dir="rtl" className="font-arabic text-2xl leading-relaxed text-ink-primary">{form.arabic}</p><p className="text-sm text-ink-secondary">{form.pos === 'verb' ? t("Fi'il", 'Verb') : t('Isim', 'Noun')}{form.wordType ? ` · ${form.wordType}` : ''}{form.wazn ? ` · ${form.wazn}` : ''}</p></div>
                 {form.definition && <p lang="ar" dir="rtl" className="max-w-prose text-lg leading-[1.8] text-ink-secondary">{form.definition}</p>}
+                {form.laneEnglishDefinition && <div className="mt-2 max-w-prose space-y-1 border-s-2 border-primary/40 ps-3">
+                  <p className="text-sm font-medium text-primary">Lane’s Arabic-English Lexicon · English</p>
+                  <p lang="en" className="text-base leading-relaxed text-ink-primary">{form.laneEnglishDefinition}</p>
+                  {form.laneSourceCitation && <p className="text-sm text-ink-mute">{form.laneSourceCitation}</p>}
+                </div>}
               </li>)}
             </ul> : <p className="text-base text-ink-secondary">{t('Belum ada bentuk tambahan yang tercatat untuk akar ini.', 'No additional forms are indexed for this root.')}</p>}
             {forms.length > 12 && <button type="button" onClick={() => setShowAllOtherForms((value) => !value)} className="min-h-11 text-base text-primary underline underline-offset-4">{showAllOtherForms ? t('Tampilkan lebih sedikit', 'Show fewer') : t(`Tampilkan ${forms.length - 12} bentuk lagi`, `Show ${forms.length - 12} more forms`)}</button>}
             {otherFormsHasMore && <button type="button" disabled={otherFormsState === 'loading'} onClick={() => loadOtherForms(otherForms.length)} className="min-h-11 text-base text-primary underline underline-offset-4 disabled:opacity-60">{otherFormsState === 'loading' ? t('Memuat…', 'Loading…') : otherFormsState === 'error' ? t('Coba lagi', 'Retry') : t(`Muat ${number(Math.min(60, otherFormsTotal - otherForms.length))} bentuk berikutnya`, `Load ${number(Math.min(60, otherFormsTotal - otherForms.length))} more forms`)}</button>}
-            <p className="text-sm text-ink-secondary">{t('Bentuk dan definisi berasal dari Arramooz; bentuk non-Quran tetap ditampilkan dalam bahasa Arab asli.', 'Forms and definitions come from Arramooz; non-Quran forms remain in their original Arabic source.')}</p>
+            <p className="text-sm text-ink-secondary">{t('Definisi Arramooz dipertahankan dalam bahasa Arab. Padanan Lane berbahasa Inggris hanya ditampilkan jika bentuk Arabnya cocok persis.', 'Arramooz definitions remain in Arabic. English Lane senses appear only when the Arabic headword matches exactly.')}</p>
           </>;
         })()}
       </section>
