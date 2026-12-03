@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Capacitor } from '@capacitor/core';
-import { DEFAULT_TRANSLATION_VOICE_MODE, getAudioCandidateUrls, getTranslationAudioCandidateUrls, getFirstAudioTrack, getNextAudioTrack, isHumanTranslationAvailable, AVAILABLE_QARIS, mergeRecitationCatalog, QariMeta, TranslationVoiceMode, TRANSLATION_VOICE_OPTIONS, TranslationVoiceOption, AudioTrack, TranslationAudioLanguage, AUDIO_STARTUP_TIMEOUT_MS, shouldRepeatVerse, VerseRepeatCount, isQuranFoundationAudioUrl, shouldUseOfficialQuranFoundationAudio } from '../api/audio';
+import { DEFAULT_TRANSLATION_VOICE_MODE, getAudioCandidateUrls, getTranslationAudioCandidateUrls, getFirstAudioTrack, getNextAudioTrack, isHumanTranslationAvailable, AVAILABLE_QARIS, mergeRecitationCatalog, parseMp3QuranReciterCatalog, QariMeta, TranslationVoiceMode, TRANSLATION_VOICE_OPTIONS, TranslationVoiceOption, AudioTrack, TranslationAudioLanguage, AUDIO_STARTUP_TIMEOUT_MS, shouldRepeatVerse, VerseRepeatCount, isQuranFoundationAudioUrl, shouldUseOfficialQuranFoundationAudio } from '../api/audio';
 import { getQuranFoundationRecitationAudioUrl } from '../offline/quran-content-store';
 import { getCachedAudioUrl, getStoredAudioUrl, preloadNextAudioTrack } from '../audio/audio-preloader';
 import { getAudioProgress, getMonotonicAudioProgress, interpolateAudioProgress, shouldPublishAudioTime } from '../audio/smooth-progress';
@@ -71,6 +71,25 @@ export interface UseQuranAudioReturn {
 }
 
 const officialAudioByRecitation = new Map<string, Promise<Map<string, string>>>();
+let mp3QuranCatalogRequest: Promise<QariMeta[]> | null = null;
+
+function getMp3QuranCatalog(): Promise<QariMeta[]> {
+  if (!mp3QuranCatalogRequest) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    mp3QuranCatalogRequest = fetch('https://mp3quran.net/api/v3/reciters?language=eng', { signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) throw new Error('MP3Quran reciter catalog unavailable');
+        return parseMp3QuranReciterCatalog(await response.json());
+      })
+      .catch(() => {
+        mp3QuranCatalogRequest = null;
+        return [];
+      })
+      .finally(() => clearTimeout(timeout));
+  }
+  return mp3QuranCatalogRequest;
+}
 
 async function getOfficialAyahAudioUrl(recitationId: number, surahNumber: number, ayahNumber: number): Promise<string | undefined> {
   if (recitationId === 7) {
@@ -220,10 +239,10 @@ export function useQuranAudio({ surahNumber, totalAyahs, autoScroll = true, getA
     setPlaybackState('loading');
     scrollToAyah(track.ayahNumber);
     const prefs = prefsRef.current;
+    const selectedQari = prefs.availableQaris.find((qari) => qari.id === prefs.selectedQari);
     let candidates = track.phase === 'translation'
       ? getTranslationAudioCandidateUrls(prefs.surahNumber, track.ayahNumber, undefined, prefs.translationVoiceMode, prefs.translationLanguage)
-      : getAudioCandidateUrls(prefs.surahNumber, track.ayahNumber, prefs.selectedQari);
-    const selectedQari = prefs.availableQaris.find((qari) => qari.id === prefs.selectedQari);
+      : getAudioCandidateUrls(prefs.surahNumber, track.ayahNumber, prefs.selectedQari, selectedQari);
     const useOfficialQfAudio = shouldUseOfficialQuranFoundationAudio(prefs.selectedQari, selectedQari?.qfRecitationId, prefs.officialCatalogLoaded);
     if (track.phase === 'arabic' && useOfficialQfAudio) candidates = [];
     let index = 0;
@@ -353,7 +372,7 @@ export function useQuranAudio({ surahNumber, totalAyahs, autoScroll = true, getA
     } else {
       loadTrack();
     }
-    if (!useOfficialQfAudio) preloadNextAudioTrack({
+    if (!useOfficialQfAudio && !selectedQari?.isSurahLevel) preloadNextAudioTrack({
       surahNumber: prefs.surahNumber,
       currentAyah: track.ayahNumber,
       phase: track.phase,
@@ -444,11 +463,11 @@ export function useQuranAudio({ surahNumber, totalAyahs, autoScroll = true, getA
   useEffect(() => {
     const controller = new AbortController();
     const params = new URLSearchParams({ language: translationLanguage });
-    fetch(`/api/qf/recitations?${params}`, { signal: controller.signal })
+    const officialRequest = fetch(`/api/qf/recitations?${params}`, { signal: controller.signal })
       .then(async (response) => {
         const payload = await response.json().catch(() => null) as { recitations?: Array<{ id?: unknown; reciterName?: unknown; style?: unknown; name?: unknown }> } | null;
         if (!response.ok || !Array.isArray(payload?.recitations)) throw new Error('Official recitation catalog unavailable');
-        const officialRecitations = payload.recitations.flatMap((item) => {
+        return payload.recitations.flatMap((item) => {
           if (!Number.isInteger(item.id) || typeof item.reciterName !== 'string' || typeof item.style !== 'string') return [];
           return [{
             id: Number(item.id),
@@ -457,40 +476,30 @@ export function useQuranAudio({ surahNumber, totalAyahs, autoScroll = true, getA
             name: typeof item.name === 'string' ? item.name : item.reciterName,
           }];
         });
-        if (controller.signal.aborted) return;
-        const availableQaris = mergeRecitationCatalog(officialRecitations);
-        setAvailableQaris(availableQaris);
-        setOfficialCatalogLoaded(true);
-        prefsRef.current.availableQaris = availableQaris;
-        prefsRef.current.officialCatalogLoaded = true;
-        const preferredQari = availableQaris.find((qari) => qari.qfRecitationId === 7) || availableQaris[0];
-        let persistedQari: string | null = null;
-        try { persistedQari = localStorage.getItem('qurabic_audio_qari'); } catch { /* optional preference */ }
-        const chosenQari = availableQaris.find((qari) => qari.id === prefsRef.current.selectedQari)
-          || availableQaris.find((qari) => qari.id === persistedQari)
-          || preferredQari;
-        if (chosenQari.id !== prefsRef.current.selectedQari) {
-          prefsRef.current.selectedQari = chosenQari.id;
-          setSelectedQariState(chosenQari.id);
-          try { localStorage.setItem('qurabic_audio_qari', chosenQari.id); } catch { /* optional preference */ }
-          if (trackRef.current && wantsPlaybackRef.current) playAyahRef.current(trackRef.current.ayahNumber);
-        }
-      })
-      .catch(() => {
-        if (controller.signal.aborted) return;
-        setAvailableQaris(AVAILABLE_QARIS);
-        prefsRef.current.availableQaris = AVAILABLE_QARIS;
-        setOfficialCatalogLoaded(false);
-        prefsRef.current.officialCatalogLoaded = false;
-        const fallbackQari = AVAILABLE_QARIS.some((qari) => qari.id === prefsRef.current.selectedQari)
-          ? prefsRef.current.selectedQari
-          : 'alafasy';
-        if (fallbackQari !== prefsRef.current.selectedQari) {
-          prefsRef.current.selectedQari = fallbackQari;
-          setSelectedQariState(fallbackQari);
-          try { localStorage.setItem('qurabic_audio_qari', fallbackQari); } catch { /* optional preference */ }
-        }
       });
+    Promise.allSettled([officialRequest, getMp3QuranCatalog()] as const).then(([officialResult, mp3Qaris]) => {
+      if (controller.signal.aborted) return;
+      const officialReady = officialResult.status === 'fulfilled' && officialResult.value.length > 0;
+      const officialRecitations = officialReady ? officialResult.value : [];
+      const mp3QuranRecitations = mp3Qaris.status === 'fulfilled' ? mp3Qaris.value : [];
+      const availableQaris = mergeRecitationCatalog(officialRecitations, mp3QuranRecitations);
+      setAvailableQaris(availableQaris);
+      setOfficialCatalogLoaded(officialReady);
+      prefsRef.current.availableQaris = availableQaris;
+      prefsRef.current.officialCatalogLoaded = officialReady;
+      const preferredQari = availableQaris.find((qari) => qari.qfRecitationId === 7) || AVAILABLE_QARIS[0];
+      let persistedQari: string | null = null;
+      try { persistedQari = localStorage.getItem('qurabic_audio_qari'); } catch { /* optional preference */ }
+      const chosenQari = availableQaris.find((qari) => qari.id === prefsRef.current.selectedQari)
+        || availableQaris.find((qari) => qari.id === persistedQari)
+        || preferredQari;
+      if (chosenQari.id !== prefsRef.current.selectedQari) {
+        prefsRef.current.selectedQari = chosenQari.id;
+        setSelectedQariState(chosenQari.id);
+        try { localStorage.setItem('qurabic_audio_qari', chosenQari.id); } catch { /* optional preference */ }
+        if (trackRef.current && wantsPlaybackRef.current) playAyahRef.current(trackRef.current.ayahNumber);
+      }
+    });
     return () => controller.abort();
   }, [translationLanguage]);
   useEffect(() => { stop(); }, [surahNumber, totalAyahs, stop]);
@@ -511,7 +520,12 @@ export function useQuranAudio({ surahNumber, totalAyahs, autoScroll = true, getA
     prefsRef.current.repeatCount = count;
     setRepeatCountState(count);
   }, []);
-  const setAutoNext = useCallback((enabled: boolean) => { prefsRef.current.autoNext = enabled; setAutoNextState(enabled); }, []);
+  const setAutoNext = useCallback((enabled: boolean) => {
+    const qari = prefsRef.current.availableQaris.find((option) => option.id === prefsRef.current.selectedQari);
+    const value = qari?.isSurahLevel ? false : enabled;
+    prefsRef.current.autoNext = value;
+    setAutoNextState(value);
+  }, []);
   const setHandsfreeMode = useCallback((mode: HandsfreeMode) => {
     prefsRef.current.handsfreeMode = mode;
     setHandsfreeModeState(mode);
@@ -541,7 +555,13 @@ export function useQuranAudio({ surahNumber, totalAyahs, autoScroll = true, getA
     if (!qari) return;
     prefsRef.current.selectedQari = qariId;
     setSelectedQariState(qariId);
-    if (qari.isSurahLevel) { prefsRef.current.handsfreeMode = 'off'; setHandsfreeModeState('off'); if (prefsRef.current.repeatMode === 'ayah') { prefsRef.current.repeatMode = 'off'; setRepeatModeState('off'); } }
+    if (qari.isSurahLevel) {
+      prefsRef.current.handsfreeMode = 'off';
+      setHandsfreeModeState('off');
+      prefsRef.current.autoNext = false;
+      setAutoNextState(false);
+      if (prefsRef.current.repeatMode === 'ayah') { prefsRef.current.repeatMode = 'off'; setRepeatModeState('off'); }
+    }
     if (options?.persist !== false) {
       try { localStorage.setItem('qurabic_audio_qari', qariId); } catch { /* optional preference */ }
     }
@@ -550,8 +570,8 @@ export function useQuranAudio({ surahNumber, totalAyahs, autoScroll = true, getA
       else restartOnResumeRef.current = true;
     }
   }, []);
-  const nextAyah = useCallback(() => { const ayah = trackRef.current?.ayahNumber || 0; if (ayah < prefsRef.current.totalAyahs) playAyahRef.current(ayah + 1); }, []);
-  const prevAyah = useCallback(() => { const ayah = trackRef.current?.ayahNumber; if (!ayah) return; if ((audioRef.current?.currentTime || 0) > 3) playAyahRef.current(ayah); else playAyahRef.current(Math.max(1, ayah - 1)); }, []);
+  const nextAyah = useCallback(() => { if (prefsRef.current.availableQaris.find(qari => qari.id === prefsRef.current.selectedQari)?.isSurahLevel) return; const ayah = trackRef.current?.ayahNumber || 0; if (ayah < prefsRef.current.totalAyahs) playAyahRef.current(ayah + 1); }, []);
+  const prevAyah = useCallback(() => { if (prefsRef.current.availableQaris.find(qari => qari.id === prefsRef.current.selectedQari)?.isSurahLevel) return; const ayah = trackRef.current?.ayahNumber; if (!ayah) return; if ((audioRef.current?.currentTime || 0) > 3) playAyahRef.current(ayah); else playAyahRef.current(Math.max(1, ayah - 1)); }, []);
   const seek = useCallback((ratio: number) => { const audio = audioRef.current; if (audio && Number.isFinite(audio.duration)) { audio.currentTime = Math.max(0, Math.min(1, ratio)) * audio.duration; lastLiveProgressRef.current = getAudioProgress(audio.currentTime, audio.duration); progressObservationRef.current = { value: lastLiveProgressRef.current, at: performance.now() }; setCurrentTime(audio.currentTime); } }, []);
   const cycleRepeatMode = useCallback(() => setRepeatMode(prefsRef.current.repeatMode === 'off' ? 'ayah' : prefsRef.current.repeatMode === 'ayah' ? 'surah' : 'off'), [setRepeatMode]);
   const toggleAutoNext = useCallback(() => setAutoNext(!prefsRef.current.autoNext), [setAutoNext]);

@@ -110,7 +110,7 @@ test('Bookpaper changes the central Quran reading surface visibly', async ({ pag
     page: getComputedStyle(document.body).backgroundColor,
     reading: getComputedStyle(document.querySelector('[data-ui="quran-reading-surface"]')!).backgroundColor,
   }));
-  expect(colors).toEqual({ page: 'rgb(250, 245, 237)', reading: 'rgb(247, 240, 227)' });
+  expect(colors).toEqual({ page: 'rgb(250, 245, 237)', reading: 'rgb(241, 229, 209)' });
 });
 
 test('reader does not create horizontal page overflow on narrow phones', async ({ page }) => {
@@ -298,7 +298,7 @@ test('reader offers nine paper colours with an accessible selected state', async
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'bookpaper');
   await expect(page.locator('body')).toHaveCSS('background-image', /repeating-linear-gradient/);
   const readingPaper = page.locator('[data-ui="quran-reading-surface"]');
-  await expect(readingPaper).toHaveCSS('background-color', 'rgb(250, 245, 237)');
+  await expect(readingPaper).toHaveCSS('background-color', 'rgb(241, 229, 209)');
   await expect(readingPaper).toHaveCSS('background-image', /repeating-linear-gradient/);
 });
 
@@ -312,4 +312,39 @@ test('the reciter picker keeps web reciters available if the official catalog is
   const reciterPicker = player.getByRole('combobox', { name: 'Qari' });
   await expect(reciterPicker.locator('option[value="al_luhaidan"]')).toContainText('Al-Luhaidan');
   await expect(reciterPicker.locator('option[value="yasser_dossary"]')).toContainText('Yasser Al-Dossary');
+});
+
+test('MP3Quran supplies full-surah reciters when the Quran Foundation catalog is offline', async ({ page }) => {
+  await page.route('**/api/qf/recitations*', route => route.abort());
+  await page.route('**/api/v3/reciters*', route => route.fulfill({
+    json: { reciters: [{
+      id: 231,
+      name: 'Hazza Al-Balushi',
+      moshaf: [
+        { id: 301, name: 'Hafs - Murattal', server: 'https://server15.mp3quran.net/hazza/', surah_total: 114, surah_list: Array.from({ length: 114 }, (_, index) => index + 1).join(',') },
+        { id: 302, name: 'Partial archive', server: 'https://server15.mp3quran.net/hazza/', surah_total: 2, surah_list: '1,18' },
+      ],
+    }] },
+  }));
+  await mockVerseAudio(page, 1);
+  let fullSurahRequested = false;
+  await page.route('https://server15.mp3quran.net/hazza/018.mp3', route => {
+    fullSurahRequested = true;
+    return route.fulfill({ status: 200, headers: { 'Content-Type': 'audio/wav' }, body: silentWav() });
+  });
+  await page.goto('/baca?surah=18', { waitUntil: 'domcontentloaded' });
+  await waitForReader(page);
+  await page.getByRole('button', { name: 'Putar Tilawah Ayat 1', exact: true }).click();
+  const player = page.getByLabel('Pemutar audio Al-Qur’an');
+  await player.getByRole('button', { name: 'Pengaturan audio' }).click();
+  const reciterPicker = player.getByRole('combobox', { name: 'Qari' });
+  await expect(reciterPicker.locator('option[value="mp3quran-231-301"]')).toContainText('Hazza Al-Balushi');
+  await expect(reciterPicker.locator('option[value="mp3quran-231-302"]')).toHaveCount(0);
+  await reciterPicker.selectOption('mp3quran-231-301');
+  await expect.poll(() => fullSurahRequested).toBe(true);
+  await expect(player.getByRole('checkbox', { name: 'Lanjut otomatis ke ayat berikutnya' })).toBeDisabled();
+  await expect(player.getByRole('checkbox', { name: 'Lanjut otomatis ke ayat berikutnya' })).not.toBeChecked();
+  await expect(player.getByRole('button', { name: 'Ayat sebelumnya' })).toBeDisabled();
+  await expect(player.getByRole('button', { name: 'Ayat selanjutnya' })).toBeDisabled();
+  await expect(player.getByRole('combobox', { name: 'Ulangi' }).locator('option[value="ayah"]')).toBeDisabled();
 });

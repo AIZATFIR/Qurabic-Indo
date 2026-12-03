@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { AVAILABLE_QARIS, DEFAULT_TRANSLATION_VOICE_MODE, TRANSLATION_VOICE_OPTIONS, AUDIO_STARTUP_TIMEOUT_MS, getAudioCandidateUrls, getAyahAudioUrl, getTranslationAudioCandidateUrls, getNextAudioTrack, getFirstAudioTrack, isHumanTranslationAvailable, isTranslationAudioAvailable, mergeRecitationCatalog, shouldRepeatVerse, shouldUseOfficialQuranFoundationAudio } from './audio';
+import { AVAILABLE_QARIS, DEFAULT_TRANSLATION_VOICE_MODE, TRANSLATION_VOICE_OPTIONS, AUDIO_STARTUP_TIMEOUT_MS, getAudioCandidateUrls, getAyahAudioUrl, getTranslationAudioCandidateUrls, getNextAudioTrack, getFirstAudioTrack, isHumanTranslationAvailable, isTranslationAudioAvailable, mergeRecitationCatalog, parseMp3QuranReciterCatalog, shouldRepeatVerse, shouldUseOfficialQuranFoundationAudio } from './audio';
 
 test('the native reciter catalogue keeps web reciters and adds official recordings without duplicating Al-Afasy', () => {
   const catalog = mergeRecitationCatalog([
@@ -15,12 +15,43 @@ test('the native reciter catalogue keeps web reciters and adds official recordin
   assert.equal(ids.filter((id) => id === 'qf-7').length, 0);
   assert.equal(ids.filter((id) => id === 'qf-159').length, 1);
 });
+test('the merged reciter catalogue accepts complete MP3Quran recordings', () => {
+  const mp3Quran = [{
+    id: 'mp3quran-231-301', name: 'Hazza Al-Balushi', nameEnglish: 'Hazza Al-Balushi', arabicName: '',
+    descriptionId: 'Rekaman satu surat · Hafs · Murattal', descriptionEn: 'Full-surah recording · Hafs · Murattal',
+    everyAyahFolder: '', surahAudioBaseUrl: 'https://server15.mp3quran.net/hazza', isSurahLevel: true,
+  }];
+  const catalog = Reflect.apply(mergeRecitationCatalog, undefined, [[], mp3Quran]) as typeof AVAILABLE_QARIS;
+  assert.ok(catalog.some(qari => qari.id === 'mp3quran-231-301'));
+  assert.ok(catalog.some(qari => qari.id === 'al_luhaidan'));
+});
+test('MP3Quran catalogue parser keeps only complete surahs on trusted HTTPS hosts', () => {
+  const surahs = Array.from({ length: 114 }, (_, index) => index + 1).join(',');
+  const catalog = parseMp3QuranReciterCatalog({ reciters: [{ id: 231, name: 'Hazza Al-Balushi', moshaf: [
+    { id: 301, name: 'Hafs - Murattal', server: 'https://server15.mp3quran.net/hazza/', surah_list: surahs },
+    { id: 302, name: 'Partial', server: 'https://server15.mp3quran.net/hazza/', surah_list: '1,18' },
+    { id: 303, name: 'Untrusted', server: 'https://audio.example.org/hazza/', surah_list: surahs },
+    { id: 304, name: 'Insecure', server: 'http://server15.mp3quran.net/hazza/', surah_list: surahs },
+  ] }] });
+  assert.deepEqual(catalog.map(qari => qari.id), ['mp3quran-231-301']);
+  assert.equal(catalog[0].surahAudioBaseUrl, 'https://server15.mp3quran.net/hazza');
+  assert.equal(catalog[0].isSurahLevel, true);
+});
 
 test('recitation URLs identify the requested verse and real reciter', () => {
   assert.match(getAyahAudioUrl(18, 10), /018010\.mp3$/);
   assert.ok(getAudioCandidateUrls(18, 10).some(url => url.includes('everyayah.com')));
   assert.ok(getAudioCandidateUrls(18, 10).every(url => !url.includes('cdn.equran.id')));
   assert.ok(AVAILABLE_QARIS.some(qari => qari.id === 'yasser_dossary'));
+});
+test('dynamic MP3Quran reciters play their full-surah file, not Al-Afasy audio', () => {
+  const qari = {
+    id: 'mp3quran-231-301', name: 'Hazza Al-Balushi', nameEnglish: 'Hazza Al-Balushi', arabicName: '',
+    descriptionId: 'Rekaman satu surat', descriptionEn: 'Full-surah recording', everyAyahFolder: '',
+    surahAudioBaseUrl: 'https://server15.mp3quran.net/hazza', isSurahLevel: true,
+  };
+  const candidates = Reflect.apply(getAudioCandidateUrls, undefined, [18, 1, qari.id, qari]) as string[];
+  assert.deepEqual(candidates, ['https://server15.mp3quran.net/hazza/018.mp3']);
 });
 
 test('Al-Afasy uses its direct CDN when the Quran Foundation audio route is unavailable', () => {
