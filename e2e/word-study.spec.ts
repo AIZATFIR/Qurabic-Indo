@@ -41,10 +41,12 @@ test.describe('Word Study (Qurabic Indo) Polish & Visual Regression', () => {
     });
   }
 
-  test('rootless waw exposes the sourced Lane conjunction entry', async ({ page }) => {
+  test('rootless waw exposes sourced al-quran.fr and Lane meanings', async ({ page }) => {
     await page.goto('/kata/%D9%88%D9%8E', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByText('Pembacaan berbasis Al-Qur’an · al-quran.fr')).toBeVisible();
+    await expect(page.getByText(/A conjunction that joins a term or a clause to what precedes/)).toBeVisible();
     const lane = page.locator('#lane-heading');
-    await expect(page.getByText('Catatan berbantuan AI · belum ditelaah ahli')).toBeVisible();
+    await expect(page.getByText('Catatan berbantuan AI · belum ditelaah ahli')).toHaveCount(0);
     await expect(lane.getByText('Bagian 8, hlm. 3048')).toBeVisible();
     await lane.getByRole('button', { name: /Baca 4 definisi Lane/ }).click();
     await lane.locator('details').first().locator('summary').click();

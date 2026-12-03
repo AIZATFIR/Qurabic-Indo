@@ -50,14 +50,14 @@ The displayed transcription is attributed to the Perseus Digital Library at Tuft
 
 ## al-quran.fr Root Dictionary, Edition 1.6
 
-The selected records in `lib/lexicon/data/al-quran-root-readings.json` come from the official al-quran.fr Edition 1.6 open-data release. The publisher identifies the English translation and root dictionary as CC BY 4.0. This file is a selection of matching root and lemma entries; source definitions are retained verbatim, while Qurabic adds lookup/category selection and user-interface labels. Root lookup uses exact normalized Arabic matches to QAC roots; lemma lookup uses exact normalized Arabic matches. No unmatched entries are guessed.
+The records in `lib/lexicon/data/al-quran-root-readings.json` come from the official al-quran.fr Edition 1.6 open-data release. The publisher identifies the English translation and root dictionary as CC BY 4.0. Qurabic includes all 1,822 `racines.json` records (1,684 root readings plus particles, pronouns, demonstratives, and proper names); source definition text is retained verbatim, while Qurabic adds lookup/category selection and user-interface labels. Root and lemma lookup use normalized Arabic spelling. This adds source-backed readings for attached particles including و, ب, and ل.
 
 - Author: AbuIlyass / al-quran.fr.
 - Source and license: https://www.al-quran.fr/downloads.php · https://creativecommons.org/licenses/by/4.0/.
 - Method and authorship disclosure: https://www.al-quran.fr/apropos/index.php. The publisher says AI assisted drafting and critique; the human author makes final decisions and rereads each entry before sealing it.
 - Upstream `racines.json` SHA-256: `b62e6a9158a55ed0879b1df63a76c17f02e03d16cbd0b9fda151a2cc542d9d19`.
-- Qurabic selected-file SHA-256: `64450d6ae571227825046e3dc4cc7c649df3685836e5cbb05ca7c6fcb67236ad`.
-- Adaptation notice: selected 1,625 source rows for exact local root/lemma matches; source definition text was not edited. Qurabic labels this material as one Quran-based reading, not a classical lexicon or scholarly consensus.
+- Qurabic selected-file SHA-256: `009f600ee0a615393e497db068c5370a9f23d29db8f36c5a3c30ca5efc299313`.
+- Adaptation notice: all 1,822 source rows are included; only fields are selected, and definition text is unchanged. Qurabic labels this material as one Quran-based reading, not a classical lexicon or scholarly consensus.
 
 ## Quran.com word-by-word gloss exports
 

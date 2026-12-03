@@ -184,9 +184,9 @@ export const SOURCES_REGISTRY: Record<
     version: 'Open data · Edition 1.6 · 2026-11-05',
     license: 'CC BY 4.0 · attribution and modification notice required',
     language: 'en',
-    description: 'Satu pembacaan akar berbasis seluruh pemakaian dalam Al-Qur’an, bukan entri kamus klasik atau kesepakatan ilmiah. Penerbit menyatakan AI membantu draf dan kritik; penulis manusia mengambil keputusan akhir dan meninjau tiap entri sebelum disegel. Teks yang ditampilkan berasal dari versi English asli.',
-    descriptionEnglish: 'One root reading based on Quranic usage, not a classical lexicon entry or scholarly consensus. The publisher says AI assisted drafting and critique; the human author makes the final decisions and rereads each entry before sealing it. Displayed text is from the original English edition.',
-    retrievalDate: '2026-11-29',
+    description: 'Pembacaan akar dan harf berbasis pemakaian Al-Qur’an; bukan kamus klasik atau kesepakatan ilmiah. Penerbit menyatakan AI membantu draf dan kritik; penulis manusia mengambil keputusan akhir dan meninjau tiap entri sebelum disegel. Teks yang ditampilkan berasal dari edisi English asli.',
+    descriptionEnglish: 'Root and particle readings based on Quranic usage, not a classical lexicon or scholarly consensus. The publisher says AI assisted drafting and critique; the human author makes the final decisions and rereads each entry before sealing it. Displayed text is from the original English edition.',
+    retrievalDate: '2026-12-04',
   },
   tajRootIndex: {
     id: 'khorsi-taj-al-arus-roots',

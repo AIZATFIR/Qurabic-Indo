@@ -571,7 +571,7 @@ export function getCanonicalWordDetail(
       sourceCitation: translationSourceCitation
     },
     lexicon: lexiconResult,
-    quranicReadings: lemmaArabic ? getAlQuranWordReadings(lemmaArabic) : [],
+    quranicReadings: getAlQuranWordReadings(lemmaArabic || cleanArabic),
     context: context ? {
       surahNumber: context.surahNumber,
       ayahNumber: context.ayahNumber,
