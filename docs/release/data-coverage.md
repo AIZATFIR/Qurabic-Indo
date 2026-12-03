@@ -1,6 +1,11 @@
 # Data coverage and release boundaries
 
-Repository audit: 28 November 2026. Counts below were read directly from the local SQLite corpus, JSON manifests, and source notes; they describe indexed records, not scholarly completeness.
+Repository audit: 28 November 2026, with the latest lemma-source audit appended below. Counts were read from the local corpus, JSON manifests, and source notes; they describe indexed records, not scholarly completeness.
+
+## Latest lemma-source audit (4 December 2026)
+
+- `scripts/lexicon/audit-lexicon.ts` examined 4,832 distinct Quranic Arabic Corpus lemmas. It found an exact Lane headword with non-empty sense text for 4,667 (96.59%); 165 had no Lane sense in this pass: 60 particles and 105 non-particles. The current audit reported no root-fallback matches or parser-review statuses.
+- These are lookup-coverage counts only. A matching Lane entry can contain several senses and cross-references; the count does not prove that a sense is correct for each Quranic occurrence, nor that source rights permit every planned distribution. The earlier root-level count of 1,613/1,642 (29 without a Lane root entry) is from 29 November and was not recalculated in this pass.
 
 ## Quran text, words, and morphology
 
