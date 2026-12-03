@@ -43,6 +43,16 @@ if (!privacyContent.includes('Server memakai Quran Foundation Search API jika ja
   throw new Error('Privacy Policy does not describe both English search routes and their query recipients');
 }
 console.log('Passed: /privacy describes protected Quran Foundation search and direct Quran.com fallback in both languages');
+if (!privacyContent.includes('On both Android and web, selected recitations may stream from Quran Foundation, EveryAyah, or MP3Quran')
+  || !privacyContent.includes('Di Android maupun web, qari yang dipilih dapat diputar dari Quran Foundation, EveryAyah, atau MP3Quran')) {
+  throw new Error('Privacy Policy must identify the shared audio providers on Android and web');
+}
+console.log('Passed: /privacy identifies shared audio providers on Android and web');
+if (!privacyContent.includes('The current Android release build contains no AdMob or UMP code')
+  || !privacyContent.includes('Build Android saat ini tidak menyertakan kode AdMob atau UMP')) {
+  throw new Error('Privacy Policy must describe the no-ads Android release accurately in both languages');
+}
+console.log('Passed: /privacy distinguishes the current no-ads release from a future AdMob build');
 if (!privacyContent.includes("title: 'Retensi dan penghapusan'")
   || !privacyContent.includes("title: 'Retention and deletion'")
   || !privacyContent.includes('Paket Vercel yang dipakai proyek ini belum dikonfirmasi')
