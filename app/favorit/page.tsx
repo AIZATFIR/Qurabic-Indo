@@ -1,7 +1,7 @@
 'use client';
 
 import { useBookmarks } from '@/lib/hooks/useBookmarks';
-import { ROOT_DATABASE } from '@/lib/data/roots';
+import { ROOT_SEARCH_INDEX } from '@/lib/search/root-index-search';
 import RootCard from '@/components/RootCard';
 import Link from 'next/link';
 import { Bookmark, BookOpen, ArrowLeft } from 'lucide-react';
@@ -10,7 +10,7 @@ import { useLanguage } from '@/lib/context/LanguageContext';
 export default function FavoritPage() {
   const { bookmarkedIds, isLoaded } = useBookmarks();
   const { t } = useLanguage();
-  const savedRoots = ROOT_DATABASE.filter(root => bookmarkedIds.includes(root.id));
+  const savedRoots = ROOT_SEARCH_INDEX.filter(root => bookmarkedIds.includes(root.id));
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 font-sans">

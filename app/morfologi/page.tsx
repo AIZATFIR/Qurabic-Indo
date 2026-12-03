@@ -3,8 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { Search, X, ArrowUpDown, ShieldCheck } from 'lucide-react';
-import { ROOT_DATABASE } from '@/lib/data/roots';
-import { searchRoots } from '@/lib/search/root-index-search';
+import { ROOT_SEARCH_INDEX, searchRoots } from '@/lib/search/root-index-search';
 import { stripArabicHarakat } from '@/lib/search/arabic-normalization';
 import RootCard from '@/components/RootCard';
 import { useLanguage } from '@/lib/context/LanguageContext';
@@ -38,9 +37,9 @@ export default function MorfologiPage() {
   }
 
   if (selectedCategory === 'high_verbs') {
-    filteredRoots = filteredRoots.filter((r) => r.verbsCount >= r.nounsCount);
+    filteredRoots = filteredRoots.filter((r) => r.verbsCount > 0 && r.verbsCount >= r.nounsCount);
   } else if (selectedCategory === 'high_nouns') {
-    filteredRoots = filteredRoots.filter((r) => r.nounsCount > r.verbsCount);
+    filteredRoots = filteredRoots.filter((r) => r.nounsCount > 0 && r.nounsCount > r.verbsCount);
   }
 
   // Apply Sorting
@@ -98,7 +97,7 @@ export default function MorfologiPage() {
                   : 'text-ink-mute hover:text-ink-primary'
               }`}
             >
-              {t('Semua', 'All')} ({ROOT_DATABASE.length})
+              {t('Semua', 'All')} ({ROOT_SEARCH_INDEX.length})
             </button>
             <button
               onClick={() => setSelectedCategory('high_verbs')}
@@ -222,7 +221,7 @@ export default function MorfologiPage() {
         <div className="pt-4 flex justify-end">
           <span className="inline-flex items-center space-x-1 text-sm text-ink-mute font-sans">
             <ShieldCheck className="w-3.5 h-3.5 text-primary" />
-            <span>{t('Sumber anotasi morfologi: Quranic Arabic Corpus (University of Leeds).', 'Morphology annotations: Quranic Arabic Corpus (University of Leeds).')}</span>
+            <span>{t('Sumber akar: QAC dan MAQAM; sumber ditandai di tiap entri.', 'Root sources: QAC and MAQAM; each entry identifies its source.')}</span>
           </span>
         </div>
       </section>
