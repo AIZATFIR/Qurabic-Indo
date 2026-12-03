@@ -38,7 +38,12 @@ const nextConfig = {
       './lib/lexicon/data/manifest.json',
       ...laneLexiconGzipFiles,
     ],
-    '/api/arramooz/search': ['./lib/data/arramooz-full.sqlite'],
+    '/api/arramooz/search': [
+      './lib/data/arramooz-full.sqlite',
+      './lib/lexicon/data/manifest.json',
+      './lib/lexicon/data/quran-manifest.json',
+      ...laneLexiconGzipFiles,
+    ],
     '/api/arabic-stopwords/search': ['./lib/data/arabic-stopwords.sqlite'],
     '/api/taj-roots/search': ['./lib/data/taj-al-arus-roots.sqlite'],
     '/api/taj-roots/lookup': ['./lib/data/taj-al-arus-roots.sqlite'],
