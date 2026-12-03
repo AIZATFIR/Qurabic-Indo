@@ -10,7 +10,7 @@ import { AlQuranReadingText } from '@/components/AlQuranReadingText';
 import type { LaneRootLexicon } from '@/lib/lexicon/types';
 import type { MaqamRootFamilyLemma } from '@/lib/lexicon/maqam';
 import type { AlQuranReading } from '@/lib/lexicon/al-quran-root-readings';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 function posLabel(pos: string, english: boolean): string {
   if (pos.startsWith('verb')) return english ? 'Verb' : 'Kata kerja';
@@ -31,21 +31,56 @@ export default function MaqamOnlyRootView({ root, family, laneRoot, quranRootRea
   const english = language === 'en';
   const [arramoozForms, setArramoozForms] = useState<ArramoozForm[]>([]);
   const [arramoozState, setArramoozState] = useState<'loading' | 'done' | 'error'>('loading');
+  const [arramoozOffset, setArramoozOffset] = useState(0);
+  const [arramoozHasMore, setArramoozHasMore] = useState(false);
+  const [arramoozLoadingMore, setArramoozLoadingMore] = useState(false);
+  const [arramoozMoreError, setArramoozMoreError] = useState(false);
   const [arramoozRetry, setArramoozRetry] = useState(0);
+  const arramoozController = useRef<AbortController | null>(null);
   useEffect(() => {
     if (laneRoot?.entries.some((entry) => entry.senses.some((sense) => sense.englishText || sense.text))) return;
     const controller = new AbortController();
+    arramoozController.current = controller;
+    setArramoozForms([]);
+    setArramoozOffset(0);
+    setArramoozHasMore(false);
     setArramoozState('loading');
     fetch(`/api/arramooz/search?root=${encodeURIComponent(root.rootArabic)}&offset=0`, { signal: controller.signal })
       .then((response) => response.ok ? response.json() : Promise.reject(new Error('Arramooz request failed')))
       .then((payload) => {
-        const forms = Array.isArray(payload.groups?.[0]?.forms) ? payload.groups[0].forms : [];
-        setArramoozForms(forms.filter((form: ArramoozForm) => typeof form.definition === 'string' && form.definition.trim()));
+        const group = payload.groups?.[0];
+        const forms: ArramoozForm[] = Array.isArray(group?.forms) ? group.forms : [];
+        setArramoozForms(forms.filter((form) => typeof form.definition === 'string' && form.definition.trim()));
+        setArramoozOffset(forms.length);
+        setArramoozHasMore(group?.hasMore === true);
         setArramoozState('done');
       })
       .catch((error) => { if (error?.name !== 'AbortError') setArramoozState('error'); });
-    return () => controller.abort();
+    return () => { controller.abort(); if (arramoozController.current === controller) arramoozController.current = null; };
   }, [laneRoot, root.rootArabic, arramoozRetry]);
+  const loadMoreArramooz = useCallback(async () => {
+    if (!arramoozHasMore || arramoozLoadingMore) return;
+    const controller = new AbortController();
+    arramoozController.current = controller;
+    setArramoozLoadingMore(true);
+    setArramoozMoreError(false);
+    try {
+      const response = await fetch(`/api/arramooz/search?root=${encodeURIComponent(root.rootArabic)}&offset=${arramoozOffset}`, { signal: controller.signal });
+      if (!response.ok) throw new Error('Arramooz request failed');
+      const payload = await response.json();
+      const group = payload.groups?.[0];
+      const forms: ArramoozForm[] = Array.isArray(group?.forms) ? group.forms : [];
+      const definitions = forms.filter((form) => typeof form.definition === 'string' && form.definition.trim());
+      setArramoozForms((current) => [...current, ...definitions]);
+      setArramoozOffset(arramoozOffset + forms.length);
+      setArramoozHasMore(group?.hasMore === true);
+    } catch (error) {
+      if ((error as Error)?.name !== 'AbortError') setArramoozMoreError(true);
+    } finally {
+      if (arramoozController.current === controller) arramoozController.current = null;
+      setArramoozLoadingMore(false);
+    }
+  }, [arramoozHasMore, arramoozLoadingMore, arramoozOffset, root.rootArabic]);
   const laneEntries = laneRoot?.entries.flatMap((entry) => entry.senses
     .filter((sense) => Boolean(sense.englishText || sense.text))
     .map((sense) => ({ headwordArabic: entry.headwordArabic, text: sense.englishText || sense.text }))) || [];
@@ -95,7 +130,10 @@ export default function MaqamOnlyRootView({ root, family, laneRoot, quranRootRea
       <p className="text-base leading-relaxed text-ink-secondary">{t('Definisi kamus ditampilkan dalam bahasa Arab asli; sebagian akar mungkin tidak memiliki entri.', 'Dictionary definitions are shown in their original Arabic; some roots may have no entry.')}</p>
       {arramoozState === 'loading' && <p role="status" className="text-base text-ink-secondary">{t('Memuat definisi kamus…', 'Loading dictionary entries…')}</p>}
       {arramoozState === 'error' && <div className="flex items-center gap-3"><p role="alert" className="text-base text-ink-secondary">{t('Definisi kamus belum termuat.', 'Dictionary entries could not be loaded.')}</p><button type="button" onClick={() => setArramoozRetry((n) => n + 1)} className="min-h-11 text-primary underline">{t('Coba lagi', 'Retry')}</button></div>}
-      {arramoozState === 'done' && (arramoozForms.length ? <ul className="divide-y divide-hairline border-y border-hairline">{arramoozForms.map((form, index) => <li key={`${form.unvocalized}:${index}`} className="space-y-2 py-4"><div className="flex flex-wrap items-baseline gap-x-4"><bdi lang="ar" dir="rtl" className="font-arabic text-2xl leading-relaxed text-ink-primary">{form.arabic}</bdi><span className="text-sm text-ink-secondary">{form.pos === 'verb' ? t('Kata kerja', 'Verb') : t('Nomina', 'Noun')}{form.wazn ? ` · ${form.wazn}` : ''}</span></div><p lang="ar" dir="rtl" className="font-arabic text-lg leading-relaxed text-ink-primary">{form.definition}</p></li>)}</ul> : <p className="text-base text-ink-secondary">{t('Belum ada definisi Arramooz untuk akar ini.', 'No Arramooz definitions are indexed for this root.')}</p>)}
+      {arramoozState === 'done' && arramoozForms.length > 0 && <ul className="divide-y divide-hairline border-y border-hairline">{arramoozForms.map((form, index) => <li key={`${form.unvocalized}:${index}`} className="space-y-2 py-4"><div className="flex flex-wrap items-baseline gap-x-4"><bdi lang="ar" dir="rtl" className="font-arabic text-2xl leading-relaxed text-ink-primary">{form.arabic}</bdi><span className="text-sm text-ink-secondary">{form.pos === 'verb' ? t('Kata kerja', 'Verb') : t('Nomina', 'Noun')}{form.wazn ? ` · ${form.wazn}` : ''}</span></div><p lang="ar" dir="rtl" className="font-arabic text-lg leading-relaxed text-ink-primary">{form.definition}</p></li>)}</ul>}
+      {arramoozState === 'done' && arramoozForms.length === 0 && !arramoozHasMore && <p className="text-base text-ink-secondary">{t('Belum ada definisi Arramooz untuk akar ini.', 'No Arramooz definitions are indexed for this root.')}</p>}
+      {arramoozMoreError && <p role="alert" className="text-base text-ink-secondary">{t('Definisi berikutnya belum termuat.', 'The next definitions could not be loaded.')}</p>}
+      {arramoozHasMore && <button type="button" disabled={arramoozLoadingMore} onClick={loadMoreArramooz} className="min-h-11 text-base font-medium text-primary underline disabled:opacity-60">{arramoozLoadingMore ? t('Memuat definisi…', 'Loading definitions…') : arramoozMoreError ? t('Coba muat lagi', 'Retry definitions') : t('Muat definisi berikutnya', 'Load more definitions')}</button>}
     </section>}
     <section aria-labelledby="maqam-root-family-title" className="space-y-4">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
