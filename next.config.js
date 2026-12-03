@@ -42,6 +42,7 @@ const nextConfig = {
       './lib/data/arramooz-full.sqlite',
       './lib/lexicon/data/manifest.json',
       './lib/lexicon/data/quran-manifest.json',
+      './lib/lexicon/data/chunks/chunk_[0-1][0-9].json',
       ...laneLexiconGzipFiles,
     ],
     '/api/arabic-stopwords/search': ['./lib/data/arabic-stopwords.sqlite'],
