@@ -42,7 +42,19 @@ chmod 700 "$artifact_dir"
 build_log="$(mktemp)"
 validation_log="$(mktemp)"
 manifest_file="$(mktemp)"
-trap 'rm -f "$build_log" "$validation_log" "$manifest_file"' EXIT
+sync_log="$(mktemp)"
+trap 'rm -f "$build_log" "$validation_log" "$manifest_file" "$sync_log"' EXIT
+
+if [[ ! -x "$repo_root/node_modules/.bin/cap" ]]; then
+  printf 'Capacitor CLI is missing. Install the project dependencies before building the Android release.\n' >&2
+  exit 1
+fi
+if (cd "$repo_root" && ./node_modules/.bin/cap sync android) >"$sync_log" 2>&1; then
+  tail -n 8 "$sync_log"
+else
+  tail -n 35 "$sync_log" >&2
+  exit 1
+fi
 
 if (cd "$repo_root/android" && ./gradlew :app:bundleRelease --rerun-tasks --no-daemon --max-workers=1 -Dorg.gradle.jvmargs=-Xmx1024m) >"$build_log" 2>&1; then
   tail -n 12 "$build_log"

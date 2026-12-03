@@ -35,6 +35,8 @@ const base = process.env.QA_BASE_URL || 'http://localhost:3000';
     await page.getByRole('button', { name: 'Play verse 1', exact: true }).click();
     const player = page.getByRole('complementary', { name: 'Quran audio player' });
     await player.waitFor();
+    const showPlayer = player.getByRole('button', { name: 'Show audio player', exact: true });
+    if (await showPlayer.isVisible().catch(() => false)) await showPlayer.click();
     await player.getByRole('button', { name: 'Audio settings', exact: true }).click();
     assert.equal(await player.getByLabel('Translation audio').count(), 0, 'production must not expose unavailable spoken translation audio controls');
     await player.getByRole('status').getByText('No human translation recording.', { exact: true }).waitFor({ state: 'visible' });
