@@ -72,7 +72,10 @@ export default function MorfologiPage() {
           {t('Telusuri akar, bentuk kata, dan ayat tempatnya digunakan. Rujukan morfologi dan definisi kamus dicantumkan pada entri yang tersedia.', 'Explore roots, word forms, and the verses where they appear. Morphology and dictionary sources are credited on entries where available.')}
         </p>
 
-        <Link href="/kamus" className="inline-flex min-h-11 items-center border-b border-primary text-base font-medium text-primary hover:text-primary-deep focus-visible:outline-primary">{t('Cari kata Arab di kamus Arramooz →', 'Search Arabic words in Arramooz →')}</Link>
+        <div className="flex flex-wrap gap-x-6 gap-y-2">
+          <Link href="/kamus" className="inline-flex min-h-11 items-center border-b border-primary text-base font-medium text-primary hover:text-primary-deep focus-visible:outline-primary">{t('Cari kata Arab di kamus Arramooz →', 'Search Arabic words in Arramooz →')}</Link>
+          <Link href="/kamus/akar-quran-fr" className="inline-flex min-h-11 items-center border-b border-primary text-base font-medium text-primary hover:text-primary-deep focus-visible:outline-primary">{t('Jelajahi pembacaan akar · al-Quran.fr →', 'Browse root readings · al-Quran.fr →')}</Link>
+        </div>
 
         {/* Filter & Search Bar */}
         <div className="pt-2 flex flex-col sm:flex-row items-center gap-3 font-sans">
