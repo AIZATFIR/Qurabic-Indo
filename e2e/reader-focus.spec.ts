@@ -274,4 +274,19 @@ test('reader offers nine paper colours with an accessible selected state', async
   await page.getByRole('button', { name: /^Warna kertas: Bookpaper klasik$/ }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'bookpaper');
   await expect(page.locator('body')).toHaveCSS('background-image', /repeating-linear-gradient/);
+  const readingPaper = page.locator('[data-ui="quran-reading-surface"]');
+  await expect(readingPaper).toHaveCSS('background-color', 'rgb(250, 245, 237)');
+  await expect(readingPaper).toHaveCSS('background-image', /repeating-linear-gradient/);
+});
+
+test('the reciter picker keeps web reciters available if the official catalog is offline', async ({ page }) => {
+  await page.route('**/api/qf/recitations*', route => route.abort());
+  await page.goto('/baca?surah=18', { waitUntil: 'domcontentloaded' });
+  await waitForReader(page);
+  await page.getByRole('button', { name: 'Putar Tilawah Ayat 1', exact: true }).click();
+  const player = page.getByLabel('Pemutar audio Al-Qur’an');
+  await player.getByRole('button', { name: 'Pengaturan audio' }).click();
+  const reciterPicker = player.getByRole('combobox', { name: 'Qari' });
+  await expect(reciterPicker.locator('option[value="al_luhaidan"]')).toContainText('Al-Luhaidan');
+  await expect(reciterPicker.locator('option[value="yasser_dossary"]')).toContainText('Yasser Al-Dossary');
 });

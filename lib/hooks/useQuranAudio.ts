@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Capacitor } from '@capacitor/core';
-import { DEFAULT_TRANSLATION_VOICE_MODE, getAudioCandidateUrls, getTranslationAudioCandidateUrls, getFirstAudioTrack, getNextAudioTrack, isHumanTranslationAvailable, AVAILABLE_QARIS, QariMeta, TranslationVoiceMode, TRANSLATION_VOICE_OPTIONS, TranslationVoiceOption, AudioTrack, TranslationAudioLanguage, AUDIO_STARTUP_TIMEOUT_MS, shouldRepeatVerse, VerseRepeatCount, isQuranFoundationAudioUrl, shouldUseOfficialQuranFoundationAudio } from '../api/audio';
+import { DEFAULT_TRANSLATION_VOICE_MODE, getAudioCandidateUrls, getTranslationAudioCandidateUrls, getFirstAudioTrack, getNextAudioTrack, isHumanTranslationAvailable, AVAILABLE_QARIS, mergeRecitationCatalog, QariMeta, TranslationVoiceMode, TRANSLATION_VOICE_OPTIONS, TranslationVoiceOption, AudioTrack, TranslationAudioLanguage, AUDIO_STARTUP_TIMEOUT_MS, shouldRepeatVerse, VerseRepeatCount, isQuranFoundationAudioUrl, shouldUseOfficialQuranFoundationAudio } from '../api/audio';
 import { getQuranFoundationRecitationAudioUrl } from '../offline/quran-content-store';
 import { getCachedAudioUrl, getStoredAudioUrl, preloadNextAudioTrack } from '../audio/audio-preloader';
 import { getAudioProgress, getMonotonicAudioProgress, interpolateAudioProgress, shouldPublishAudioTime } from '../audio/smooth-progress';
@@ -114,9 +114,7 @@ export function useQuranAudio({ surahNumber, totalAyahs, autoScroll = true, getA
   const [error, setError] = useState<string | null>(null);
   const [translationAudioUnavailable, setTranslationAudioUnavailable] = useState(false);
   const [selectedQari, setSelectedQariState] = useState('alafasy');
-  const [availableQaris, setAvailableQaris] = useState(() => process.env.NODE_ENV === 'production' && Capacitor.isNativePlatform()
-    ? AVAILABLE_QARIS.filter((qari) => qari.qfRecitationId !== undefined)
-    : AVAILABLE_QARIS);
+  const [availableQaris, setAvailableQaris] = useState(AVAILABLE_QARIS);
   const [officialCatalogLoaded, setOfficialCatalogLoaded] = useState(process.env.NODE_ENV === 'production');
   const [translationVoiceMode, setTranslationVoiceModeState] = useState<TranslationVoiceMode>(DEFAULT_TRANSLATION_VOICE_MODE);
   const [handsfreeMode, setHandsfreeModeState] = useState<HandsfreeMode>('off');
@@ -431,9 +429,7 @@ export function useQuranAudio({ surahNumber, totalAyahs, autoScroll = true, getA
     try {
       const savedQari = localStorage.getItem('qurabic_audio_qari');
       const savedQariMeta = AVAILABLE_QARIS.find((qari) => qari.id === savedQari);
-      const savedQariAllowed = (process.env.NODE_ENV !== 'production' && /^qf-\d+$/.test(savedQari || ''))
-        || (process.env.NODE_ENV === 'production' && Capacitor.isNativePlatform() && savedQari === 'qf-7')
-        || Boolean(savedQariMeta && (process.env.NODE_ENV !== 'production' || !Capacitor.isNativePlatform() || savedQariMeta.qfRecitationId !== undefined));
+      const savedQariAllowed = /^qf-\d+$/.test(savedQari || '') || Boolean(savedQariMeta);
       if (savedQari && savedQariAllowed) { prefsRef.current.selectedQari = savedQari; setSelectedQariState(savedQari); }
       // Keep the last supported source choice; discard any unrecognized legacy values.
       const savedVoice = localStorage.getItem('qurabic_audio_translation_voice');
@@ -452,36 +448,27 @@ export function useQuranAudio({ surahNumber, totalAyahs, autoScroll = true, getA
       .then(async (response) => {
         const payload = await response.json().catch(() => null) as { recitations?: Array<{ id?: unknown; reciterName?: unknown; style?: unknown; name?: unknown }> } | null;
         if (!response.ok || !Array.isArray(payload?.recitations)) throw new Error('Official recitation catalog unavailable');
-        const officialQaris = payload.recitations.flatMap((item) => {
+        const officialRecitations = payload.recitations.flatMap((item) => {
           if (!Number.isInteger(item.id) || typeof item.reciterName !== 'string' || typeof item.style !== 'string') return [];
-          const displayName = typeof item.name === 'string' && item.name ? item.name : item.reciterName;
-          const id = Number(item.id);
           return [{
-            id: `qf-${id}`,
-            name: item.reciterName,
-            nameEnglish: displayName,
-            arabicName: '',
-            descriptionId: `${item.style} · Quran Foundation`,
-            descriptionEn: `${item.style} · Quran Foundation`,
-            everyAyahFolder: '',
-            qfRecitationId: id,
+            id: Number(item.id),
+            reciterName: item.reciterName,
+            style: item.style,
+            name: typeof item.name === 'string' ? item.name : item.reciterName,
           }];
         });
-        if (!officialQaris.length) throw new Error('Official recitation catalog is empty');
         if (controller.signal.aborted) return;
-        const nativeApp = Capacitor.isNativePlatform();
-        const webQaris = [...AVAILABLE_QARIS, ...officialQaris.filter((qari) => qari.qfRecitationId !== 7)];
-        const availableQaris = nativeApp ? officialQaris : webQaris;
+        const availableQaris = mergeRecitationCatalog(officialRecitations);
         setAvailableQaris(availableQaris);
         setOfficialCatalogLoaded(true);
         prefsRef.current.availableQaris = availableQaris;
         prefsRef.current.officialCatalogLoaded = true;
-        const preferredQari = officialQaris.find((qari) => qari.qfRecitationId === 7) || officialQaris[0];
+        const preferredQari = availableQaris.find((qari) => qari.qfRecitationId === 7) || availableQaris[0];
         let persistedQari: string | null = null;
         try { persistedQari = localStorage.getItem('qurabic_audio_qari'); } catch { /* optional preference */ }
         const chosenQari = availableQaris.find((qari) => qari.id === prefsRef.current.selectedQari)
           || availableQaris.find((qari) => qari.id === persistedQari)
-          || (nativeApp ? preferredQari : AVAILABLE_QARIS[0]);
+          || preferredQari;
         if (chosenQari.id !== prefsRef.current.selectedQari) {
           prefsRef.current.selectedQari = chosenQari.id;
           setSelectedQariState(chosenQari.id);
@@ -491,20 +478,17 @@ export function useQuranAudio({ surahNumber, totalAyahs, autoScroll = true, getA
       })
       .catch(() => {
         if (controller.signal.aborted) return;
-        if (process.env.NODE_ENV === 'production' && Capacitor.isNativePlatform()) {
-          const officialFallback = AVAILABLE_QARIS.filter((qari) => qari.qfRecitationId !== undefined);
-          setAvailableQaris(officialFallback);
-          prefsRef.current.availableQaris = officialFallback;
-          setOfficialCatalogLoaded(true);
-          prefsRef.current.officialCatalogLoaded = true;
-          prefsRef.current.selectedQari = 'alafasy';
-          setSelectedQariState('alafasy');
-          try { localStorage.setItem('qurabic_audio_qari', 'alafasy'); } catch { /* optional preference */ }
-        } else {
-          setAvailableQaris(AVAILABLE_QARIS);
-          prefsRef.current.availableQaris = AVAILABLE_QARIS;
-          setOfficialCatalogLoaded(false);
-          prefsRef.current.officialCatalogLoaded = false;
+        setAvailableQaris(AVAILABLE_QARIS);
+        prefsRef.current.availableQaris = AVAILABLE_QARIS;
+        setOfficialCatalogLoaded(false);
+        prefsRef.current.officialCatalogLoaded = false;
+        const fallbackQari = AVAILABLE_QARIS.some((qari) => qari.id === prefsRef.current.selectedQari)
+          ? prefsRef.current.selectedQari
+          : 'alafasy';
+        if (fallbackQari !== prefsRef.current.selectedQari) {
+          prefsRef.current.selectedQari = fallbackQari;
+          setSelectedQariState(fallbackQari);
+          try { localStorage.setItem('qurabic_audio_qari', fallbackQari); } catch { /* optional preference */ }
         }
       });
     return () => controller.abort();

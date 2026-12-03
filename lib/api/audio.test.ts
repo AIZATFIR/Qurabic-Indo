@@ -1,6 +1,20 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { AVAILABLE_QARIS, DEFAULT_TRANSLATION_VOICE_MODE, TRANSLATION_VOICE_OPTIONS, AUDIO_STARTUP_TIMEOUT_MS, getAudioCandidateUrls, getAyahAudioUrl, getTranslationAudioCandidateUrls, getNextAudioTrack, getFirstAudioTrack, isHumanTranslationAvailable, isTranslationAudioAvailable, shouldRepeatVerse, shouldUseOfficialQuranFoundationAudio } from './audio';
+import { AVAILABLE_QARIS, DEFAULT_TRANSLATION_VOICE_MODE, TRANSLATION_VOICE_OPTIONS, AUDIO_STARTUP_TIMEOUT_MS, getAudioCandidateUrls, getAyahAudioUrl, getTranslationAudioCandidateUrls, getNextAudioTrack, getFirstAudioTrack, isHumanTranslationAvailable, isTranslationAudioAvailable, mergeRecitationCatalog, shouldRepeatVerse, shouldUseOfficialQuranFoundationAudio } from './audio';
+
+test('the native reciter catalogue keeps web reciters and adds official recordings without duplicating Al-Afasy', () => {
+  const catalog = mergeRecitationCatalog([
+    { id: 7, reciterName: 'Mishary Rashid Alafasy', style: 'Murattal', name: 'Mishary Rashid Alafasy' },
+    { id: 159, reciterName: 'Another reciter', style: 'Murattal', name: 'Another reciter' },
+    { id: 159, reciterName: 'Another reciter', style: 'Murattal', name: 'Another reciter' },
+  ]);
+  const ids = catalog.map((qari) => qari.id);
+  assert.ok(ids.includes('al_luhaidan'));
+  assert.ok(ids.includes('yasser_dossary'));
+  assert.ok(ids.includes('qf-159'));
+  assert.equal(ids.filter((id) => id === 'qf-7').length, 0);
+  assert.equal(ids.filter((id) => id === 'qf-159').length, 1);
+});
 
 test('recitation URLs identify the requested verse and real reciter', () => {
   assert.match(getAyahAudioUrl(18, 10), /018010\.mp3$/);

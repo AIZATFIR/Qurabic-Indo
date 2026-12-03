@@ -192,6 +192,16 @@ body {
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
+.quran-reading-paper {
+  background-color: var(--bg-page);
+}
+
+[data-theme="bookpaper"] .quran-reading-paper {
+  background-image:
+    repeating-linear-gradient(2deg, rgb(86 75 56 / 1.2%) 0 1px, transparent 1px 6px),
+    repeating-linear-gradient(92deg, rgb(86 75 56 / 0.8%) 0 1px, transparent 1px 8px);
+}
+
 /* Elevation Shadows */
 .shadow-soft {
   box-shadow: 0 4px 20px -4px rgba(83, 53, 33, 0.09);

@@ -64,8 +64,8 @@ export const AVAILABLE_QARIS: QariMeta[] = [
     name: 'Syaikh Muhammad Al-Luhaidan',
     nameEnglish: 'Sheikh Muhammad Al-Luhaidan',
     arabicName: 'محمد اللحيدان',
-    descriptionId: 'Rekaman satu surat penuh',
-    descriptionEn: 'Full-surah recording',
+    descriptionId: 'Rekaman satu surat · MP3Quran',
+    descriptionEn: 'Full-surah recording · MP3Quran',
     everyAyahFolder: 'Muhammad_Al-Luhaidan',
     surahAudioBaseUrl: 'https://cdn.mp3quran.net/audio/muhammad-luhaidan/r1',
     isSurahLevel: true,
@@ -170,6 +170,33 @@ export const AVAILABLE_QARIS: QariMeta[] = [
     everyAyahFolder: 'Nasser_Alqatami_128kbps',
   },
 ];
+
+export interface OfficialRecitationOption {
+  id: number;
+  reciterName: string;
+  style: string;
+  name: string;
+}
+
+export function mergeRecitationCatalog(officialRecitations: OfficialRecitationOption[]): QariMeta[] {
+  const existingRecitationIds = new Set(AVAILABLE_QARIS.flatMap((qari) => qari.qfRecitationId === undefined ? [] : [qari.qfRecitationId]));
+  const officialQaris: QariMeta[] = officialRecitations.flatMap((item) => {
+    if (!Number.isInteger(item.id) || item.id < 1 || !item.reciterName.trim() || !item.style.trim()) return [];
+    if (existingRecitationIds.has(item.id)) return [];
+    existingRecitationIds.add(item.id);
+    return [{
+      id: `qf-${item.id}`,
+      name: item.reciterName,
+      nameEnglish: item.name.trim() || item.reciterName,
+      arabicName: '',
+      descriptionId: `${item.style} · Quran Foundation`,
+      descriptionEn: `${item.style} · Quran Foundation`,
+      everyAyahFolder: '',
+      qfRecitationId: item.id,
+    }];
+  });
+  return [...AVAILABLE_QARIS, ...officialQaris];
+}
 
 export type TranslationVoiceMode = 'human' | 'off';
 export type TranslationAudioLanguage = 'id' | 'en';
