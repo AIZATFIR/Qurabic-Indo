@@ -1,6 +1,7 @@
 import { RootWord, VerseOccurrence, WordSegment } from '../types/morphology';
 import { extractArabicRootLetters, findBestMatchingRoot, inferGrammarRole } from '../search/root-search';
 import { cleanGlossToIndonesian } from '../search/word-dictionary';
+import { SURAH_LIST } from '../data/surah-list';
 import { fetchJsonWithTimeout } from './request';
 
 // AlQuran Cloud Search API response types
@@ -91,30 +92,30 @@ export async function fetchSurahWithWBW(surahNumber: number, language: 'id' | 'e
   };
 
   try {
-    const { response: page1Res, data: page1Json } = await fetchJsonWithTimeout(
-      `https://api.quran.com/api/v4/verses/by_chapter/${surahNumber}?language=${language}&words=true&word_fields=text_uthmani,transliteration,translation,location&translations=${translationId}&per_page=50&page=1`,
+    const perPage = 50;
+    const ayahCount = SURAH_LIST[surahNumber - 1]?.ayahsCount || perPage;
+    const expectedPages = Math.ceil(ayahCount / perPage);
+    const fetchPage = (page: number) => fetchJsonWithTimeout(
+      `https://api.quran.com/api/v4/verses/by_chapter/${surahNumber}?language=${language}&words=true&word_fields=text_uthmani,transliteration,translation,location&translations=${translationId}&per_page=${perPage}&page=${page}`,
       { next: { revalidate: 86400 } }, 7000
     );
 
-    if (!page1Res.ok) throw new Error('Quran.com API error');
-    const totalPages = page1Json.pagination?.total_pages || 1;
-    let allVerses = [...(page1Json.verses || [])];
+    // Surah lengths are local and fixed, so fetch all pages together instead of
+    // waiting for page 1 before starting the remaining requests.
+    const pageResults = await Promise.all(
+      Array.from({ length: expectedPages }, (_, index) => fetchPage(index + 1))
+    );
+    if (pageResults.some(({ response }) => !response.ok)) throw new Error('Quran.com API error');
 
-    if (totalPages > 1) {
-      const pagePromises = [];
-      for (let p = 2; p <= totalPages; p++) {
-        pagePromises.push(
-          fetchJsonWithTimeout(
-            `https://api.quran.com/api/v4/verses/by_chapter/${surahNumber}?language=${language}&words=true&word_fields=text_uthmani,transliteration,translation,location&translations=${translationId}&per_page=50&page=${p}`,
-            { next: { revalidate: 86400 } }, 7000
-          ).then(({ response, data }) => response.ok ? data : { verses: [] })
-        );
-      }
-      const otherPages = await Promise.all(pagePromises);
-      otherPages.forEach(p => {
-        if (p.verses) allVerses.push(...p.verses);
-      });
+    const reportedPages = Number(pageResults[0]?.data?.pagination?.total_pages);
+    if (Number.isInteger(reportedPages) && reportedPages > pageResults.length) {
+      const missingPages = await Promise.all(
+        Array.from({ length: reportedPages - pageResults.length }, (_, index) => fetchPage(pageResults.length + index + 1))
+      );
+      if (missingPages.some(({ response }) => !response.ok)) throw new Error('Quran.com API error');
+      pageResults.push(...missingPages);
     }
+    const allVerses = pageResults.flatMap(({ data }) => data.verses || []);
 
     // Format all verses and enrich each word with roots and grammar
     const formatted: FullAyahWBW[] = allVerses.map((v: any) => {

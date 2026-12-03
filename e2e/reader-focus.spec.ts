@@ -30,10 +30,7 @@ async function mockVerseAudio(page: import('@playwright/test').Page, ayah: numbe
 }
 
 async function waitForReader(page: import('@playwright/test').Page) {
-  await page.waitForFunction(() => {
-    const button = document.querySelector('button[aria-label="Masuk mode fokus"]');
-    return button && Object.keys(button).some(key => key.startsWith('__reactProps$'));
-  });
+  await expect(page.getByRole('button', { name: 'Masuk mode fokus' })).toBeVisible();
   await expect(page.locator('#ayah-1')).toBeVisible();
 }
 
