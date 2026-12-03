@@ -30,7 +30,7 @@ test('Al-Afasy recitation continues from an official audio host when the catalog
     status: 503,
     json: { error: 'Audio catalog unavailable.', code: 'EDGE_RATE_LIMIT_REQUIRED' },
   }));
-  await page.route('**/api/v3/reciters*', route => route.fulfill({ json: { reciters: [] } }));
+  await page.route('**/api/mp3quran/reciters', route => route.fulfill({ json: { reciters: [] } }));
 
   await page.goto('/baca?surah=18&ayah=1', { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'Putar Tilawah Ayat 1', exact: true }).click();
@@ -49,7 +49,7 @@ test('Al-Afasy recitation continues from an official audio host when the catalog
 });
 
 test('web keeps its full reciter list when the official catalog loads', async ({ page }) => {
-  await page.route('**/api/v3/reciters*', route => route.fulfill({ json: { reciters: [] } }));
+  await page.route('**/api/mp3quran/reciters', route => route.fulfill({ json: { reciters: [] } }));
   await page.route('**/api/qf/recitations*', (route) => route.fulfill({
     json: {
       recitations: [
@@ -75,11 +75,11 @@ test('a saved full-surah MP3Quran reciter is restored in the reader', async ({ p
     json: { language: 'id', ayahs: [{ ayahNumber: 1, verseKey: '18:1', textArabic: 'ٱلْحَمْدُ لِلَّهِ', textIndo: 'Segala puji bagi Allah.', words: [] }] },
   }));
   await page.route('**/api/qf/recitations*', route => route.abort());
-  await page.route('**/api/v3/reciters*', route => route.fulfill({
+  await page.route('**/api/mp3quran/reciters', route => route.fulfill({
     json: { reciters: [{
-      id: 231,
-      name: 'Hazza Al-Balushi',
-      moshaf: [{ id: 301, name: 'Hafs - Murattal', server: 'https://server15.mp3quran.net/hazza/', surah_list: Array.from({ length: 114 }, (_, index) => index + 1).join(',') }],
+      id: 'mp3quran-231-301', name: 'Hazza Al-Balushi', nameEnglish: 'Hazza Al-Balushi', arabicName: '',
+      descriptionId: 'Rekaman satu surat · Hafs - Murattal · MP3Quran', descriptionEn: 'Full-surah recording · Hafs - Murattal · MP3Quran',
+      everyAyahFolder: '', surahAudioBaseUrl: 'https://server15.mp3quran.net/hazza', isSurahLevel: true,
     }] },
   }));
 

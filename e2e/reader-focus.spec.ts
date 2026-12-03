@@ -302,7 +302,7 @@ test('reader offers nine paper colours with an accessible selected state', async
 
 test('the reciter picker keeps web reciters available if the official catalog is offline', async ({ page }) => {
   await page.route('**/api/qf/recitations*', route => route.abort());
-  await page.route('**/api/v3/reciters*', route => route.fulfill({ json: { reciters: [] } }));
+  await page.route('**/api/mp3quran/reciters', route => route.fulfill({ json: { reciters: [] } }));
   await page.goto('/baca?surah=18', { waitUntil: 'domcontentloaded' });
   await waitForReader(page);
   await page.getByRole('button', { name: 'Putar Tilawah Ayat 1', exact: true }).click();
@@ -316,16 +316,13 @@ test('the reciter picker keeps web reciters available if the official catalog is
 test('MP3Quran supplies full-surah reciters when the Quran Foundation catalog is offline', async ({ page }) => {
   await page.route('**/api/qf/recitations*', route => route.abort());
   let catalogRequestedUrl = '';
-  await page.route('**/api/v3/reciters*', route => {
+  await page.route('**/api/mp3quran/reciters', route => {
     catalogRequestedUrl = route.request().url();
     return route.fulfill({
     json: { reciters: [{
-      id: 231,
-      name: 'Hazza Al-Balushi',
-      moshaf: [
-        { id: 301, name: 'Hafs - Murattal', server: 'https://server15.mp3quran.net/hazza/', surah_total: 114, surah_list: Array.from({ length: 114 }, (_, index) => index + 1).join(',') },
-        { id: 302, name: 'Partial archive', server: 'https://server15.mp3quran.net/hazza/', surah_total: 2, surah_list: '1,18' },
-      ],
+      id: 'mp3quran-231-301', name: 'Hazza Al-Balushi', nameEnglish: 'Hazza Al-Balushi', arabicName: '',
+      descriptionId: 'Rekaman satu surat · lompat ayat · Hafs - Murattal · MP3Quran', descriptionEn: 'Full-surah recording · verse navigation · Hafs - Murattal · MP3Quran',
+      everyAyahFolder: '', surahAudioBaseUrl: 'https://server15.mp3quran.net/hazza', isSurahLevel: true, mp3QuranTimingReadId: 301,
     }] },
     });
   });
@@ -342,7 +339,7 @@ test('MP3Quran supplies full-surah reciters when the Quran Foundation catalog is
   await player.getByRole('button', { name: 'Pengaturan audio' }).click();
   const reciterPicker = player.getByRole('combobox', { name: 'Qari' });
   await expect(reciterPicker.locator('option[value="mp3quran-231-301"]')).toContainText('Hazza Al-Balushi');
-  await expect.poll(() => catalogRequestedUrl).toMatch(/^https:\/\/www\.mp3quran\.net\/api\/v3\/reciters\?/);
+  await expect.poll(() => catalogRequestedUrl).toMatch(/\/api\/mp3quran\/reciters$/);
   await expect(reciterPicker.locator('option[value="mp3quran-231-302"]')).toHaveCount(0);
   await reciterPicker.selectOption('mp3quran-231-301');
   await expect.poll(() => fullSurahRequested).toBe(true);

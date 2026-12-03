@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Capacitor } from '@capacitor/core';
-import { DEFAULT_TRANSLATION_VOICE_MODE, getAudioCandidateUrls, getTranslationAudioCandidateUrls, getFirstAudioTrack, getNextAudioTrack, isHumanTranslationAvailable, AVAILABLE_QARIS, mergeRecitationCatalog, parseMp3QuranReciterCatalog, parseMp3QuranTimingReadIds, QariMeta, TranslationVoiceMode, TRANSLATION_VOICE_OPTIONS, TranslationVoiceOption, AudioTrack, TranslationAudioLanguage, AUDIO_STARTUP_TIMEOUT_MS, shouldRepeatVerse, VerseRepeatCount, isQuranFoundationAudioUrl, shouldUseOfficialQuranFoundationAudio } from '../api/audio';
+import { DEFAULT_TRANSLATION_VOICE_MODE, getAudioCandidateUrls, getTranslationAudioCandidateUrls, getFirstAudioTrack, getNextAudioTrack, isHumanTranslationAvailable, AVAILABLE_QARIS, mergeRecitationCatalog, QariMeta, TranslationVoiceMode, TRANSLATION_VOICE_OPTIONS, TranslationVoiceOption, AudioTrack, TranslationAudioLanguage, AUDIO_STARTUP_TIMEOUT_MS, shouldRepeatVerse, VerseRepeatCount, isQuranFoundationAudioUrl, shouldUseOfficialQuranFoundationAudio } from '../api/audio';
 import { getQuranFoundationRecitationAudioUrl } from '../offline/quran-content-store';
 import { getCachedAudioUrl, getStoredAudioUrl, preloadNextAudioTrack } from '../audio/audio-preloader';
 import { getAudioProgress, getMonotonicAudioProgress, interpolateAudioProgress, shouldPublishAudioTime } from '../audio/smooth-progress';
@@ -80,13 +80,11 @@ function getMp3QuranCatalog(): Promise<QariMeta[]> {
   if (!mp3QuranCatalogRequest) {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 8000);
-    mp3QuranCatalogRequest = Promise.all([
-      fetch('https://www.mp3quran.net/api/v3/reciters?language=eng', { signal: controller.signal }),
-      fetch('https://www.mp3quran.net/api/v3/ayat_timing/reads', { signal: controller.signal }).catch(() => undefined),
-    ]).then(async ([reciters, timingReads]) => {
-      if (!reciters.ok) throw new Error('MP3Quran reciter catalog unavailable');
-      const timingIds = timingReads?.ok ? parseMp3QuranTimingReadIds(await timingReads.json()) : new Set<number>();
-      return parseMp3QuranReciterCatalog(await reciters.json(), timingIds);
+    mp3QuranCatalogRequest = fetch('/api/mp3quran/reciters', { signal: controller.signal }).then(async (response) => {
+      if (!response.ok) throw new Error('MP3Quran reciter catalog unavailable');
+      const payload = await response.json() as { reciters?: unknown };
+      if (!Array.isArray(payload.reciters)) throw new Error('Invalid reciter catalogue response');
+      return payload.reciters.filter(isCachedCatalogQari) as QariMeta[];
     })
       .catch(() => {
         mp3QuranCatalogRequest = null;
