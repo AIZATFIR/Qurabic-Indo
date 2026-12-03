@@ -20,3 +20,11 @@ test('root index opens a separately sourced MAQAM-only root page', async ({ page
   await page.goto('/favorit', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('a[href="/akar/mq-623-628-631-642"]').first()).toBeVisible();
 });
+
+test('MAQAM-only root pages show a cited Lane entry when the root matches', async ({ page }) => {
+  await page.goto('/akar/mq-623-62f-645', { waitUntil: 'domcontentloaded' });
+
+  await expect(page.getByRole('heading', { name: /Lane’s Arabic-English Lexicon/ })).toBeVisible();
+  await expect(page.getByText('Book I, Part 1, p. 36', { exact: false }).first()).toBeVisible();
+  await expect(page.getByText(/Satu akar dapat mencakup beberapa bentuk dan makna|One root can include several forms and senses/)).toBeVisible();
+});

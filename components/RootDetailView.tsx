@@ -12,10 +12,10 @@ import { fetchRootOccurrences } from '@/lib/api/root-occurrences';
 import { fetchRootDetail } from '@/lib/api/root-detail-client';
 import { getRootEntryLoadState } from '@/lib/api/root-entry-load-state';
 import { filterOtherArabicForms, type ArramoozForm } from '@/lib/lexicon/arramooz-shared';
-import { parseLexiconSenseTokens } from '@/lib/lexicon/lexicon-formatter';
 import { stripArabicHarakat } from '@/lib/search/arabic-normalization';
 import TajRootFormsPanel from '@/components/TajRootFormsPanel';
 import { AlQuranReadingText } from '@/components/AlQuranReadingText';
+import { LaneSourceText } from '@/components/LaneSourceText';
 import type { MaqamRootFamilyLemma } from '@/lib/lexicon/maqam';
 
 export interface RootLemmaSample {
@@ -26,16 +26,6 @@ export interface RootLemmaSample {
   meaningEnglish?: string;
   meaningSource?: 'quran-com-wbw' | 'maqam-english-gloss';
   qabasLemmaId?: string;
-}
-
-function LaneSourceText({ text, className }: { text: string; className: string }) {
-  return (
-    <p lang="en" className={className}>
-      {parseLexiconSenseTokens(text).map((token, index) => token.type === 'arabic'
-        ? <bdi key={index} lang="ar" dir="rtl" className="font-arabic text-xl align-baseline">{token.content}</bdi>
-        : <span key={index}>{token.content}</span>)}
-    </p>
-  );
 }
 
 function lanePreview(text: string, limit = 760): string {
