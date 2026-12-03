@@ -16,6 +16,7 @@ import { parseLexiconSenseTokens } from '@/lib/lexicon/lexicon-formatter';
 import { stripArabicHarakat } from '@/lib/search/arabic-normalization';
 import TajRootFormsPanel from '@/components/TajRootFormsPanel';
 import { AlQuranReadingText } from '@/components/AlQuranReadingText';
+import type { MaqamRootFamilyLemma } from '@/lib/lexicon/maqam';
 
 export interface RootLemmaSample {
   coordinate: string;
@@ -47,14 +48,28 @@ function lanePreview(text: string, limit = 760): string {
 interface RootDetailViewProps {
   root: RootDetailModel;
   lemmaSamples: Record<string, RootLemmaSample>;
+  maqamFamily: MaqamRootFamilyLemma[];
 }
 
-export default function RootDetailView({ root: initialRoot, lemmaSamples: initialLemmaSamples }: RootDetailViewProps) {
+function maqamPosLabel(pos: string, language: string): string {
+  if (pos.startsWith('verb')) return language === 'en' ? 'Verb' : 'Kata kerja';
+  if (pos.startsWith('noun')) return language === 'en' ? 'Noun' : 'Nomina';
+  if (pos.startsWith('adj')) return language === 'en' ? 'Adjective' : 'Sifat';
+  if (pos.startsWith('prep')) return language === 'en' ? 'Preposition' : 'Harf jar';
+  if (pos.startsWith('pron')) return language === 'en' ? 'Pronoun' : 'Kata ganti';
+  if (pos.startsWith('conj')) return language === 'en' ? 'Conjunction' : 'Kata sambung';
+  if (pos.startsWith('part')) return language === 'en' ? 'Particle' : 'Harf';
+  if (pos.startsWith('adv')) return language === 'en' ? 'Adverb' : 'Keterangan';
+  return language === 'en' ? pos : `MAQAM · ${pos}`;
+}
+
+export default function RootDetailView({ root: initialRoot, lemmaSamples: initialLemmaSamples, maqamFamily }: RootDetailViewProps) {
   const { language, t } = useLanguage();
   const { layoutMode } = useTheme();
   const classic = layoutMode === 'classic';
   const [visibleVerses, setVisibleVerses] = useState(20);
   const [familyPage, setFamilyPage] = useState(0);
+  const [maqamFamilyPage, setMaqamFamilyPage] = useState(0);
   const [selectedPos, setSelectedPos] = useState<'all' | 'V' | 'N'>('all');
   const [root, setRoot] = useState(initialRoot);
   const [lemmaSamples, setLemmaSamples] = useState(initialLemmaSamples);
@@ -105,6 +120,9 @@ export default function RootDetailView({ root: initialRoot, lemmaSamples: initia
   const familyLemmas = statistics.lemmaDistribution;
   const familyPageSize = 6;
   const familyPageCount = Math.ceil(familyLemmas.length / familyPageSize);
+  const maqamFamilyPageSize = 8;
+  const maqamFamilyPageCount = Math.ceil(maqamFamily.length / maqamFamilyPageSize);
+  const visibleMaqamFamily = maqamFamily.slice(maqamFamilyPage * maqamFamilyPageSize, (maqamFamilyPage + 1) * maqamFamilyPageSize);
   const visibleFamilyLemmas = useMemo(
     () => familyLemmas.slice(familyPage * familyPageSize, (familyPage + 1) * familyPageSize),
     [familyLemmas, familyPage],
@@ -483,6 +501,33 @@ export default function RootDetailView({ root: initialRoot, lemmaSamples: initia
           <div className="flex items-center gap-2">
             <button type="button" disabled={familyPage === 0} onClick={() => setFamilyPage((page) => Math.max(0, page - 1))} className="min-h-11 rounded-sm border border-hairline px-4 text-base text-primary disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">{t('Sebelumnya', 'Previous')}</button>
             <button type="button" disabled={familyPage + 1 >= familyPageCount} onClick={() => setFamilyPage((page) => Math.min(familyPageCount - 1, page + 1))} className="min-h-11 rounded-sm border border-hairline px-4 text-base text-primary disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">{t('Berikutnya', 'Next')}</button>
+          </div>
+        </nav>}
+      </section>}
+
+      {maqamFamily.length > 0 && <section aria-labelledby="maqam-family-heading" className={`scroll-mt-24 space-y-4 ${classic ? 'border-b border-hairline pb-10' : 'border-b border-hairline pb-8'}`}>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 id="maqam-family-heading" className="text-2xl font-semibold tracking-tight text-ink-primary">{t('Keluarga kata · MAQAM', 'Word family · MAQAM')}</h2>
+            <p className="mt-2 max-w-3xl text-base leading-relaxed text-ink-secondary">{t('Pengelompokan akar dari anotasi MAQAM. Beberapa akar berbeda dari QAC; glosnya berbahasa Inggris.', 'Root grouping from MAQAM annotations. Some roots differ from QAC; glosses are in English.')}</p>
+          </div>
+          <a href={SOURCES_REGISTRY.maqamGloss.url} target="_blank" rel="noopener noreferrer" className="min-h-11 inline-flex items-center text-sm font-medium text-primary underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">MAQAM · CC BY 4.0 <ExternalLink className="ml-1.5 h-4 w-4" aria-hidden="true" /></a>
+        </div>
+        <ul className="divide-y divide-hairline border-y border-hairline">
+          {visibleMaqamFamily.map((item) => <li key={`${item.pos}:${item.lemma}`}>
+            <Link href={`/kata/${encodeURIComponent(item.lemma)}?location=${encodeURIComponent(item.coordinate)}`} className="flex min-h-16 flex-wrap items-center gap-x-4 gap-y-1 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <bdi lang="ar" dir="rtl" className="min-w-28 font-arabic text-2xl leading-relaxed text-ink-primary">{item.lemma}</bdi>
+              <span className="text-sm text-ink-secondary">{maqamPosLabel(item.pos, language)} · {number(item.count)}×</span>
+              <span lang="en" className="min-w-40 flex-1 text-base text-ink-secondary">{item.gloss}</span>
+              <span className="text-sm text-primary">{t('Buka bentuk', 'Open form')} <span aria-hidden="true">→</span></span>
+            </Link>
+          </li>)}
+        </ul>
+        {maqamFamilyPageCount > 1 && <nav aria-label={t('Halaman keluarga kata MAQAM', 'MAQAM word-family pages')} className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-ink-secondary">{number(maqamFamilyPage * maqamFamilyPageSize + 1)}–{number(Math.min((maqamFamilyPage + 1) * maqamFamilyPageSize, maqamFamily.length))} {t('dari', 'of')} {number(maqamFamily.length)}</p>
+          <div className="flex items-center gap-2">
+            <button type="button" disabled={maqamFamilyPage === 0} onClick={() => setMaqamFamilyPage((page) => Math.max(0, page - 1))} className="min-h-11 border border-hairline px-4 text-base text-primary disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary" style={{ borderRadius: 'var(--radius-control)' }}>{t('Sebelumnya', 'Previous')}</button>
+            <button type="button" disabled={maqamFamilyPage + 1 >= maqamFamilyPageCount} onClick={() => setMaqamFamilyPage((page) => Math.min(maqamFamilyPageCount - 1, page + 1))} className="min-h-11 border border-hairline px-4 text-base text-primary disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary" style={{ borderRadius: 'var(--radius-control)' }}>{t('Berikutnya', 'Next')}</button>
           </div>
         </nav>}
       </section>}

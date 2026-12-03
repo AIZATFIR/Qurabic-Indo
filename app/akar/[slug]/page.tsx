@@ -5,6 +5,7 @@ import { fetchLiveRoot } from '@/lib/api/quran-corpus-api';
 import { notFound } from 'next/navigation';
 import RootDetailView, { type RootLemmaSample } from '@/components/RootDetailView';
 import { getQabasLemmaId } from '@/lib/lexicon/qabas-lemma-lookup';
+import { getMaqamRootFamily } from '@/lib/lexicon/maqam';
 
 export function generateStaticParams() {
   // Render root pages on demand via dynamicParams = true to eliminate build-time CPU/memory locks
@@ -93,5 +94,6 @@ export default async function RootDetailPage({ params: paramsPromise }: PageProp
     if (!existing) lemmaSamples[key] = sample;
   }
 
-  return <RootDetailView root={rootModel} lemmaSamples={lemmaSamples} />;
+  const maqamFamily = await getMaqamRootFamily(rootModel.rootArabic);
+  return <RootDetailView root={rootModel} lemmaSamples={lemmaSamples} maqamFamily={maqamFamily} />;
 }
