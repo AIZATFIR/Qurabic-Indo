@@ -17,7 +17,7 @@ export const THEME_OPTIONS: ThemeOption[] = [
     label: 'Bookpaper klasik',
     shortLabel: 'Bookpaper',
     bgHex: '#FAF5ED',
-    readingHex: '#F2E7D5',
+    readingHex: '#F4E3C3',
     primaryHex: '#2D5A43',
     borderHex: '#E5DACD',
     description: 'Warna kertas lama dengan aksen hijau teduh',
