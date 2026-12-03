@@ -38,14 +38,26 @@ test('MAQAM-only roots show the cited Quran reading when Lane has no entry', asy
 });
 
 test('MAQAM-only roots load original Arramooz definitions when no Lane entry exists', async ({ page }) => {
-  await page.route('**/api/arramooz/search?**', (route) => route.fulfill({
-    status: 200,
-    json: { groups: [{ root: 'ريح', total: 1, hasMore: false, offset: 0, forms: [{ arabic: 'مِرْيَاحٌ', unvocalized: 'مرياح', pos: 'noun', definition: 'آلة لقياس سرعة الريح' }] }] },
-  }));
+  const requestedOffsets: string[] = [];
+  await page.route('**/api/arramooz/search?**', (route) => {
+    const offsetParam = new URL(route.request().url()).searchParams.get('offset') || '0';
+    requestedOffsets.push(offsetParam);
+    const offset = Number(offsetParam);
+    const forms = offset === 0
+      ? [{ arabic: 'مِرْيَاحٌ', unvocalized: 'مرياح', pos: 'noun', definition: 'آلة لقياس سرعة الريح' }, ...Array.from({ length: 59 }, (_, index) => ({ arabic: `صَوْتٌ${index}`, unvocalized: `صوت${index}`, pos: 'noun' }))]
+      : [{ arabic: 'رِيحَانٌ', unvocalized: 'ريحان', pos: 'noun', definition: 'نبات طيب الرائحة' }];
+    return route.fulfill({
+      status: 200,
+      json: { groups: [{ root: 'ريح', total: 61, hasMore: offset === 0, offset, forms }] },
+    });
+  });
   await page.goto('/akar/mq-631-64a-62d', { waitUntil: 'domcontentloaded' });
 
   await expect(page.getByRole('heading', { name: /Arramooz/ })).toBeVisible();
   await expect(page.getByText('مِرْيَاحٌ', { exact: true })).toBeVisible();
   await expect(page.getByText('آلة لقياس سرعة الريح', { exact: true })).toBeVisible();
   await expect(page.getByText(/GPL-2/)).toBeVisible();
+  await page.getByRole('button', { name: /Load more definitions|Muat definisi berikutnya/ }).click();
+  await expect(page.getByText('نبات طيب الرائحة', { exact: true })).toBeVisible();
+  expect(requestedOffsets).toEqual(['0', '60']);
 });
