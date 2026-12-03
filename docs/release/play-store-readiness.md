@@ -18,6 +18,8 @@ Riwayat audit lama di bawah mencatat tanggal dan commit masing-masing. Lihat bag
 
 ## Status terkini (4 Desember 2026)
 
+- Audit hak sumber kini punya [register terpusat](source-rights-register.md). Temuan yang mengunci rilis: izin unduh QAC bertentangan dengan FAQ non-komersial; resource akar QUL tidak mencantumkan hak cipta; hak bundel terjemahan Kemenag/QuranEnc dan rekaman EveryAyah belum terbukti. **Jangan mengklaim konten offline lengkap atau siap rilis** sebelum gerbang ini ditutup.
+- Kamus akar al-Quran.fr edisi 1.6 menyatakan CC BY 4.0, termasuk penggunaan komersial dengan atribusi/pernyataan perubahan, dan mengungkap proses AI-assisted dengan editor manusia sebagai pengambil keputusan akhir. Ini kandidat bulk akar yang boleh dipakai sesuai syarat atribusi; setiap entri tetap harus menampilkan keterbatasan sumbernya.
 - Commit `490dd1c` sudah dideploy ke production. API Arramooz untuk akar ṣ-b-r mengembalikan 25 bentuk; 15 bentuk mendapat sense Lane berbahasa Inggris dan sitasi halaman setelah chunk Lane Quranic ikut dikemas. Ini membuktikan integrasi untuk satu akar, bukan kelengkapan global atau ketepatan tiap sense pada konteks ayat.
 - AAB terbaru di bagian revalidasi di atas menggunakan `com.qurabic.indo`, versi `1.0.4`, code `5`, min SDK `24`, target SDK `36`. Ini artefak bertanda tangan lokal; package, version code, dan fingerprint sertifikat masih belum dicocokkan di Play Console.
 - Tidak ada perangkat Android terhubung untuk uji instalasi, audio, penyimpanan privat, atau baca offline. Hak distribusi data/audio, Data safety final dan closed test yang berlaku bagi akun masih belum dibuktikan. API Quran Foundation/edge production terakhir yang tercatat tetap 503 `EDGE_RATE_LIMIT_REQUIRED`.
