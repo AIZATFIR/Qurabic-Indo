@@ -6,13 +6,15 @@ import { notFound } from 'next/navigation';
 import RootDetailView, { type RootLemmaSample } from '@/components/RootDetailView';
 import { getQabasLemmaId } from '@/lib/lexicon/qabas-lemma-lookup';
 import { getMaqamRootFamily } from '@/lib/lexicon/maqam';
+import { getMaqamOnlyRoot } from '@/lib/data/maqam-only-roots';
+import MaqamOnlyRootView from '@/components/MaqamOnlyRootView';
 
 export function generateStaticParams() {
   // Render root pages on demand via dynamicParams = true to eliminate build-time CPU/memory locks
   return [];
 }
 
-// Allow dynamic params for all 1,642 roots on demand
+// QAC and MAQAM-only root entries are generated on demand.
 export const dynamicParams = true;
 export const dynamic = 'force-static';
 // Root entries can be generated on demand and Vercel keeps ISR output across
@@ -27,6 +29,14 @@ interface PageProps {
 
 export async function generateMetadata({ params: paramsPromise }: PageProps): Promise<Metadata> {
   const params = await paramsPromise;
+  const maqamOnlyRoot = getMaqamOnlyRoot(params.slug);
+  if (maqamOnlyRoot) {
+    return {
+      title: `${maqamOnlyRoot.rootArabic} (${maqamOnlyRoot.rootLatin}) — MAQAM | Qurabic`,
+      description: `MAQAM Quranic root family: ${maqamOnlyRoot.totalOccurrences} root-assigned occurrences. Forms and English stem glosses are shown with source attribution.`,
+      alternates: { canonical: `/akar/${maqamOnlyRoot.id}` },
+    };
+  }
   let rootModel = getCanonicalRootDetail(params.slug, { includeOccurrences: false });
   if (!rootModel) {
     const liveRoot = await fetchLiveRoot(params.slug);
@@ -62,6 +72,11 @@ export async function generateMetadata({ params: paramsPromise }: PageProps): Pr
 
 export default async function RootDetailPage({ params: paramsPromise }: PageProps) {
   const params = await paramsPromise;
+  const maqamOnlyRoot = getMaqamOnlyRoot(params.slug);
+  if (maqamOnlyRoot) {
+    const family = await getMaqamRootFamily(maqamOnlyRoot.rootArabic);
+    return <MaqamOnlyRootView root={maqamOnlyRoot} family={family} />;
+  }
   let rootModel = getCanonicalRootDetail(params.slug, { includeOccurrences: false });
 
   // Real-time Live API Fallback if root is not in static bundle

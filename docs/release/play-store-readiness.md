@@ -2,6 +2,11 @@
 
 Riwayat audit lama di bawah mencatat tanggal dan commit masing-masing. Lihat bagian status production terkini sebelum mengambil keputusan rilis. Ini bukan pernyataan bahwa aplikasi sudah siap dipublikasikan.
 
+## Current work (4 December 2026, local release branch)
+
+- The MAQAM family section from PR #33 is live in production (`0a8193d`, Vercel success). This local change adds 143 MAQAM-only roots to search and the root index after normalizing alif spellings against QAC; each opens a separate MAQAM-sourced page with forms, POS, counts and English stem glosses. It does not infer classical root definitions. Local Next.js build created 22/22 static pages and Playwright passed the mobile search → root page → saved roots flow (1/1).
+- This expands corpus-root discovery without changing or replacing the 1,642 QAC assignments. It does not resolve the QAC commercial-use clarification, EveryAyah recording rights, production Quran Foundation configuration, Play Console declarations/signing match, or Android device test. The app is still not ready to publish.
+
 ## Status sumber akar (4 Desember 2026, working tree)
 
 - Ringkasan akar dan kutipan Quran bil-Quran tidak lagi dipakai di halaman produksi karena izin pihak ketiga dan provenance editorial per entri belum jelas. Dataset aslinya dipertahankan di repo untuk audit; status pemakaiannya tetap hold.

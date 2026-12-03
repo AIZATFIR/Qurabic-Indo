@@ -23,6 +23,7 @@ export default function RootCard({ root }: RootCardProps) {
           <span className="text-sm font-medium text-ink-secondary">{transliterateRootArabic(root.rootArabic)}</span>
         </div>
         <p className="mt-3 text-base font-semibold tabular-nums text-ink-primary">{root.totalOccurrences.toLocaleString(language === 'en' ? 'en-US' : 'id-ID')} {t("kemunculan di Al-Qur'an", 'occurrences in the Quran')}</p>
+        <p className="mt-1 text-sm text-ink-secondary">{root.id.startsWith('mq-') ? 'MAQAM · CC BY 4.0' : 'QAC · University of Leeds'}</p>
       </Link>
       <button
         type="button"
@@ -34,7 +35,7 @@ export default function RootCard({ root }: RootCardProps) {
         <Bookmark className={`h-5 w-5 ${bookmarked ? 'fill-current' : ''}`} aria-hidden="true" />
       </button>
       <div className="flex items-center justify-between gap-3 border-t border-hairline pt-4 text-sm">
-        <span className="text-ink-secondary">{root.verbsCount} {t("fi'il", 'verbs')} · {root.nounsCount} {t('isim', 'nouns')}</span>
+        <span className="text-ink-secondary">{root.id.startsWith('mq-') ? t('Keluarga bentuk MAQAM', 'MAQAM word family') : `${root.verbsCount} ${t("fi'il", 'verbs')} · ${root.nounsCount} ${t('isim', 'nouns')}`}</span>
         <Link href={`/akar/${root.id}`} className="inline-flex min-h-10 items-center gap-2 font-medium text-primary hover:underline underline-offset-4 focus-visible:outline-primary">
           {t('Buka akar', 'Explore root')} <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Link>
