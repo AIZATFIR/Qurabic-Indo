@@ -1322,6 +1322,8 @@ function BacaQuranPageContent() {
         surahNumber={currentSurahMeta.number}
         totalAyahs={currentSurahMeta.ayahsCount}
         focusMode={focusMode}
+        initialMode="hidden"
+        showWhenIdle
       />
 
       {/* Surah & Ayah Search Modal */}

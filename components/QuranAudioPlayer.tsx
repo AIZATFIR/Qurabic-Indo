@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { Play, Pause, SkipBack, SkipForward, X, Loader2, Settings2, ChevronDown, ChevronUp, Headphones, Download, Trash2 } from 'lucide-react';
+import { Play, Pause, SkipBack, SkipForward, X, Loader2, Settings2, ChevronDown, Headphones, Download, Trash2 } from 'lucide-react';
 import { UseQuranAudioReturn, HandsfreeMode, RepeatMode } from '@/lib/hooks/useQuranAudio';
 import { useLanguage } from '@/lib/context/LanguageContext';
 import { cacheAudioForOffline, deleteCachedAudioForUrl, preloadTranslationAudio } from '@/lib/audio/audio-preloader';
@@ -19,9 +19,10 @@ interface QuranAudioPlayerProps {
   totalAyahs: number;
   focusMode?: boolean;
   initialMode?: 'expanded' | 'compact' | 'hidden';
+  showWhenIdle?: boolean;
 }
 
-export default function QuranAudioPlayer({ audio, surahNameIndo, surahNameArabic, surahNumber, totalAyahs, focusMode = false, initialMode = 'expanded' }: QuranAudioPlayerProps) {
+export default function QuranAudioPlayer({ audio, surahNameIndo, surahNameArabic, surahNumber, totalAyahs, focusMode = false, initialMode = 'expanded', showWhenIdle = false }: QuranAudioPlayerProps) {
   const { language, t } = useLanguage();
   const surahDisplayName = language === 'en' ? getSurahByNumber(surahNumber)?.transliteration || surahNameIndo : surahNameIndo;
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -33,6 +34,7 @@ export default function QuranAudioPlayer({ audio, surahNameIndo, surahNameArabic
   const progressThumbRef = useRef<HTMLSpanElement>(null);
   const { currentAyah, playbackState, isPlaying, isLoading, isReadingTranslation, translationAudioUnavailable, handsfreeMode, currentQariMeta, readLiveProgress } = audio;
   const currentTranslationUnavailable = handsfreeMode !== 'off' && currentAyah !== null && !audio.isHumanTranslationAvailableForCurrentAyah;
+  const idleWithoutTrack = playbackState === 'idle' && currentAyah === null;
   const offlineDownloadSupported = (currentQariMeta.quranComSlug === 'Alafasy' || currentQariMeta.qfRecitationId === 7) && !currentQariMeta.isSurahLevel;
   useEffect(() => {
     if (focusMode && playerMode === 'expanded') setPlayerMode('compact');
@@ -57,7 +59,7 @@ export default function QuranAudioPlayer({ audio, surahNameIndo, surahNameArabic
     if (progressThumbRef.current) progressThumbRef.current.style.transform = `translateX(${progress * 100}%)`;
   }, [audio.progress, isPlaying, playerMode]);
 
-  if (playbackState === 'idle' && currentAyah === null) return null;
+  if (playbackState === 'idle' && currentAyah === null && !showWhenIdle) return null;
   const formatTime = (seconds: number) => Number.isFinite(seconds) && seconds >= 0 ? `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}` : '0:00';
   const repeatLabel = audio.repeatMode === 'ayah' ? t(`Ayat · ${audio.repeatCount || '∞'}×`, `Verse · ${audio.repeatCount || '∞'}×`) : audio.repeatMode === 'surah' ? t('Surat', 'Surah') : t('Mati', 'Off');
   const qariDescription = (qari: typeof currentQariMeta) => t(qari.descriptionId, qari.descriptionEn);
@@ -174,20 +176,23 @@ export default function QuranAudioPlayer({ audio, surahNameIndo, surahNameArabic
   return (
     <aside aria-label={t('Pemutar audio Al-Qur’an', 'Quran audio player')} data-player-mode={playerMode} className={`fixed z-40 max-h-[min(80dvh,calc(100dvh-1rem))] overflow-y-auto overscroll-contain border border-hairline bg-canvas-surface text-ink-primary shadow-hover font-sans ${playerMode === 'compact' ? 'bottom-3 right-3 w-[min(16.5rem,calc(100vw-1rem))] rounded-2xl' : 'bottom-0 inset-x-0 rounded-t-2xl sm:bottom-4 sm:left-auto sm:right-4 sm:w-[360px] sm:rounded-2xl'}`}>
       {playerMode === 'hidden' ? (
-        <button type="button" onClick={() => setPlayerMode('compact')} className="inline-flex min-h-12 min-w-12 items-center justify-center rounded-full bg-canvas-surface text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary" aria-label={t('Tampilkan pemutar audio', 'Show audio player')} title={t('Tampilkan pemutar audio', 'Show audio player')}>
+        <button type="button" onClick={() => {
+          if (idleWithoutTrack) { setSettingsOpen(true); setPlayerMode('expanded'); }
+          else setPlayerMode('compact');
+        }} className="inline-flex min-h-12 min-w-12 items-center justify-center rounded-full bg-canvas-surface text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary" aria-label={idleWithoutTrack ? t('Pilih qari dan pengaturan audio', 'Choose a reciter and audio settings') : t('Tampilkan pemutar audio', 'Show audio player')} title={idleWithoutTrack ? t('Pilih qari dan pengaturan audio', 'Choose a reciter and audio settings') : t('Tampilkan pemutar audio', 'Show audio player')}>
           <Headphones className="h-5 w-5" aria-hidden="true" />
         </button>
       ) : playerMode === 'compact' ? (
         <div className="flex min-h-14 items-center gap-0 px-1">
-          <button type="button" onClick={audio.prevAyah} disabled={currentQariMeta.isSurahLevel || ((currentAyah || 1) <= 1 && audio.currentTime <= 3)} className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-ink-secondary disabled:opacity-40" aria-label={t('Ayat sebelumnya', 'Previous verse')}><SkipBack className="h-4 w-4" /></button>
+          <button type="button" onClick={audio.prevAyah} disabled={!currentAyah || currentQariMeta.isSurahLevel || (currentAyah <= 1 && audio.currentTime <= 3)} className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-ink-secondary disabled:opacity-40" aria-label={t('Ayat sebelumnya', 'Previous verse')}><SkipBack className="h-4 w-4" /></button>
           <button type="button" onClick={audio.togglePlayPause} className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full bg-primary text-white" aria-label={toggleLabel} title={toggleLabel}>
             {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
           </button>
           <span className={`min-w-0 flex-1 text-center text-xs font-medium tabular-nums ${audio.error ? 'whitespace-normal leading-tight text-ink-secondary' : 'truncate'}`} aria-live="polite">
-            {audio.error ? audioErrorText : <><bdi>{currentQariMeta.isSurahLevel ? surahNumber : `${surahNumber}:${currentAyah || 1}`}</bdi><span className="ms-1 font-normal text-ink-secondary">{currentQariMeta.isSurahLevel ? t('Surat penuh', 'Full surah') : currentTranslationUnavailable ? t('Tanpa terjemahan', 'No translation audio') : translationAudioUnavailable ? t('Terjemahan terlewat', 'Translation skipped') : isReadingTranslation ? t('Terjemahan', 'Translation') : t('Tilawah', 'Recitation')}</span></>}
+            {audio.error ? audioErrorText : currentAyah === null ? (language === 'en' ? currentQariMeta.nameEnglish : currentQariMeta.name) : <><bdi>{currentQariMeta.isSurahLevel ? surahNumber : `${surahNumber}:${currentAyah}`}</bdi><span className="ms-1 font-normal text-ink-secondary">{currentQariMeta.isSurahLevel ? t('Surat penuh', 'Full surah') : currentTranslationUnavailable ? t('Tanpa terjemahan', 'No translation audio') : translationAudioUnavailable ? t('Terjemahan terlewat', 'Translation skipped') : isReadingTranslation ? t('Terjemahan', 'Translation') : t('Tilawah', 'Recitation')}</span></>}
           </span>
-          <button type="button" onClick={audio.nextAyah} disabled={(currentAyah || 1) >= totalAyahs || currentQariMeta.isSurahLevel} className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-ink-secondary disabled:opacity-40" aria-label={t('Ayat selanjutnya', 'Next verse')}><SkipForward className="h-4 w-4" /></button>
-          <button type="button" onClick={() => setPlayerMode('expanded')} className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-ink-secondary hover:bg-canvas-soft" aria-label={t('Buka pemutar audio', 'Expand audio player')} aria-expanded="false"><ChevronUp className="h-4 w-4" /></button>
+          <button type="button" onClick={audio.nextAyah} disabled={!currentAyah || currentAyah >= totalAyahs || currentQariMeta.isSurahLevel} className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-ink-secondary disabled:opacity-40" aria-label={t('Ayat selanjutnya', 'Next verse')}><SkipForward className="h-4 w-4" /></button>
+          <button type="button" onClick={() => { setSettingsOpen(true); setPlayerMode('expanded'); }} className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-ink-secondary hover:bg-canvas-soft" aria-label={t('Pengaturan audio', 'Audio settings')} title={t('Pilih qari dan pengaturan audio', 'Choose a reciter and audio settings')}><Settings2 className="h-4 w-4" /></button>
           <button type="button" onClick={() => setPlayerMode('hidden')} className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-ink-secondary hover:bg-canvas-soft" aria-label={t('Sembunyikan pemutar', 'Hide audio player')}><X className="h-4 w-4" /></button>
         </div>
       ) : <>
@@ -207,7 +212,7 @@ export default function QuranAudioPlayer({ audio, surahNameIndo, surahNameArabic
         <button className={controlClass} onClick={() => setPlayerMode('compact')} aria-label={t('Ringkas pemutar', 'Minimize player')} aria-expanded="true">
           <ChevronDown className="h-4 w-4" />
         </button>
-        <button className={controlClass} onClick={audio.stop} aria-label={t('Tutup pemutar', 'Close player')}><X className="h-4 w-4" /></button>
+        <button className={controlClass} onClick={() => { audio.stop(); setPlayerMode('hidden'); }} aria-label={t('Tutup pemutar', 'Close player')}><X className="h-4 w-4" /></button>
       </div>
       <>
         <label className="block px-3 pt-1">
