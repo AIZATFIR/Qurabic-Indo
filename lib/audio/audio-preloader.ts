@@ -12,6 +12,7 @@ import {
   TranslationAudioLanguage,
   normalizeQuranFoundationAudioUrl,
   isQuranFoundationAudioUrl,
+  isMp3QuranAudioUrl,
 } from '../api/audio';
 
 const AUDIO_CACHE_NAME = 'qurabic-audio-cache-v1';
@@ -22,6 +23,10 @@ const inFlightFetches = new Map<string, Promise<string>>();
 const inFlightControllers = new Map<string, AbortController>();
 const pendingOfflineSaves = new Map<string, Promise<void>>();
 const MAX_BLOB_CACHE = 80;
+
+export function isOfflineAudioUrlAllowed(url: string, nativePlatform = isNativeAudioStorageAvailable()): boolean {
+  return isQuranFoundationAudioUrl(url) || (nativePlatform && isMp3QuranAudioUrl(url));
+}
 
 /** Remove superseded QF downloads and optionally clear ambiguous pre-upgrade browser cache entries. */
 export async function pruneUntrackedQuranFoundationAudio(activeUrls: ReadonlySet<string>, purgeLegacyWebCache = false): Promise<void> {
@@ -45,8 +50,8 @@ export async function pruneUntrackedQuranFoundationAudio(activeUrls: ReadonlySet
 }
 
 export async function deleteCachedAudioForUrl(url: string): Promise<void> {
-  if (!isQuranFoundationAudioUrl(url)) {
-    throw new Error('Offline audio removal requires a Quran Foundation audio URL');
+  if (!isOfflineAudioUrlAllowed(url)) {
+    throw new Error('Offline audio removal requires a supported recitation source');
   }
   inFlightControllers.get(url)?.abort();
   await pendingOfflineSaves.get(url)?.catch(() => undefined);
@@ -70,8 +75,8 @@ export async function deleteCachedAudioForUrl(url: string): Promise<void> {
 }
 
 export async function cacheAudioForOffline(url: string, timeoutMs = 30000): Promise<void> {
-  if (!isQuranFoundationAudioUrl(url)) {
-    throw new Error('Offline audio downloads require a Quran Foundation audio URL');
+  if (!isOfflineAudioUrlAllowed(url)) {
+    throw new Error('Offline audio downloads require a supported recitation source');
   }
   if (isNativeAudioStorageAvailable()) {
     await saveNativeAudioFile(url, timeoutMs);
@@ -135,7 +140,7 @@ export function getCachedAudioUrl(url: string): string | undefined {
 export async function getStoredAudioUrl(url: string): Promise<string | undefined> {
   const cached = getCachedAudioUrl(url);
   if (cached) return cached;
-  if (!isQuranFoundationAudioUrl(url)) return undefined;
+  if (!isOfflineAudioUrlAllowed(url)) return undefined;
   if (isNativeAudioStorageAvailable()) {
     const nativeUrl = await getNativeStoredAudioUrl(url);
     if (nativeUrl) return nativeUrl;

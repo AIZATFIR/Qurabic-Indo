@@ -29,6 +29,16 @@ export function isQuranFoundationAudioUrl(value: string): boolean {
   return normalizeQuranFoundationAudioUrl(value) !== undefined;
 }
 
+export function isMp3QuranAudioUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && !url.username && !url.password
+      && (url.hostname === 'mp3quran.net' || url.hostname.endsWith('.mp3quran.net'));
+  } catch {
+    return false;
+  }
+}
+
 export function shouldUseOfficialQuranFoundationAudio(qariId: string, recitationId: number | undefined, catalogLoaded: boolean): boolean {
   return Boolean(recitationId && recitationId !== 7 && (catalogLoaded || qariId.startsWith('qf-')));
 }

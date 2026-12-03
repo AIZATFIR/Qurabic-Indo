@@ -40,7 +40,7 @@ export default function PrivacyPolicyContent() {
         },
         {
           title: 'Your choices and deletion',
-          body: 'You can clear saved searches in the search window and remove Al-Afasy offline audio by verse or surah from the audio player settings. You can also remove local preferences and all saved app data by clearing Qurabic’s site data in your browser or the app’s storage in Android settings. To ask a question about this policy, contact the project maintainer through the repository link below; please do not post private information in a public issue.',
+          body: 'You can clear saved searches in the search window and remove saved recitation audio by verse or surah from the audio player settings. You can also remove local preferences and all saved app data by clearing Qurabic’s site data in your browser or the app’s storage in Android settings. To ask a question about this policy, contact the project maintainer through the repository link below; please do not post private information in a public issue.',
         },
       ]
     : [
@@ -62,7 +62,7 @@ export default function PrivacyPolicyContent() {
         },
         {
           title: 'Pilihan dan penghapusan data',
-          body: 'Anda dapat menghapus pencarian tersimpan dari jendela pencarian serta menghapus tilawah offline Al-Afasy per ayat atau per surah melalui pengaturan pemutar audio. Preferensi lokal dan seluruh data tersimpan juga dapat dihapus dengan membersihkan data situs Qurabic di browser atau penyimpanan aplikasi di pengaturan Android. Untuk bertanya tentang kebijakan ini, hubungi pengelola melalui tautan repositori di bawah; jangan kirim informasi pribadi melalui issue publik.',
+          body: 'Anda dapat menghapus pencarian tersimpan dari jendela pencarian serta menghapus rekaman tilawah offline per ayat atau per surah melalui pengaturan pemutar audio. Preferensi lokal dan seluruh data tersimpan juga dapat dihapus dengan membersihkan data situs Qurabic di browser atau penyimpanan aplikasi di pengaturan Android. Untuk bertanya tentang kebijakan ini, hubungi pengelola melalui tautan repositori di bawah; jangan kirim informasi pribadi melalui issue publik.',
         },
       ];
 
