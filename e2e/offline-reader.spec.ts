@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { OFFLINE_QURAN_DATABASE_VERSION } from '../lib/offline/quran-content-store';
 
 test('the saved Quran text and translation remain readable after the network is lost', async ({ page, context }) => {
   await page.addInitScript(() => localStorage.setItem('qurabic_language', 'id'));
@@ -6,8 +7,8 @@ test('the saved Quran text and translation remain readable after the network is 
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null, { timeout: 15_000 });
 
   const ayahs = Array.from({ length: 7 }, (_, index) => index + 1);
-  await page.evaluate(async (ayahNumbers) => {
-    const request = indexedDB.open('qurabic-quran-content', 3);
+  await page.evaluate(async ({ ayahNumbers, databaseVersion }) => {
+    const request = indexedDB.open('qurabic-quran-content', databaseVersion);
     request.onupgradeneeded = () => {
       const database = request.result;
       if (!database.objectStoreNames.contains('content')) {
@@ -16,6 +17,7 @@ test('the saved Quran text and translation remain readable after the network is 
         });
         content.createIndex('by-resource', ['resourceGroup', 'resourceId'], { unique: false });
         content.createIndex('by-chapter', ['resourceGroup', 'resourceId', 'chapterId'], { unique: false });
+        content.createIndex('by-resource-word', ['resourceGroup', 'resourceId', 'wordId'], { unique: false });
       }
       if (!database.objectStoreNames.contains('staged-content')) {
         const staged = database.createObjectStore('staged-content', { keyPath: ['snapshotId', 'recordType', 'recordKey'] });
@@ -73,7 +75,7 @@ test('the saved Quran text and translation remain readable after the network is 
       transaction.onabort = () => reject(transaction.error);
     });
     database.close();
-  }, ayahs);
+  }, { ayahNumbers: ayahs, databaseVersion: OFFLINE_QURAN_DATABASE_VERSION });
 
   await context.setOffline(true);
   await page.reload({ waitUntil: 'domcontentloaded' });

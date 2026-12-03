@@ -1,12 +1,13 @@
 import { expect, test } from '@playwright/test';
+import { OFFLINE_QURAN_DATABASE_VERSION } from '../lib/offline/quran-content-store';
 
 test('offline Quran Foundation packs keep word meanings available in the reader', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('qurabic_language', 'en'));
   await page.goto('/baca?surah=1&ayah=1', { waitUntil: 'domcontentloaded' });
   await expect(page.getByRole('button', { name: 'Explore words' })).toBeVisible();
 
-  await page.evaluate(async () => {
-    const request = indexedDB.open('qurabic-quran-content', 4);
+  await page.evaluate(async (databaseVersion) => {
+    const request = indexedDB.open('qurabic-quran-content', databaseVersion);
     request.onupgradeneeded = () => {
       const database = request.result;
       if (!database.objectStoreNames.contains('content')) {
@@ -59,10 +60,10 @@ test('offline Quran Foundation packs keep word meanings available in the reader'
       transaction.onabort = () => reject(transaction.error);
     });
     database.close();
-  });
+  }, OFFLINE_QURAN_DATABASE_VERSION);
 
-  const storedGlossCount = await page.evaluate(() => new Promise<number>((resolve, reject) => {
-    const request = indexedDB.open('qurabic-quran-content', 4);
+  const storedGlossCount = await page.evaluate((databaseVersion) => new Promise<number>((resolve, reject) => {
+    const request = indexedDB.open('qurabic-quran-content', databaseVersion);
     request.onerror = () => reject(request.error);
     request.onsuccess = () => {
       const database = request.result;
@@ -72,7 +73,7 @@ test('offline Quran Foundation packs keep word meanings available in the reader'
       query.onsuccess = () => { database.close(); resolve(query.result); };
       query.onerror = () => { database.close(); reject(query.error); };
     };
-  }));
+  }), OFFLINE_QURAN_DATABASE_VERSION);
   expect(storedGlossCount).toBe(7);
 
   await page.route('**/api/quran-reader/surah*', (route) => route.abort());

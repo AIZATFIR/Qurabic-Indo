@@ -3,7 +3,7 @@ import { normalizeQuranFoundationAudioUrl } from '../api/audio';
 export const QURAN_CONTENT_FILTER = 'quran_core:1;translations:20,33;recitations:7;word_by_word_translations:59,100';
 
 const DATABASE_NAME = 'qurabic-quran-content';
-const DATABASE_VERSION = 4;
+export const OFFLINE_QURAN_DATABASE_VERSION = 4;
 const CONTENT_STORE = 'content';
 const STAGING_STORE = 'staged-content';
 const SYNC_STORE = 'sync-state';
@@ -50,7 +50,7 @@ function openDatabase(): Promise<IDBDatabase> {
   if (databasePromise) return databasePromise;
 
   databasePromise = new Promise((resolve, reject) => {
-    const request = indexedDB.open(DATABASE_NAME, DATABASE_VERSION);
+    const request = indexedDB.open(DATABASE_NAME, OFFLINE_QURAN_DATABASE_VERSION);
     request.onupgradeneeded = (event) => {
       const database = request.result;
       if (!database.objectStoreNames.contains(CONTENT_STORE)) {

@@ -1,12 +1,13 @@
 import { expect, test } from '@playwright/test';
+import { OFFLINE_QURAN_DATABASE_VERSION } from '../lib/offline/quran-content-store';
 
 test('reads Tanzil and QuranEnc source rows offline without Quran Foundation records', async ({ page, context }) => {
   await page.addInitScript(() => localStorage.setItem('qurabic_language', 'id'));
   await page.goto('/baca?surah=1&ayah=1', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null, { timeout: 15_000 });
 
-  await page.evaluate(async () => {
-    const request = indexedDB.open('qurabic-quran-content', 3);
+  await page.evaluate(async (databaseVersion) => {
+    const request = indexedDB.open('qurabic-quran-content', databaseVersion);
     const database = await new Promise<IDBDatabase>((resolve, reject) => {
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error);
@@ -63,7 +64,7 @@ test('reads Tanzil and QuranEnc source rows offline without Quran Foundation rec
       transaction.onabort = () => reject(transaction.error);
     });
     database.close();
-  });
+  }, OFFLINE_QURAN_DATABASE_VERSION);
 
   await context.setOffline(true);
   await page.reload({ waitUntil: 'domcontentloaded' });
@@ -86,9 +87,9 @@ test('saves complete Tanzil and QuranEnc packs and reads them after network loss
 
   await expect(page.getByRole('status').filter({ hasText: 'Teks dan terjemahan lengkap tersimpan.' }))
     .toBeVisible({ timeout: 90_000 });
-  const counts = await page.evaluate(async () => {
+  const counts = await page.evaluate(async (databaseVersion) => {
     const database = await new Promise<IDBDatabase>((resolve, reject) => {
-      const request = indexedDB.open('qurabic-quran-content', 3);
+      const request = indexedDB.open('qurabic-quran-content', databaseVersion);
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error);
     });
@@ -141,7 +142,7 @@ test('saves complete Tanzil and QuranEnc packs and reads them after network loss
         },
       },
     };
-  });
+  }, OFFLINE_QURAN_DATABASE_VERSION);
   expect(counts).toEqual({
     verses: 6_236,
     indonesian: 6_236,
