@@ -2,6 +2,13 @@
 
 Riwayat audit lama di bawah mencatat tanggal dan commit masing-masing. Lihat bagian status production terkini sebelum mengambil keputusan rilis. Ini bukan pernyataan bahwa aplikasi sudah siap dipublikasikan.
 
+## Revalidasi (4 Desember 2026, commit `995afb1`)
+
+- PR [#25](https://github.com/AIZATFIR/Qurabic-Indo/pull/25) sudah tergabung dan deployment production Vercel berstatus `success`. Playwright pada production menemukan 226 pilihan qari; pilihan bertiming tersedia, endpoint timing MP3Quran untuk Al-Kahf (`surah=18&read=1`) memberi HTTP 200, dan kontrol lompat/ulang ayat aktif. Ini membuktikan integrasi timing dan UI, bukan hasil dengar audio atau seluruh qari.
+- AAB lokal `com.qurabic.indo` versi `1.0.4`, code `5`, berukuran 3.086.661 byte, SHA-256 `0c7ae309b803a0e0c1e225288c5f989974d68331525b563cfe672277e21a3bca`; `jarsigner -verify` dan `bundletool 1.18.3 validate` lulus. AAB dibangun dari commit `995afb1` dengan `cap sync android` lebih dahulu. Artefak tersimpan privat dengan mode `600`. Paket dan fingerprint upload belum dicocokkan di Play Console.
+- Smoke test media lama berhenti karena mengharapkan pengaturan audio terlihat setelah tombol putar, sementara player berada dalam keadaan tersembunyi dan harus dibuka dulu. Uji timing terpisah lulus; decoding audio qari bertiming dan perilaku di perangkat Android belum diverifikasi.
+- Status tetap **belum siap dipublikasikan**: Play Console dan perangkat Android belum tersedia untuk pemeriksaan, status hak distribusi beberapa korpus/audio belum lengkap, dan Quran Foundation/edge production terakhir masih memberi `503 EDGE_RATE_LIMIT_REQUIRED`. PR [#26](https://github.com/AIZATFIR/Qurabic-Indo/pull/26) menambahkan sinkronisasi Capacitor otomatis ke script rilis agar build dapat dijalankan dari checkout bersih; deployment/check PR masih berjalan.
+
 ## Status terkini (4 Desember 2026)
 
 - Commit `490dd1c` sudah dideploy ke production. API Arramooz untuk akar ṣ-b-r mengembalikan 25 bentuk; 15 bentuk mendapat sense Lane berbahasa Inggris dan sitasi halaman setelah chunk Lane Quranic ikut dikemas. Ini membuktikan integrasi untuk satu akar, bukan kelengkapan global atau ketepatan tiap sense pada konteks ayat.
