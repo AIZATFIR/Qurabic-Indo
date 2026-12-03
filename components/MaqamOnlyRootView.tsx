@@ -7,6 +7,7 @@ import { SOURCES_REGISTRY } from '@/lib/data/sources';
 import type { MaqamOnlyRoot as MaqamOnlyRootEntry } from '@/lib/data/maqam-only-roots';
 import { LaneSourceText } from '@/components/LaneSourceText';
 import { AlQuranReadingText } from '@/components/AlQuranReadingText';
+import TajRootFormsPanel from '@/components/TajRootFormsPanel';
 import type { LaneRootLexicon } from '@/lib/lexicon/types';
 import type { MaqamRootFamilyLemma } from '@/lib/lexicon/maqam';
 import type { AlQuranReading } from '@/lib/lexicon/al-quran-root-readings';
@@ -140,6 +141,7 @@ export default function MaqamOnlyRootView({ root, family, laneRoot, quranRootRea
         {arramoozHasMore && <button type="button" disabled={arramoozLoadingMore} onClick={loadMoreArramooz} className="min-h-11 text-base font-medium text-primary underline disabled:opacity-60">{arramoozLoadingMore ? t('Memuat definisi…', 'Loading definitions…') : arramoozMoreError ? t('Coba muat lagi', 'Retry definitions') : t('Muat definisi berikutnya', 'Load more definitions')}</button>}
       </>}
     </section>
+    <TajRootFormsPanel rootArabic={root.rootArabic} />
     <section aria-labelledby="maqam-root-family-title" className="space-y-4">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <h2 id="maqam-root-family-title" className="text-2xl font-semibold text-ink-primary">{t('Bentuk dalam Al-Qur’an', 'Quranic forms')}</h2>
