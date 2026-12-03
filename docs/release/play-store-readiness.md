@@ -2,7 +2,16 @@
 
 Riwayat audit lama di bawah mencatat tanggal dan commit masing-masing. Lihat bagian status production terkini sebelum mengambil keputusan rilis. Ini bukan pernyataan bahwa aplikasi sudah siap dipublikasikan.
 
-## Status terkini (3 Desember 2026, setelah PR #20)
+## Status terkini (3 Desember 2026, setelah PR #22)
+
+- PR [#22](https://github.com/AIZATFIR/Qurabic-Indo/pull/22) sudah tergabung sebagai `96f5061`; deployment Vercel berstatus `success`. Halaman kata umum dan API detail kata kini menyertakan manifest lengkap serta 20 chunk Lane terkompresi. Build production lokal dan trace kedua rute mengonfirmasi semua 20 chunk ikut terpaket.
+- AAB kandidat baru `com.qurabic.indo` versi `1.0.3`, code `4`, min SDK `24`, target SDK `36`, ukuran 3.086.661 byte, SHA-256 `05fed22a4f030a4e8f4a1e08315f444af19cc74d5e423b4034f40f9ab2a9d9ad`. Build `:app:bundleRelease` berhasil; `jarsigner` memverifikasi signature dan Google `bundletool 1.18.3 validate` lulus. Sertifikat upload lokal SHA-256 `D1:75:0C:9A:B1:2F:AA:01:DB:7E:21:65:C3:E0:43:51:9E:CF:0B:AC:A1:38:70:58:AB:C8:D0:5E:34:EA:9E:AC` masih self-signed dan belum dicocokkan dengan Play Console.
+- APK universal untuk uji instalasi dihasilkan dari AAB yang sama; `apksigner verify` lulus, package/version cocok, ukuran 3.244.164 byte, SHA-256 `a5a15b2ea2c7620f219806b05c629c7925104e626a8dbe11ab89ffa08527f4b2`. Artefak AAB/APK berada di `/home/aizatfir/.local/share/qurabic-android-upload/` dengan izin file `600`; AAB code 3 sebelumnya dibackup di folder yang sama. Rahasia signing tidak dimasukkan ke repo.
+- Artefak Android ini tetap memuat shell Capacitor yang membuka reader production; ia tidak membundel data Qur’an untuk penggunaan offline tanpa sinkronisasi. Android belum diuji di perangkat: `adb devices -l` tidak menemukan perangkat. Versi code `4` dan fingerprint upload key belum dicocokkan dengan Play Console.
+- Pemeriksaan terakhir yang tercatat untuk API Quran Foundation masih HTTP 503 `EDGE_RATE_LIMIT_REQUIRED`; scope/kredensial dan rule rate limit production belum siap. Hak distribusi beberapa korpus/audio, Data safety final, akun Play Console/closed test, dan bukti instalasi/audio/offline pada perangkat juga belum selesai.
+- **Keputusan tetap: belum siap dipublikasikan ke Play Store.** AAB baru adalah kandidat bertanda tangan lokal untuk pemeriksaan, bukan bukti bahwa Play Console akan menerimanya atau bahwa seluruh fitur Android sudah lolos uji.
+
+## Snapshot historis (3 Desember 2026, setelah PR #20)
 
 - PR [#18](https://github.com/AIZATFIR/Qurabic-Indo/pull/18), [#19](https://github.com/AIZATFIR/Qurabic-Indo/pull/19), dan [#20](https://github.com/AIZATFIR/Qurabic-Indo/pull/20) sudah tergabung; production berada di commit `1aa8e59` dan deployment Vercel `success`. `/baca?surah=18` merespons HTTP 200.
 - Playwright production pada viewport 390 × 844 mengukur permukaan mushaf Bookpaper `rgb(244, 227, 195)` dan kontrol audio tersembunyi berukuran 48 × 48 px, berjarak 12 px dari tepi kanan dan bawah. Pengaturan qari dapat dibuka sebelum audio diputar. Katalog [MP3Quran](https://www.mp3quran.net/api/v3/reciters?language=eng) merespons HTTP 200 dan memuat 226 pilihan termasuk Muhammad Al-Luhaidan. Sumber tidak menyatakan maqam, jadi Jiharkah tidak dilabeli; entri Luhaidan adalah rekaman satu surat. Audio offline tetap Al-Afasy. Reader Android memakai situs yang sama, tetapi WebView/perangkat fisik belum diuji.
