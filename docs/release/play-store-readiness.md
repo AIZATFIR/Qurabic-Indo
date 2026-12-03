@@ -2,6 +2,13 @@
 
 Riwayat audit lama di bawah mencatat tanggal dan commit masing-masing. Lihat bagian status production terkini sebelum mengambil keputusan rilis. Ini bukan pernyataan bahwa aplikasi sudah siap dipublikasikan.
 
+## Status terkini (4 Desember 2026)
+
+- Commit `490dd1c` sudah dideploy ke production. API Arramooz untuk akar ṣ-b-r mengembalikan 25 bentuk; 15 bentuk mendapat sense Lane berbahasa Inggris dan sitasi halaman setelah chunk Lane Quranic ikut dikemas. Ini membuktikan integrasi untuk satu akar, bukan kelengkapan global atau ketepatan tiap sense pada konteks ayat.
+- AAB lokal `com.qurabic.indo` versi `1.0.3`, code `4`, min SDK `24`, target SDK `36`, ukuran 3.086.661 byte, SHA-256 `05fed22a4f030a4e8f4a1e08315f444af19cc74d5e423b4034f40f9ab2a9d9ad` lulus `bundletool 1.18.3 validate` dan `jarsigner -verify`. Ini artefak yang ditandatangani lokal; package, version code, dan fingerprint sertifikat masih belum dicocokkan di Play Console.
+- Tidak ada perangkat Android terhubung untuk uji instalasi, audio, penyimpanan privat, atau baca offline. Hak distribusi data/audio, Data safety final dan closed test yang berlaku bagi akun masih belum dibuktikan. API Quran Foundation/edge production terakhir yang tercatat tetap 503 `EDGE_RATE_LIMIT_REQUIRED`.
+- **Keputusan: belum siap dipublikasikan ke Play Store.** AAB lolos validasi struktur/signature lokal, tetapi bukan bukti lolos Play Console, hak sumber, atau perilaku perangkat.
+
 ## Status terkini (3 Desember 2026, setelah PR #22)
 
 - PR [#22](https://github.com/AIZATFIR/Qurabic-Indo/pull/22) sudah tergabung sebagai `96f5061`; deployment Vercel berstatus `success`. Halaman kata umum dan API detail kata kini menyertakan manifest lengkap serta 20 chunk Lane terkompresi. Build production lokal dan trace kedua rute mengonfirmasi semua 20 chunk ikut terpaket.
