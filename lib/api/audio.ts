@@ -43,8 +43,46 @@ export interface QariMeta {
   everyAyahFolder: string;
   quranComSlug?: string;
   surahAudioBaseUrl?: string;
+  surahAudioFallbackUrl?: string;
   isSurahLevel?: boolean;
   qfRecitationId?: number;
+}
+
+/** Convert the public MP3Quran catalogue into complete-Quran surah recordings. */
+export function parseMp3QuranReciterCatalog(payload: unknown): QariMeta[] {
+  if (!payload || typeof payload !== 'object' || !Array.isArray((payload as { reciters?: unknown }).reciters)) return [];
+  const fullCoverage = Array.from({ length: 114 }, (_, index) => index + 1);
+  return ((payload as { reciters: Array<Record<string, unknown>> }).reciters).flatMap((reciter) => {
+    if (!Number.isInteger(reciter.id) || typeof reciter.name !== 'string' || !reciter.name.trim() || !Array.isArray(reciter.moshaf)) return [];
+    const reciterName = reciter.name.trim();
+    return reciter.moshaf.flatMap((edition) => {
+      if (!edition || typeof edition !== 'object') return [];
+      const moshaf = edition as Record<string, unknown>;
+      if (!Number.isInteger(moshaf.id) || typeof moshaf.name !== 'string' || typeof moshaf.server !== 'string' || typeof moshaf.surah_list !== 'string') return [];
+      const surahs = moshaf.surah_list.split(',').map(Number);
+      const surahSet = new Set(surahs);
+      if (surahSet.size !== fullCoverage.length || !fullCoverage.every((surah) => surahSet.has(surah))) return [];
+      try {
+        const server = new URL(moshaf.server);
+        if (server.protocol !== 'https:' || server.username || server.password || !server.hostname.endsWith('.mp3quran.net')) return [];
+        const surahAudioBaseUrl = server.toString().replace(/\/+$/, '');
+        const editionName = moshaf.name.trim();
+        return [{
+          id: `mp3quran-${reciter.id}-${moshaf.id}`,
+          name: reciterName,
+          nameEnglish: reciterName,
+          arabicName: '',
+          descriptionId: `Rekaman satu surat · ${editionName} · MP3Quran`,
+          descriptionEn: `Full-surah recording · ${editionName} · MP3Quran`,
+          everyAyahFolder: '',
+          surahAudioBaseUrl,
+          isSurahLevel: true,
+        }];
+      } catch {
+        return [];
+      }
+    });
+  });
 }
 
 export const AVAILABLE_QARIS: QariMeta[] = [
@@ -68,6 +106,7 @@ export const AVAILABLE_QARIS: QariMeta[] = [
     descriptionEn: 'Full-surah recording · MP3Quran',
     everyAyahFolder: 'Muhammad_Al-Luhaidan',
     surahAudioBaseUrl: 'https://cdn.mp3quran.net/audio/muhammad-luhaidan/r1',
+    surahAudioFallbackUrl: 'https://server8.mp3quran.net/lhdan',
     isSurahLevel: true,
   },
   {
@@ -178,7 +217,7 @@ export interface OfficialRecitationOption {
   name: string;
 }
 
-export function mergeRecitationCatalog(officialRecitations: OfficialRecitationOption[]): QariMeta[] {
+export function mergeRecitationCatalog(officialRecitations: OfficialRecitationOption[], mp3QuranRecitations: QariMeta[] = []): QariMeta[] {
   const existingRecitationIds = new Set(AVAILABLE_QARIS.flatMap((qari) => qari.qfRecitationId === undefined ? [] : [qari.qfRecitationId]));
   const officialQaris: QariMeta[] = officialRecitations.flatMap((item) => {
     if (!Number.isInteger(item.id) || item.id < 1 || !item.reciterName.trim() || !item.style.trim()) return [];
@@ -195,7 +234,7 @@ export function mergeRecitationCatalog(officialRecitations: OfficialRecitationOp
       qfRecitationId: item.id,
     }];
   });
-  return [...AVAILABLE_QARIS, ...officialQaris];
+  return [...AVAILABLE_QARIS, ...mp3QuranRecitations, ...officialQaris];
 }
 
 export type TranslationVoiceMode = 'human' | 'off';
@@ -318,18 +357,21 @@ export function getAyahAudioUrl(
 export function getAudioCandidateUrls(
   surahNumber: number,
   ayahNumber: number,
-  qariId: string = 'alafasy'
+  qariId: string = 'alafasy',
+  qariOverride?: QariMeta
 ): string[] {
   const s = padDigits(surahNumber, 3);
   const a = padDigits(ayahNumber, 3);
-  const qari = AVAILABLE_QARIS.find((q) => q.id === qariId) || AVAILABLE_QARIS[0];
+  const qari = qariOverride?.qfRecitationId === 7
+    ? AVAILABLE_QARIS.find((option) => option.qfRecitationId === 7) || AVAILABLE_QARIS[0]
+    : qariOverride || AVAILABLE_QARIS.find((option) => option.id === qariId) || AVAILABLE_QARIS[0];
 
   const candidates: string[] = [];
 
   // 1. If Surah-level audio CDN is configured (e.g. Syaikh Muhammad Al-Luhaidan)
   if (qari.surahAudioBaseUrl) {
     candidates.push(`${qari.surahAudioBaseUrl}/${s}.mp3`);
-    candidates.push(`https://server8.mp3quran.net/lhdan/${s}.mp3`);
+    if (qari.surahAudioFallbackUrl) candidates.push(`${qari.surahAudioFallbackUrl}/${s}.mp3`);
     return candidates;
   }
 
