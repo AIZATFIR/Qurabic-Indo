@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { SURAH_LIST } from '../lib/data/surah-list';
+import { OFFLINE_QURAN_DATABASE_VERSION } from '../lib/offline/quran-content-store';
 
 test('English verse search falls back to the complete Saheeh pack saved offline', async ({ page }) => {
   await page.addInitScript(() => {
@@ -50,8 +51,8 @@ test('English verse search falls back to the complete Saheeh pack saved offline'
     };
   });
 
-  const storedRows = await page.evaluate(async ({ translations, core }) => {
-    const request = indexedDB.open('qurabic-quran-content', 3);
+  const storedRows = await page.evaluate(async ({ translations, core, databaseVersion }) => {
+    const request = indexedDB.open('qurabic-quran-content', databaseVersion);
     request.onupgradeneeded = () => {
       const database = request.result;
       const content = database.createObjectStore('content', {
@@ -59,6 +60,7 @@ test('English verse search falls back to the complete Saheeh pack saved offline'
       });
       content.createIndex('by-resource', ['resourceGroup', 'resourceId'], { unique: false });
       content.createIndex('by-chapter', ['resourceGroup', 'resourceId', 'chapterId'], { unique: false });
+      content.createIndex('by-resource-word', ['resourceGroup', 'resourceId', 'wordId'], { unique: false });
       const staging = database.createObjectStore('staged-content', { keyPath: ['snapshotId', 'recordType', 'recordKey'] });
       staging.createIndex('by-snapshot', 'snapshotId', { unique: false });
       database.createObjectStore('sync-state', { keyPath: 'resourcesFilter' });
@@ -91,7 +93,7 @@ test('English verse search falls back to the complete Saheeh pack saved offline'
     });
     database.close();
     return storedCount;
-  }, { translations: [...translations, ...translationsId], core });
+  }, { translations: [...translations, ...translationsId], core, databaseVersion: OFFLINE_QURAN_DATABASE_VERSION });
   expect(storedRows).toBe(translations.length + translationsId.length + core.length);
 
   await page.goto('/cari?q=mercy', { waitUntil: 'domcontentloaded' });

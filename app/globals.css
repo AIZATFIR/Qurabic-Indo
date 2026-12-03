@@ -27,6 +27,7 @@
 
 [data-theme="bookpaper"] {
   --bg-page: #FAF5ED;
+  --bg-reading-paper: #F7F0E3;
   --bg-surface: #FFFFFF;
   --bg-soft: #F4ECE1;
   --color-primary: #2D5A43;
@@ -193,7 +194,7 @@ body {
 }
 
 .quran-reading-paper {
-  background-color: var(--bg-page);
+  background-color: var(--bg-reading-paper, var(--bg-page));
 }
 
 [data-theme="bookpaper"] .quran-reading-paper {

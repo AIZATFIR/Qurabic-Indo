@@ -98,7 +98,7 @@ export default function ThemeSelector() {
                   }`}
                   style={{ borderRadius: 'var(--radius-control)' }}
                 >
-                  <span className="grid h-9 w-9 shrink-0 place-items-center border border-hairline bg-[var(--preview-bg)]" style={{ borderRadius: 'calc(var(--radius-control) * 0.8)', '--preview-bg': opt.bgHex } as React.CSSProperties}>
+                  <span className="grid h-9 w-9 shrink-0 place-items-center border border-hairline bg-[var(--preview-bg)]" style={{ borderRadius: 'calc(var(--radius-control) * 0.8)', '--preview-bg': opt.readingHex ?? opt.bgHex } as React.CSSProperties}>
                     <span className="h-4 w-4 rounded-full" style={{ backgroundColor: opt.primaryHex }} />
                   </span>
                   <span className="min-w-0 flex-1">

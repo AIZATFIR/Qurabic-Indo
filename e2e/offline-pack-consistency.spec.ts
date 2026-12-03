@@ -1,10 +1,11 @@
 import { expect, test } from '@playwright/test';
+import { OFFLINE_QURAN_DATABASE_VERSION } from '../lib/offline/quran-content-store';
 
 test('reader refuses a Quran pack whose multi-resource sync did not finish', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('qurabic_language', 'en'));
   await page.goto('/baca?surah=1', { waitUntil: 'domcontentloaded' });
-  await page.evaluate(() => new Promise<void>((resolve, reject) => {
-    const request = indexedDB.open('qurabic-quran-content', 3);
+  await page.evaluate((databaseVersion) => new Promise<void>((resolve, reject) => {
+    const request = indexedDB.open('qurabic-quran-content', databaseVersion);
     request.onupgradeneeded = () => {
       const database = request.result;
       if (!database.objectStoreNames.contains('content')) {
@@ -13,6 +14,7 @@ test('reader refuses a Quran pack whose multi-resource sync did not finish', asy
         });
         content.createIndex('by-resource', ['resourceGroup', 'resourceId'], { unique: false });
         content.createIndex('by-chapter', ['resourceGroup', 'resourceId', 'chapterId'], { unique: false });
+        content.createIndex('by-resource-word', ['resourceGroup', 'resourceId', 'wordId'], { unique: false });
       }
       if (!database.objectStoreNames.contains('staged-content')) {
         const staging = database.createObjectStore('staged-content', { keyPath: ['snapshotId', 'recordType', 'recordKey'] });
@@ -40,7 +42,7 @@ test('reader refuses a Quran pack whose multi-resource sync did not finish', asy
       transaction.oncomplete = () => { database.close(); resolve(); };
       transaction.onerror = () => { database.close(); reject(new Error('Could not seed offline package state')); };
     };
-  }));
+  }), OFFLINE_QURAN_DATABASE_VERSION);
 
   await page.route('**/*', (route) => {
     const host = new URL(route.request().url()).hostname;

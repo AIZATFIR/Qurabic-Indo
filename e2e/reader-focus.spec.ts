@@ -90,6 +90,29 @@ test('focus mode leaves the reader and a compact header visible', async ({ page 
   await expect(page.getByRole('button', { name: 'Lompat Ayat' })).toBeVisible();
 });
 
+test('Bookpaper changes the central Quran reading surface visibly', async ({ page }) => {
+  await mockQuranFoundationAudio(page);
+  await page.route('**/api/quran-reader/surah*', route => route.fulfill({
+    json: {
+      language: 'id',
+      ayahs: [{ ayahNumber: 1, verseKey: '18:1', textArabic: 'ٱلْحَمْدُ لِلَّهِ', textIndo: 'Segala puji bagi Allah.', words: [] }],
+    },
+  }));
+  await page.goto('/baca?surah=18', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#ayah-1')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Pengaturan Tampilan' })).toBeVisible();
+  await page.getByRole('button', { name: 'Pengaturan Tampilan' }).click();
+  await page.locator('button[title="Bookpaper klasik"]').click();
+  await expect.poll(() => page.locator('body').evaluate(element => getComputedStyle(element).backgroundColor))
+    .toBe('rgb(250, 245, 237)');
+
+  const colors = await page.evaluate(() => ({
+    page: getComputedStyle(document.body).backgroundColor,
+    reading: getComputedStyle(document.querySelector('[data-ui="quran-reading-surface"]')!).backgroundColor,
+  }));
+  expect(colors).toEqual({ page: 'rgb(250, 245, 237)', reading: 'rgb(247, 240, 227)' });
+});
+
 test('reader does not create horizontal page overflow on narrow phones', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 740 });
   await page.goto('/baca?surah=18', { waitUntil: 'domcontentloaded' });

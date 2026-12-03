@@ -612,7 +612,7 @@ function BacaQuranPageContent() {
                               ? 'border-primary ring-2 ring-primary/30 scale-105 shadow-subtle'
                               : 'border-transparent opacity-80 hover:opacity-100'
                           }`}
-                          style={{ backgroundColor: paper.bgHex }}
+                          style={{ backgroundColor: paper.readingHex ?? paper.bgHex }}
                           title={paper.label}
                           aria-label={`${t('Warna kertas', 'Paper colour')}: ${language === 'en' ? paper.shortLabel : paper.label}`}
                           aria-pressed={theme === paper.id}
