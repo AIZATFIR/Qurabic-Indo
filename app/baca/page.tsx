@@ -55,6 +55,7 @@ function BacaQuranPageContent() {
   );
   const [isSurahModalOpen, setIsSurahModalOpen] = useState(false);
   const { theme, setTheme, options, layoutMode, setLayoutMode } = useTheme();
+  const currentTheme = options.find((option) => option.id === theme) ?? options[0];
   const classicLayout = layoutMode === 'classic';
   const [fontSize, setFontSize] = useState<'sm' | 'md' | 'lg' | 'xl'>('lg');
   const [readingMode, setReadingMode] = useState<'baca' | 'tadabbur'>('tadabbur');
@@ -656,7 +657,7 @@ function BacaQuranPageContent() {
       <div className={`mx-auto px-4 sm:px-6 lg:px-8 ${focusMode ? 'max-w-5xl py-3 sm:py-5 space-y-4' : 'max-w-6xl xl:max-w-7xl py-6 sm:py-10 space-y-8'}`}>
         
         {/* Continuous Scholarly Reading Surface */}
-        <div data-ui="quran-reading-surface" className={`quran-reading-paper overflow-hidden ${classicLayout ? 'rounded-3xl border border-hairline shadow-subtle' : ''}`} style={{ backgroundColor: theme === 'bookpaper' ? 'var(--bg-reading-paper)' : undefined }}>
+        <div data-ui="quran-reading-surface" className={`quran-reading-paper overflow-hidden ${classicLayout ? 'rounded-3xl border border-hairline shadow-subtle' : ''}`} style={{ backgroundColor: currentTheme.readingHex ?? currentTheme.bgHex }}>
           
           {!focusMode && <>
           {/* Surah Header */}
