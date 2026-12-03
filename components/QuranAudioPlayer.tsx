@@ -4,10 +4,11 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Play, Pause, SkipBack, SkipForward, X, Loader2, Settings2, ChevronDown, Headphones, Download, Trash2 } from 'lucide-react';
 import { UseQuranAudioReturn, HandsfreeMode, RepeatMode } from '@/lib/hooks/useQuranAudio';
 import { useLanguage } from '@/lib/context/LanguageContext';
-import { cacheAudioForOffline, deleteCachedAudioForUrl, preloadTranslationAudio } from '@/lib/audio/audio-preloader';
+import { cacheAudioForOffline, deleteCachedAudioForUrl, isOfflineAudioUrlAllowed, preloadTranslationAudio } from '@/lib/audio/audio-preloader';
 import { fetchQuranFoundationRecitationAudioUrls, getQuranFoundationRecitationAudioUrls } from '@/lib/offline/quran-content-store';
-import { HUMAN_TRANSLATION_AUDIO_ENABLED, isQuranFoundationAudioUrl } from '@/lib/api/audio';
+import { getAudioCandidateUrls, HUMAN_TRANSLATION_AUDIO_ENABLED, isMp3QuranAudioUrl, isQuranFoundationAudioUrl } from '@/lib/api/audio';
 import { getSurahByNumber } from '@/lib/data/surah-list';
+import { isNativeAudioStorageAvailable } from '@/lib/audio/native-audio-storage';
 
 type PlayerMode = 'expanded' | 'compact' | 'hidden';
 
@@ -35,7 +36,11 @@ export default function QuranAudioPlayer({ audio, surahNameIndo, surahNameArabic
   const { currentAyah, playbackState, isPlaying, isLoading, isReadingTranslation, translationAudioUnavailable, handsfreeMode, currentQariMeta, readLiveProgress } = audio;
   const currentTranslationUnavailable = handsfreeMode !== 'off' && currentAyah !== null && !audio.isHumanTranslationAvailableForCurrentAyah;
   const idleWithoutTrack = playbackState === 'idle' && currentAyah === null;
-  const offlineDownloadSupported = (currentQariMeta.quranComSlug === 'Alafasy' || currentQariMeta.qfRecitationId === 7) && !currentQariMeta.isSurahLevel;
+  const currentRecitationUrl = getAudioCandidateUrls(surahNumber, currentAyah || 1, audio.selectedQari, currentQariMeta)[0] || '';
+  const isAlAfasyOfflineSource = (currentQariMeta.quranComSlug === 'Alafasy' || currentQariMeta.qfRecitationId === 7) && !currentQariMeta.isSurahLevel;
+  const isNativeMp3QuranSurah = isNativeAudioStorageAvailable() && currentQariMeta.isSurahLevel === true
+    && Boolean(currentQariMeta.surahAudioBaseUrl) && isMp3QuranAudioUrl(currentRecitationUrl);
+  const offlineDownloadSupported = isAlAfasyOfflineSource || isNativeMp3QuranSurah;
   useEffect(() => {
     if (focusMode && playerMode === 'expanded') setPlayerMode('compact');
   }, [focusMode, playerMode]);
@@ -83,7 +88,15 @@ export default function QuranAudioPlayer({ audio, surahNameIndo, surahNameArabic
     syncedAudioUrls?: Record<number, string>,
   ) => {
     const qari = audio.availableQaris.find((option) => option.id === qariId);
-    if ((qari?.quranComSlug !== 'Alafasy' && qari?.qfRecitationId !== 7) || qari.isSurahLevel) {
+    if (qari?.isSurahLevel && qari.surahAudioBaseUrl) {
+      const surahUrl = getAudioCandidateUrls(targetSurah, ayahNumber, qariId, qari)[0];
+      if (!surahUrl || !isOfflineAudioUrlAllowed(surahUrl) || !isNativeAudioStorageAvailable()) {
+        throw new Error('Offline full-surah downloads require the native MP3Quran source');
+      }
+      await cacheAudioForOffline(surahUrl);
+      return;
+    }
+    if ((qari?.quranComSlug !== 'Alafasy' && qari?.qfRecitationId !== 7) || qari?.isSurahLevel) {
       throw new Error('Offline saving is unavailable for this reciter source');
     }
     const cachedUrls = syncedAudioUrls || await getQuranFoundationRecitationAudioUrls(targetSurah);
@@ -116,6 +129,14 @@ export default function QuranAudioPlayer({ audio, surahNameIndo, surahNameArabic
     setOfflineStatus('saving');
     setDownloadProgress({ done: 0, total: targetTotal });
     try {
+      const selectedQari = audio.availableQaris.find((qari) => qari.id === targetQari);
+      if (selectedQari?.isSurahLevel) {
+        setDownloadProgress({ done: 0, total: 1 });
+        await cacheAyahAudio(1, targetSurah, targetQari);
+        setDownloadProgress({ done: 1, total: 1 });
+        setOfflineStatus(targetVoiceMode === 'off' ? 'saved' : 'partial');
+        return;
+      }
       const cachedUrls = await getQuranFoundationRecitationAudioUrls(targetSurah);
       const syncedAudioUrls = Object.keys(cachedUrls).length ? cachedUrls : await fetchQuranFoundationRecitationAudioUrls(targetSurah, audio.availableQaris.find((qari) => qari.id === targetQari)?.qfRecitationId || 7);
       let completed = 0;
@@ -150,13 +171,23 @@ export default function QuranAudioPlayer({ audio, surahNameIndo, surahNameArabic
   const removeOfflineAudio = async (removeWholeSurah: boolean) => {
     if (!offlineDownloadSupported || !currentAyah) return;
     if (removeWholeSurah && !window.confirm(t(
-      `Hapus semua tilawah offline Al-Afasy untuk ${surahDisplayName}?`,
-      `Remove all saved Al-Afasy recitation for ${surahDisplayName}?`,
+      `Hapus tilawah offline ${currentQariMeta.name} untuk ${surahDisplayName}?`,
+      `Remove saved ${currentQariMeta.nameEnglish} recitation for ${surahDisplayName}?`,
     ))) return;
     if (audio.isPlaying || audio.isLoading) audio.pause();
     setOfflineStatus('deleting');
-    setDownloadProgress({ done: 0, total: removeWholeSurah ? totalAyahs : 1 });
+    setDownloadProgress({ done: 0, total: currentQariMeta.isSurahLevel ? 1 : removeWholeSurah ? totalAyahs : 1 });
     try {
+      if (currentQariMeta.isSurahLevel) {
+        const url = getAudioCandidateUrls(surahNumber, currentAyah, audio.selectedQari, currentQariMeta)[0];
+        if (!removeWholeSurah || !url || !isOfflineAudioUrlAllowed(url) || !isNativeAudioStorageAvailable()) {
+          throw new Error('Offline full-surah removal is unavailable for this reciter source');
+        }
+        await deleteCachedAudioForUrl(url);
+        setDownloadProgress({ done: 1, total: 1 });
+        setOfflineStatus('deleted');
+        return;
+      }
       const audioUrls = await getQuranFoundationRecitationAudioUrls(surahNumber);
       const ayahs = removeWholeSurah ? Array.from({ length: totalAyahs }, (_, index) => index + 1) : [currentAyah];
       const urls = ayahs.flatMap((ayah) => {
@@ -273,23 +304,25 @@ export default function QuranAudioPlayer({ audio, surahNameIndo, surahNameArabic
           <p className="text-sm text-ink-secondary">{qariDescription(currentQariMeta)}</p>
           {currentQariMeta.isSurahLevel && <p className="text-sm leading-relaxed text-ink-secondary">{t('Rekaman qari ini tersedia per surat penuh. Pilih qari lain untuk handsfree dan ulangi per ayat.', 'This reciter has full-surah recordings. Choose another reciter for handsfree and verse repeat.')}</p>}
           <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={audio.autoNext} disabled={currentQariMeta.isSurahLevel} onChange={event => audio.setAutoNext(event.target.checked)} className="h-4 w-4 accent-primary" />{t('Lanjut otomatis ke ayat berikutnya', 'Continue to the next verse automatically')}</label>
-          <p className="text-sm text-ink-secondary">{t('Tilawah Al-Afasy bisa disimpan untuk diputar offline.', 'Save Al-Afasy recitation for offline listening.')}</p>
-          {!offlineDownloadSupported && <p className="text-sm leading-relaxed text-ink-secondary">{t('Qari lain tetap bisa diputar online. Unduhan offline saat ini tersedia untuk Al-Afasy.', 'Other reciters can still stream online. Offline downloads are currently available for Al-Afasy.')}</p>}
+          <p className="text-sm text-ink-secondary">{t('Simpan tilawah qari ini ke penyimpanan aplikasi untuk diputar offline.', 'Save this recitation in app storage for offline listening.')}</p>
+          {!offlineDownloadSupported && <p className="text-sm leading-relaxed text-ink-secondary">{t('Qari ini tetap bisa diputar online. Unduhan offline tersedia untuk Al-Afasy dan rekaman satu-surah MP3Quran di Android.', 'This reciter can still stream online. Offline downloads support Al-Afasy and MP3Quran full-surah recordings on Android.')}</p>}
           <div className="space-y-2 border-t border-hairline pt-3">
-            <button type="button" onClick={() => void saveCurrentAyahOffline()} disabled={!offlineDownloadSupported || !currentAyah || offlineStatus === 'saving' || offlineStatus === 'deleting'} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-hairline px-3 text-sm font-medium hover:bg-canvas-soft disabled:opacity-50">
+            {!currentQariMeta.isSurahLevel && <button type="button" onClick={() => void saveCurrentAyahOffline()} disabled={!offlineDownloadSupported || !currentAyah || offlineStatus === 'saving' || offlineStatus === 'deleting'} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-hairline px-3 text-sm font-medium hover:bg-canvas-soft disabled:opacity-50">
               {offlineStatus === 'saving' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
               {t(`Simpan ayat ${currentAyah || 1} offline`, `Save verse ${currentAyah || 1} offline`)}
-            </button>
+            </button>}
             <button type="button" onClick={() => void saveSurahOffline()} disabled={!offlineDownloadSupported || offlineStatus === 'saving' || offlineStatus === 'deleting'} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-hairline px-3 text-sm font-medium hover:bg-canvas-soft disabled:opacity-50">
               {offlineStatus === 'saving' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
-              {t(`Simpan seluruh surah · ${totalAyahs} ayat`, `Save entire surah · ${totalAyahs} verses`)}
+              {currentQariMeta.isSurahLevel
+                ? t(`Simpan rekaman surah ${surahDisplayName} offline`, `Save ${surahDisplayName} recording offline`)
+                : t(`Simpan seluruh surah · ${totalAyahs} ayat`, `Save entire surah · ${totalAyahs} verses`)}
             </button>
             {offlineDownloadSupported && <details className="border-t border-hairline pt-2">
               <summary className="min-h-11 cursor-pointer py-2 text-sm font-medium text-ink-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">{t('Kelola audio offline', 'Manage offline audio')}</summary>
               <div className="grid gap-2 pb-2 sm:grid-cols-2">
-                <button type="button" onClick={() => void removeOfflineAudio(false)} disabled={!currentAyah || offlineStatus === 'saving' || offlineStatus === 'deleting'} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-hairline px-3 text-sm text-ink-secondary hover:bg-canvas-soft disabled:opacity-50">
+                {!currentQariMeta.isSurahLevel && <button type="button" onClick={() => void removeOfflineAudio(false)} disabled={!currentAyah || offlineStatus === 'saving' || offlineStatus === 'deleting'} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-hairline px-3 text-sm text-ink-secondary hover:bg-canvas-soft disabled:opacity-50">
                   <Trash2 className="h-4 w-4" aria-hidden="true" />{t('Hapus ayat ini', 'Remove this verse')}
-                </button>
+                </button>}
                 <button type="button" onClick={() => void removeOfflineAudio(true)} disabled={!currentAyah || offlineStatus === 'saving' || offlineStatus === 'deleting'} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-hairline px-3 text-sm text-ink-secondary hover:bg-canvas-soft disabled:opacity-50">
                   <Trash2 className="h-4 w-4" aria-hidden="true" />{t('Hapus audio surah', 'Remove surah audio')}
                 </button>
@@ -305,8 +338,8 @@ export default function QuranAudioPlayer({ audio, surahNameIndo, surahNameArabic
             {offlineStatus === 'cancelled' && <p role="status" className="text-sm text-ink-secondary">{t('Unduhan dihentikan. Ayat yang sudah selesai tetap tersedia offline.', 'Download stopped. Completed verses remain available offline.')}</p>}
             {offlineStatus === 'saved' && <p role="status" className="text-sm text-ink-secondary">{t('Tilawah tersimpan di penyimpanan aplikasi untuk diputar offline.', 'Recitation saved in app storage for offline playback.')}</p>}
             {offlineStatus === 'partial' && <p role="status" className="text-sm text-ink-secondary">{t('Tilawah tersimpan. Rekaman terjemahan hanya tersedia saat online.', 'Recitation saved. Translation recordings remain online only.')}</p>}
-            {offlineStatus === 'deleted' && <p role="status" className="text-sm text-ink-secondary">{t('Audio offline Al-Afasy dihapus dari perangkat.', 'Offline Al-Afasy audio removed from this device.')}</p>}
-            {offlineStatus === 'error' && <p role="alert" className="text-sm text-red-700 dark:text-red-300">{t('Unduhan tidak lengkap. Berkas yang sudah tersimpan tetap tersedia. Periksa koneksi, akses audio Quran Foundation, dan ruang penyimpanan, lalu coba lagi.', 'The download is incomplete. Files already saved remain available. Check your connection, Quran Foundation audio access, and device storage, then retry.')}</p>}
+            {offlineStatus === 'deleted' && <p role="status" className="text-sm text-ink-secondary">{t(`Audio offline ${currentQariMeta.name} dihapus dari perangkat.`, `Offline ${currentQariMeta.nameEnglish} audio removed from this device.`)}</p>}
+            {offlineStatus === 'error' && <p role="alert" className="text-sm text-red-700 dark:text-red-300">{t('Unduhan tidak selesai. Berkas yang sudah tersimpan tetap tersedia. Periksa koneksi dan ruang penyimpanan, lalu coba lagi.', 'The download did not finish. Completed files remain available. Check your connection and device storage, then retry.')}</p>}
             {offlineStatus === 'deleteError' && <p role="alert" className="text-sm text-red-700 dark:text-red-300">{t('Audio offline tidak dapat dihapus. Coba lagi.', 'Offline audio could not be removed. Please retry.')}</p>}
           </div>
         </div>}

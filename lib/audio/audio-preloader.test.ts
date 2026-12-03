@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cacheAudioForOffline, getCachedAudioUrl, getNextAudioPreloadUrl, getNextAudioPreloadUrls, getStoredAudioUrl, preloadNextAudioTrack, preloadTranslationAudio } from './audio-preloader';
+import { cacheAudioForOffline, getCachedAudioUrl, getNextAudioPreloadUrl, getNextAudioPreloadUrls, getStoredAudioUrl, isOfflineAudioUrlAllowed, preloadNextAudioTrack, preloadTranslationAudio } from './audio-preloader';
 
 const base = {
   surahNumber: 1,
@@ -13,6 +13,13 @@ const base = {
   translationLanguage: 'id' as const,
 };
 const qfAudioUrl = 'https://verses.quran.com/Alafasy/mp3/001001.mp3';
+
+test('MP3Quran recordings are allowed for native offline storage, but arbitrary hosts are not', () => {
+  assert.equal(isOfflineAudioUrlAllowed('https://server8.mp3quran.net/lhdan/018.mp3', true), true);
+  assert.equal(isOfflineAudioUrlAllowed('https://verses.quran.com/Alafasy/mp3/018001.mp3', true), true);
+  assert.equal(isOfflineAudioUrlAllowed('https://server8.mp3quran.net.attacker.test/lhdan/018.mp3', true), false);
+  assert.equal(isOfflineAudioUrlAllowed('https://server8.mp3quran.net/lhdan/018.mp3', false), false);
+});
 
 test('preloader fetches only the immediate next track in handsfree sequence', () => {
   assert.match(getNextAudioPreloadUrl({ ...base, phase: 'arabic' }) || '', /AlQuran-terjemahan-indonesia.*001001\.mp3$/);

@@ -211,8 +211,8 @@ export const SOURCES_REGISTRY: Record<
     version: 'Production recitation catalog · Quran Foundation recitation 7',
     license: 'Quran Foundation Developer Terms; maintain required attribution and Content Sync updates.',
     language: 'ar',
-    description: 'Web dan app menyediakan pilihan qari dari Quran Foundation, EveryAyah, dan MP3Quran sebagai streaming dari sumber aslinya. Di app Android, unduhan offline saat ini tersedia untuk tilawah Al-Afasy melalui Quran Foundation Content Sync. Qurabic tidak membundel rekaman qari. Audio terjemahan lisan dinonaktifkan sampai hak rekamannya terverifikasi.',
-    descriptionEnglish: 'The web and app offer reciters from Quran Foundation, EveryAyah, and MP3Quran as streams from their original hosts. Android offline downloads are currently available for Al-Afasy through Quran Foundation Content Sync. Qurabic does not bundle reciter recordings. Spoken translation audio is disabled until recording rights are verified.',
+    description: 'Web dan app menyediakan pilihan qari dari Quran Foundation, EveryAyah, dan MP3Quran sebagai streaming dari sumber aslinya. Android menyimpan rekaman satu-surah MP3Quran di penyimpanan privat aplikasi; tilawah per ayat Al-Afasy memerlukan data audio Quran Foundation yang tersinkron. Audio tidak dibundel di APK. Audio terjemahan lisan dinonaktifkan sampai hak rekamannya terverifikasi.',
+    descriptionEnglish: 'The web and app offer reciters from Quran Foundation, EveryAyah, and MP3Quran as streams from their original hosts. Android stores MP3Quran full-surah recordings in private app storage; Al-Afasy verse-by-verse downloads require synced Quran Foundation audio data. Audio is not bundled in the APK. Spoken translation audio is disabled until recording rights are verified.',
   },
 };
 
