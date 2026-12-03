@@ -27,7 +27,8 @@
 
 [data-theme="bookpaper"] {
   --bg-page: #FAF5ED;
-  --bg-reading-paper: #F7F0E3;
+  --bg-reading-paper: #F2E7D5;
+  --bg-reading-active: #E9DDC9;
   --bg-surface: #FFFFFF;
   --bg-soft: #F4ECE1;
   --color-primary: #2D5A43;
