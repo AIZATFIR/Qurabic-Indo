@@ -70,10 +70,14 @@ function loadChunk(chunkFilename: string): LaneEntryRecord[] | null {
           path.join(process.cwd(), '.next', 'server', 'lib', 'lexicon', 'data', 'chunks', chunkFilename)
         ];
 
-        for (const chunkPath of candidatePaths) {
-          if (fs.existsSync(chunkPath)) {
-            const raw = fs.readFileSync(chunkPath, 'utf-8');
-            const parsed = JSON.parse(raw) as LaneEntryRecord[];
+        for (const candidatePath of candidatePaths.flatMap((chunkPath: string) => [`${chunkPath}.gz`, chunkPath])) {
+          if (fs.existsSync(candidatePath)) {
+            const raw = fs.readFileSync(candidatePath);
+            const payload = candidatePath.endsWith('.gz')
+              ? getModule('zlib')?.gunzipSync(raw).toString('utf-8')
+              : raw.toString('utf-8');
+            if (!payload) continue;
+            const parsed = JSON.parse(payload) as LaneEntryRecord[];
             CHUNK_CACHE.set(chunkFilename, parsed);
             return parsed;
           }

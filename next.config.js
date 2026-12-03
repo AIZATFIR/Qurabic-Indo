@@ -3,6 +3,7 @@ const laneCorpusFiles = [
   './lib/quranic-corpus-morphology-0.4.txt',
   './lib/lexicon/data/chunks/chunk_[0-1][0-9].json',
 ];
+const laneLexiconGzipFiles = ['./lib/lexicon/data/chunks/chunk_*.json.gz'];
 
 const nextConfig = {
   experimental: {
@@ -24,7 +25,9 @@ const nextConfig = {
     ],
     '/kata/[slug]': [
       ...laneCorpusFiles,
+      './lib/lexicon/data/manifest.json',
       './lib/lexicon/data/quran-manifest.json',
+      ...laneLexiconGzipFiles,
     ],
     '/api/root-detail': [
       ...laneCorpusFiles,
@@ -33,6 +36,7 @@ const nextConfig = {
     '/api/word-detail': [
       ...laneCorpusFiles,
       './lib/lexicon/data/manifest.json',
+      ...laneLexiconGzipFiles,
     ],
     '/api/arramooz/search': ['./lib/data/arramooz-full.sqlite'],
     '/api/arabic-stopwords/search': ['./lib/data/arabic-stopwords.sqlite'],
