@@ -30,6 +30,7 @@ test('Al-Afasy recitation continues from an official audio host when the catalog
     status: 503,
     json: { error: 'Audio catalog unavailable.', code: 'EDGE_RATE_LIMIT_REQUIRED' },
   }));
+  await page.route('**/api/v3/reciters*', route => route.fulfill({ json: { reciters: [] } }));
 
   await page.goto('/baca?surah=18&ayah=1', { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'Putar Tilawah Ayat 1', exact: true }).click();
@@ -48,6 +49,7 @@ test('Al-Afasy recitation continues from an official audio host when the catalog
 });
 
 test('web keeps its full reciter list when the official catalog loads', async ({ page }) => {
+  await page.route('**/api/v3/reciters*', route => route.fulfill({ json: { reciters: [] } }));
   await page.route('**/api/qf/recitations*', (route) => route.fulfill({
     json: {
       recitations: [
@@ -64,4 +66,27 @@ test('web keeps its full reciter list when the official catalog loads', async ({
   await expect(qariSelect.locator('option')).toHaveCount(14);
   await expect(qariSelect.locator('option[value="al_luhaidan"]')).toHaveCount(1);
   await expect(qariSelect.locator('option[value="qf-2"]')).toHaveCount(1);
+});
+
+test('a saved full-surah MP3Quran reciter is restored in the reader', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => localStorage.setItem('qurabic_audio_qari', 'mp3quran-231-301'));
+  await page.route('**/api/quran-reader/surah*', route => route.fulfill({
+    json: { language: 'id', ayahs: [{ ayahNumber: 1, verseKey: '18:1', textArabic: 'ٱلْحَمْدُ لِلَّهِ', textIndo: 'Segala puji bagi Allah.', words: [] }] },
+  }));
+  await page.route('**/api/qf/recitations*', route => route.abort());
+  await page.route('**/api/v3/reciters*', route => route.fulfill({
+    json: { reciters: [{
+      id: 231,
+      name: 'Hazza Al-Balushi',
+      moshaf: [{ id: 301, name: 'Hafs - Murattal', server: 'https://server15.mp3quran.net/hazza/', surah_list: Array.from({ length: 114 }, (_, index) => index + 1).join(',') }],
+    }] },
+  }));
+
+  await page.goto('/baca?surah=18', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#ayah-1')).toBeVisible();
+  await page.getByRole('button', { name: 'Putar Tilawah Ayat 1', exact: true }).click();
+  const player = page.getByLabel('Pemutar audio Al-Qur’an');
+  await player.getByRole('button', { name: 'Pengaturan audio' }).click();
+  await expect(player.getByRole('combobox', { name: 'Qari' })).toHaveValue('mp3quran-231-301');
 });

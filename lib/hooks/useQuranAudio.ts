@@ -77,7 +77,7 @@ function getMp3QuranCatalog(): Promise<QariMeta[]> {
   if (!mp3QuranCatalogRequest) {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 8000);
-    mp3QuranCatalogRequest = fetch('https://mp3quran.net/api/v3/reciters?language=eng', { signal: controller.signal })
+    mp3QuranCatalogRequest = fetch('https://www.mp3quran.net/api/v3/reciters?language=eng', { signal: controller.signal })
       .then(async (response) => {
         if (!response.ok) throw new Error('MP3Quran reciter catalog unavailable');
         return parseMp3QuranReciterCatalog(await response.json());
@@ -448,7 +448,7 @@ export function useQuranAudio({ surahNumber, totalAyahs, autoScroll = true, getA
     try {
       const savedQari = localStorage.getItem('qurabic_audio_qari');
       const savedQariMeta = AVAILABLE_QARIS.find((qari) => qari.id === savedQari);
-      const savedQariAllowed = /^qf-\d+$/.test(savedQari || '') || Boolean(savedQariMeta);
+      const savedQariAllowed = /^qf-\d+$/.test(savedQari || '') || /^mp3quran-\d+-\d+$/.test(savedQari || '') || Boolean(savedQariMeta);
       if (savedQari && savedQariAllowed) { prefsRef.current.selectedQari = savedQari; setSelectedQariState(savedQari); }
       // Keep the last supported source choice; discard any unrecognized legacy values.
       const savedVoice = localStorage.getItem('qurabic_audio_translation_voice');
