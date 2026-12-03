@@ -21,6 +21,13 @@ describe('al-quran.fr root and particle readings', () => {
     const amma = getAlQuranWordReadings('أَمَّا');
     assert.equal(amma.length, 2);
     assert.ok(amma.every((entry) => entry.categorie === 'PARTICULE'));
+
+    for (const particle of ['وَ', 'بِ', 'لِ']) {
+      assert.ok(
+        getAlQuranWordReadings(particle).some((entry) => entry.categorie === 'PARTICULE'),
+        `The official bulk source should provide a reading for attached particle ${particle}`,
+      );
+    }
   });
 
   it('attaches the source reading to canonical root and harf records', () => {
@@ -29,5 +36,13 @@ describe('al-quran.fr root and particle readings', () => {
 
     const particle = getCanonicalWordDetail('مِنْ');
     assert.equal(particle.quranicReadings?.[0].racine, 'من');
+
+    for (const [particle, root] of [['وَ', 'و'], ['بِ', 'ب'], ['لِ', 'ل']]) {
+      const detail = getCanonicalWordDetail(particle);
+      assert.ok(
+        detail.quranicReadings?.some((reading) => reading.categorie === 'PARTICULE' && reading.racine === root),
+        `The canonical word detail should attach the sourced reading to ${particle}`,
+      );
+    }
   });
 });
