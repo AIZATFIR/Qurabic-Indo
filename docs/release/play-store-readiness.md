@@ -13,6 +13,12 @@ Riwayat audit lama di bawah mencatat tanggal dan commit masing-masing. Lihat bag
 - **Data dan hak sumber belum memenuhi target kelengkapan dengan integritas sumber:** [inventarisasi data](data-coverage.md) melaporkan entri untuk seluruh akar QAC, tetapi tidak seluruhnya memiliki definisi Lane atau provenance/review yang diketahui. Beberapa ringkasan tidak diketahui proses penulisannya; catatan partikel diberi label AI-assisted. Hak distribusi QAC dan rekaman EveryAyah belum diklarifikasi secara tertulis; reader masih memuat 12 pilihan EveryAyah. Draf permintaan tersedia, belum dikirim. Definisi Qabas tidak disalin; halaman Qabas hanya ditautkan. Jangan menyebut data ini sebagai bedah akar yang lengkap dan disahkan ulama.
 - **Keputusan saat ini: belum siap diunggah ke Play Store.** Gate yang belum terbukti selesai: rule Vercel dan akses QF yang disetujui, izin/ruang lingkup data dan audio, pemeriksaan Play Console/version code, uji Android fisik, serta listing dan Data safety final.
 
+## Revalidasi katalog qari dan kertas mushaf lokal (3 Desember 2026)
+
+- TypeScript `--noEmit --incremental false` lulus. Playwright lokal mengubah tema dari Krem `rgb(250, 246, 239)` ke Bookpaper; permukaan mushaf utama ikut berubah menjadi `rgb(244, 227, 195)`. Pada production, pembacaan computed style sebelumnya juga menunjukkan warna tengah yang sama. Bila perangkat menampilkan warna lama, pastikan tema Bookpaper dipilih dan reader tersambung agar app mengambil shell web terbaru.
+- Katalog qari yang berhasil dimuat kini disimpan sebagai metadata di penyimpanan lokal browser/WebView dan divalidasi sebelum digunakan. Dalam Playwright dengan kedua sumber katalog disimulasikan HTTP 503, daftar tetap memuat qari cache dan pilihan qari terakhir bertahan setelah reload (14 pilihan pada skenario uji: 13 bawaan + 1 entri uji). Ini tidak mengunduh audio; unduhan offline tilawah masih terbatas pada Al-Afasy.
+- Android memakai reader web yang sama, tetapi skenario ini diuji di Chromium lokal, bukan WebView/perangkat Android. Jiharkah tidak ditampilkan sebagai keterangan Luhaidan karena sumber katalog tidak menyatakan maqam rekamannya.
+
 ## Revalidasi branch kerja (1 Desember 2026, commit `022ab07`)
 
 - Jalur paket offline sekarang mencakup terjemahan kata per kata resmi Quran Foundation: English resource `59` dan Indonesian resource `100`. Snapshot ditolak kecuali berisi tepat 83.665 ID kata unik dalam rentang Quran core. Pembaca dapat menampilkan glos yang tersimpan tanpa jaringan; paket fallback Tanzil/QuranEnc tetap tidak mengklaim glos ini.

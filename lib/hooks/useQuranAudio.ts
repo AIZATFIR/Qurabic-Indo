@@ -72,6 +72,7 @@ export interface UseQuranAudioReturn {
 
 const officialAudioByRecitation = new Map<string, Promise<Map<string, string>>>();
 let mp3QuranCatalogRequest: Promise<QariMeta[]> | null = null;
+const RECITATION_CATALOG_STORAGE_KEY = 'qurabic_recitation_catalog_v1';
 
 function getMp3QuranCatalog(): Promise<QariMeta[]> {
   if (!mp3QuranCatalogRequest) {
@@ -89,6 +90,42 @@ function getMp3QuranCatalog(): Promise<QariMeta[]> {
       .finally(() => clearTimeout(timeout));
   }
   return mp3QuranCatalogRequest;
+}
+
+function isCachedCatalogQari(value: unknown): value is QariMeta {
+  if (!value || typeof value !== 'object') return false;
+  const qari = value as Partial<QariMeta>;
+  if (typeof qari.id !== 'string' || !/^(qf-\d+|mp3quran-\d+-\d+)$/.test(qari.id)) return false;
+  if (typeof qari.name !== 'string' || typeof qari.nameEnglish !== 'string' || typeof qari.descriptionId !== 'string' || typeof qari.descriptionEn !== 'string') return false;
+  if (typeof qari.arabicName !== 'string' || typeof qari.everyAyahFolder !== 'string') return false;
+  if (qari.qfRecitationId !== undefined && (typeof qari.qfRecitationId !== 'number' || !Number.isInteger(qari.qfRecitationId) || qari.qfRecitationId < 1)) return false;
+  if (qari.surahAudioBaseUrl !== undefined) {
+    try {
+      const url = new URL(qari.surahAudioBaseUrl);
+      if (url.protocol !== 'https:' || url.username || url.password || !url.hostname.endsWith('.mp3quran.net')) return false;
+    } catch { return false; }
+  }
+  if (qari.surahAudioFallbackUrl !== undefined) {
+    try {
+      const url = new URL(qari.surahAudioFallbackUrl);
+      if (url.protocol !== 'https:' || url.username || url.password || !url.hostname.endsWith('.mp3quran.net')) return false;
+    } catch { return false; }
+  }
+  return qari.id.startsWith('qf-')
+    ? Number.isInteger(qari.qfRecitationId) && !qari.isSurahLevel
+    : qari.isSurahLevel === true && typeof qari.surahAudioBaseUrl === 'string';
+}
+
+function restoreCachedRecitationCatalog(): QariMeta[] {
+  try {
+    const saved = localStorage.getItem(RECITATION_CATALOG_STORAGE_KEY);
+    const parsed: unknown = saved ? JSON.parse(saved) : null;
+    if (!Array.isArray(parsed)) return [];
+    const dynamicEntries = parsed.filter(isCachedCatalogQari);
+    return dynamicEntries.length ? mergeRecitationCatalog([], dynamicEntries) : [];
+  } catch {
+    return [];
+  }
 }
 
 async function getOfficialAyahAudioUrl(recitationId: number, surahNumber: number, ayahNumber: number): Promise<string | undefined> {
@@ -462,6 +499,11 @@ export function useQuranAudio({ surahNumber, totalAyahs, autoScroll = true, getA
   }, []);
   useEffect(() => {
     const controller = new AbortController();
+    const cachedCatalog = restoreCachedRecitationCatalog();
+    if (cachedCatalog.length) {
+      setAvailableQaris(cachedCatalog);
+      prefsRef.current.availableQaris = cachedCatalog;
+    }
     const params = new URLSearchParams({ language: translationLanguage });
     const officialRequest = fetch(`/api/qf/recitations?${params}`, { signal: controller.signal })
       .then(async (response) => {
@@ -482,11 +524,17 @@ export function useQuranAudio({ surahNumber, totalAyahs, autoScroll = true, getA
       const officialReady = officialResult.status === 'fulfilled' && officialResult.value.length > 0;
       const officialRecitations = officialReady ? officialResult.value : [];
       const mp3QuranRecitations = mp3Qaris.status === 'fulfilled' ? mp3Qaris.value : [];
-      const availableQaris = mergeRecitationCatalog(officialRecitations, mp3QuranRecitations);
+      const freshCatalog = mergeRecitationCatalog(officialRecitations, mp3QuranRecitations);
+      const catalogById = new Map([...cachedCatalog, ...freshCatalog].map((qari) => [qari.id, qari]));
+      const availableQaris = Array.from(catalogById.values());
       setAvailableQaris(availableQaris);
       setOfficialCatalogLoaded(officialReady);
       prefsRef.current.availableQaris = availableQaris;
       prefsRef.current.officialCatalogLoaded = officialReady;
+      try {
+        const dynamicEntries = availableQaris.filter((qari) => /^(qf-\d+|mp3quran-\d+-\d+)$/.test(qari.id));
+        localStorage.setItem(RECITATION_CATALOG_STORAGE_KEY, JSON.stringify(dynamicEntries));
+      } catch { /* The full catalog remains available for this session. */ }
       const preferredQari = availableQaris.find((qari) => qari.qfRecitationId === 7) || AVAILABLE_QARIS[0];
       let persistedQari: string | null = null;
       try { persistedQari = localStorage.getItem('qurabic_audio_qari'); } catch { /* optional preference */ }
