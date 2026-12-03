@@ -24,11 +24,13 @@ function posLabel(pos: string, english: boolean): string {
   return pos;
 }
 
-type ArramoozForm = { arabic: string; unvocalized: string; definition?: string; pos: 'noun' | 'verb'; wazn?: string };
+type ArramoozForm = { arabic: string; unvocalized: string; definition?: string; pos: 'noun' | 'verb'; wazn?: string; laneEnglishDefinition?: string; laneSourceCitation?: string };
 
 export default function MaqamOnlyRootView({ root, family, laneRoot, quranRootReading }: { root: MaqamOnlyRootEntry; family: MaqamRootFamilyLemma[]; laneRoot?: LaneRootLexicon | null; quranRootReading?: AlQuranReading | null }) {
   const { language, t } = useLanguage();
   const english = language === 'en';
+  const hasLaneDefinition = Boolean(laneRoot?.entries.some((entry) => entry.senses.some((sense) => sense.englishText || sense.text)));
+  const [arramoozOpen, setArramoozOpen] = useState(false);
   const [arramoozForms, setArramoozForms] = useState<ArramoozForm[]>([]);
   const [arramoozState, setArramoozState] = useState<'loading' | 'done' | 'error'>('loading');
   const [arramoozOffset, setArramoozOffset] = useState(0);
@@ -38,7 +40,7 @@ export default function MaqamOnlyRootView({ root, family, laneRoot, quranRootRea
   const [arramoozRetry, setArramoozRetry] = useState(0);
   const arramoozController = useRef<AbortController | null>(null);
   useEffect(() => {
-    if (laneRoot?.entries.some((entry) => entry.senses.some((sense) => sense.englishText || sense.text))) return;
+    if (hasLaneDefinition && !arramoozOpen) return;
     const controller = new AbortController();
     arramoozController.current = controller;
     setArramoozForms([]);
@@ -57,7 +59,7 @@ export default function MaqamOnlyRootView({ root, family, laneRoot, quranRootRea
       })
       .catch((error) => { if (error?.name !== 'AbortError') setArramoozState('error'); });
     return () => { controller.abort(); if (arramoozController.current === controller) arramoozController.current = null; };
-  }, [laneRoot, root.rootArabic, arramoozRetry]);
+  }, [hasLaneDefinition, arramoozOpen, root.rootArabic, arramoozRetry]);
   const loadMoreArramooz = useCallback(async () => {
     if (!arramoozHasMore || arramoozLoadingMore) return;
     const controller = new AbortController();
@@ -125,16 +127,19 @@ export default function MaqamOnlyRootView({ root, family, laneRoot, quranRootRea
       <p className="text-sm leading-relaxed text-ink-secondary">{t('Teks asli berbahasa Inggris. Penerbit menyatakan AI membantu draf dan kritik; penulis manusia meninjau serta menetapkan tiap entri. Ini pembacaan pemakaian Al-Qur’an, bukan kamus klasik.', 'Original English. The publisher says AI assisted drafting and critique; a human author reviews and decides each entry. This is a reading based on Quranic usage, not a classical dictionary.')}</p>
       <details><summary className="min-h-11 cursor-pointer py-2 text-base font-medium text-primary">{t('Contoh dan teks sumber Arab', 'Examples and original Arabic')}</summary><div className="space-y-4 py-2"><AlQuranReadingText text={quranRootReading.definition_en.split(/\n\s*\*\*Uses\*\*/)[1] ? `**Uses**${quranRootReading.definition_en.split(/\n\s*\*\*Uses\*\*/)[1]}` : quranRootReading.definition_en} /><AlQuranReadingText text={quranRootReading.definition_ar} language="ar" /></div></details>
     </section>}
-    {!firstLaneEntry && <section aria-labelledby="arramooz-root-title" className="max-w-4xl space-y-4 border-b border-hairline pb-8">
+    <section aria-labelledby="arramooz-root-title" className="max-w-4xl space-y-4 border-b border-hairline pb-8">
       <div className="flex flex-wrap items-baseline justify-between gap-3"><h2 id="arramooz-root-title" className="text-2xl font-semibold text-ink-primary">Arramooz</h2><a href="https://github.com/linuxscout/arramooz" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary underline underline-offset-4">GPL-2 <ExternalLink aria-hidden="true" className="h-4 w-4" /></a></div>
-      <p className="text-base leading-relaxed text-ink-secondary">{t('Definisi kamus ditampilkan dalam bahasa Arab asli; sebagian akar mungkin tidak memiliki entri.', 'Dictionary definitions are shown in their original Arabic; some roots may have no entry.')}</p>
-      {arramoozState === 'loading' && <p role="status" className="text-base text-ink-secondary">{t('Memuat definisi kamus…', 'Loading dictionary entries…')}</p>}
-      {arramoozState === 'error' && <div className="flex items-center gap-3"><p role="alert" className="text-base text-ink-secondary">{t('Definisi kamus belum termuat.', 'Dictionary entries could not be loaded.')}</p><button type="button" onClick={() => setArramoozRetry((n) => n + 1)} className="min-h-11 text-primary underline">{t('Coba lagi', 'Retry')}</button></div>}
-      {arramoozState === 'done' && arramoozForms.length > 0 && <ul className="divide-y divide-hairline border-y border-hairline">{arramoozForms.map((form, index) => <li key={`${form.unvocalized}:${index}`} className="space-y-2 py-4"><div className="flex flex-wrap items-baseline gap-x-4"><bdi lang="ar" dir="rtl" className="font-arabic text-2xl leading-relaxed text-ink-primary">{form.arabic}</bdi><span className="text-sm text-ink-secondary">{form.pos === 'verb' ? t('Kata kerja', 'Verb') : t('Nomina', 'Noun')}{form.wazn ? ` · ${form.wazn}` : ''}</span></div><p lang="ar" dir="rtl" className="font-arabic text-lg leading-relaxed text-ink-primary">{form.definition}</p></li>)}</ul>}
-      {arramoozState === 'done' && arramoozForms.length === 0 && !arramoozHasMore && <p className="text-base text-ink-secondary">{t('Belum ada definisi Arramooz untuk akar ini.', 'No Arramooz definitions are indexed for this root.')}</p>}
-      {arramoozMoreError && <p role="alert" className="text-base text-ink-secondary">{t('Definisi berikutnya belum termuat.', 'The next definitions could not be loaded.')}</p>}
-      {arramoozHasMore && <button type="button" disabled={arramoozLoadingMore} onClick={loadMoreArramooz} className="min-h-11 text-base font-medium text-primary underline disabled:opacity-60">{arramoozLoadingMore ? t('Memuat definisi…', 'Loading definitions…') : arramoozMoreError ? t('Coba muat lagi', 'Retry definitions') : t('Muat definisi berikutnya', 'Load more definitions')}</button>}
-    </section>}
+      <p className="text-base leading-relaxed text-ink-secondary">{t('Bentuk kamus ini mencakup kata di luar Al-Qur’an. Definisi Arramooz tetap dalam bahasa Arab asli; padanan Lane berbahasa Inggris hanya muncul jika bentuknya cocok persis.', 'These dictionary forms include words outside the Quran. Arramooz definitions stay in original Arabic; English Lane senses appear only for exact headword matches.')}</p>
+      {hasLaneDefinition && <button type="button" aria-expanded={arramoozOpen} onClick={() => setArramoozOpen((open) => !open)} className="min-h-11 text-base font-medium text-primary underline">{arramoozOpen ? t('Sembunyikan bentuk Arab tambahan', 'Hide additional Arabic forms') : t('Tampilkan bentuk Arab tambahan', 'Show additional Arabic forms')}</button>}
+      {(!hasLaneDefinition || arramoozOpen) && <>
+        {arramoozState === 'loading' && <p role="status" className="text-base text-ink-secondary">{t('Memuat definisi kamus…', 'Loading dictionary entries…')}</p>}
+        {arramoozState === 'error' && <div className="flex items-center gap-3"><p role="alert" className="text-base text-ink-secondary">{t('Definisi kamus belum termuat.', 'Dictionary entries could not be loaded.')}</p><button type="button" onClick={() => setArramoozRetry((n) => n + 1)} className="min-h-11 text-primary underline">{t('Coba lagi', 'Retry')}</button></div>}
+        {arramoozState === 'done' && arramoozForms.length > 0 && <ul className="divide-y divide-hairline border-y border-hairline">{arramoozForms.map((form, index) => <li key={`${form.unvocalized}:${index}`} className="space-y-2 py-4"><div className="flex flex-wrap items-baseline gap-x-4"><bdi lang="ar" dir="rtl" className="font-arabic text-2xl leading-relaxed text-ink-primary">{form.arabic}</bdi><span className="text-sm text-ink-secondary">{form.pos === 'verb' ? t('Kata kerja', 'Verb') : t('Nomina', 'Noun')}{form.wazn ? ` · ${form.wazn}` : ''}</span></div>{form.definition && <p lang="ar" dir="rtl" className="font-arabic text-lg leading-relaxed text-ink-primary">{form.definition}</p>}{form.laneEnglishDefinition && <div className="space-y-1 border-s-2 border-primary/40 ps-3"><p className="text-sm font-medium text-primary">Lane’s Arabic-English Lexicon · English</p><p lang="en" className="text-base leading-relaxed text-ink-primary">{form.laneEnglishDefinition}</p>{form.laneSourceCitation && <p className="text-sm text-ink-secondary">{form.laneSourceCitation}</p>}</div>}</li>)}</ul>}
+        {arramoozState === 'done' && arramoozForms.length === 0 && !arramoozHasMore && <p className="text-base text-ink-secondary">{t('Belum ada definisi Arramooz untuk akar ini.', 'No Arramooz definitions are indexed for this root.')}</p>}
+        {arramoozMoreError && <p role="alert" className="text-base text-ink-secondary">{t('Definisi berikutnya belum termuat.', 'The next definitions could not be loaded.')}</p>}
+        {arramoozHasMore && <button type="button" disabled={arramoozLoadingMore} onClick={loadMoreArramooz} className="min-h-11 text-base font-medium text-primary underline disabled:opacity-60">{arramoozLoadingMore ? t('Memuat definisi…', 'Loading definitions…') : arramoozMoreError ? t('Coba muat lagi', 'Retry definitions') : t('Muat definisi berikutnya', 'Load more definitions')}</button>}
+      </>}
+    </section>
     <section aria-labelledby="maqam-root-family-title" className="space-y-4">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <h2 id="maqam-root-family-title" className="text-2xl font-semibold text-ink-primary">{t('Bentuk dalam Al-Qur’an', 'Quranic forms')}</h2>
