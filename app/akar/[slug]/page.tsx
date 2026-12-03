@@ -9,6 +9,7 @@ import { getMaqamRootFamily } from '@/lib/lexicon/maqam';
 import { getMaqamOnlyRoot } from '@/lib/data/maqam-only-roots';
 import MaqamOnlyRootView from '@/components/MaqamOnlyRootView';
 import { getLaneRootRecord } from '@/lib/lexicon/lane-loader';
+import { getAlQuranRootReading } from '@/lib/lexicon/al-quran-root-readings';
 
 export function generateStaticParams() {
   // Render root pages on demand via dynamicParams = true to eliminate build-time CPU/memory locks
@@ -77,7 +78,8 @@ export default async function RootDetailPage({ params: paramsPromise }: PageProp
   if (maqamOnlyRoot) {
     const family = await getMaqamRootFamily(maqamOnlyRoot.rootArabic);
     const laneRoot = getLaneRootRecord(maqamOnlyRoot.rootArabic);
-    return <MaqamOnlyRootView root={maqamOnlyRoot} family={family} laneRoot={laneRoot} />;
+    const quranRootReading = getAlQuranRootReading(maqamOnlyRoot.rootArabic);
+    return <MaqamOnlyRootView root={maqamOnlyRoot} family={family} laneRoot={laneRoot} quranRootReading={quranRootReading} />;
   }
   let rootModel = getCanonicalRootDetail(params.slug, { includeOccurrences: false });
 

@@ -28,3 +28,24 @@ test('MAQAM-only root pages show a cited Lane entry when the root matches', asyn
   await expect(page.getByText('Book I, Part 1, p. 36', { exact: false }).first()).toBeVisible();
   await expect(page.getByText(/Satu akar dapat mencakup beberapa bentuk dan makna|One root can include several forms and senses/)).toBeVisible();
 });
+
+test('MAQAM-only roots show the cited Quran reading when Lane has no entry', async ({ page }) => {
+  await page.goto('/akar/mq-646-628-648', { waitUntil: 'domcontentloaded' });
+
+  await expect(page.getByRole('heading', { name: /Quran-based root reading|Pembacaan akar dalam Al-Qur’an/ })).toBeVisible();
+  await expect(page.getByText(/AI assisted drafting and critique|AI membantu draf dan kritik/)).toBeVisible();
+  await expect(page.getByRole('link', { name: /al-quran\.fr/ })).toHaveAttribute('href', 'https://www.al-quran.fr/etudes/dictionnaire.php');
+});
+
+test('MAQAM-only roots load original Arramooz definitions when no Lane entry exists', async ({ page }) => {
+  await page.route('**/api/arramooz/search?**', (route) => route.fulfill({
+    status: 200,
+    json: { groups: [{ root: 'ريح', total: 1, hasMore: false, offset: 0, forms: [{ arabic: 'مِرْيَاحٌ', unvocalized: 'مرياح', pos: 'noun', definition: 'آلة لقياس سرعة الريح' }] }] },
+  }));
+  await page.goto('/akar/mq-631-64a-62d', { waitUntil: 'domcontentloaded' });
+
+  await expect(page.getByRole('heading', { name: /Arramooz/ })).toBeVisible();
+  await expect(page.getByText('مِرْيَاحٌ', { exact: true })).toBeVisible();
+  await expect(page.getByText('آلة لقياس سرعة الريح', { exact: true })).toBeVisible();
+  await expect(page.getByText(/GPL-2/)).toBeVisible();
+});
