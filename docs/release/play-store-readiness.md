@@ -2,6 +2,13 @@
 
 Riwayat audit lama di bawah mencatat tanggal dan commit masing-masing. Lihat bagian status production terkini sebelum mengambil keputusan rilis. Ini bukan pernyataan bahwa aplikasi sudah siap dipublikasikan.
 
+## Revalidasi terbaru (4 Desember 2026, production)
+
+- PR [#28](https://github.com/AIZATFIR/Qurabic-Indo/pull/28) merged as `ec20b9d`. A Playwright check on the production reader at 390 × 844 confirmed the selected Bookpaper surface is `rgb(251, 244, 232)` and its paper texture is active. The center mushaf surface now uses the lighter paper tone.
+- The production Capacitor app loads `/baca` from the same Vercel site, so it receives the reader update without a new APK/AAB. This does not verify WebView behavior on a physical Android device.
+- Listing graphics now include clean vector candidates in Indonesian and English. Four 1920 × 1080 tablet screenshots were also captured from the browser. Google Play asks for screenshots across device types and four for large-screen listings; these browser images are drafts, not proof of the signed Android app. Existing phone images are also browser screenshots, and the older photo graphics have undocumented image rights. See [Google's current asset rules](https://support.google.com/googleplay/android-developer/answer/9866151).
+- Release status remains **not ready to publish**: no physical-device test, Play Console package/signing match, source-rights clearance, final Data safety declaration, or applicable closed-test evidence has been verified.
+
 ## Revalidasi (4 Desember 2026, production `5b98e91`)
 
 - PR [#25](https://github.com/AIZATFIR/Qurabic-Indo/pull/25) dan [#26](https://github.com/AIZATFIR/Qurabic-Indo/pull/26) sudah tergabung; deployment production Vercel `5b98e91` berstatus `success`. Playwright menemukan 226 pilihan qari; pilihan bertiming tersedia dan endpoint timing Al-Kahf (`surah=18&read=1`) memberi HTTP 200. Qari Ibrahim Al-Akhdar benar-benar memutar `018.mp3` dari CDN MP3Quran; waktu berjalan dan tombol berikutnya berpindah dari ayat 1 ke 2. Ini membuktikan satu qari bertiming di Chromium, bukan seluruh katalog atau Android.
