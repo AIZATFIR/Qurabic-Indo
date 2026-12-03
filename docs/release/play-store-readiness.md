@@ -4,8 +4,9 @@ Riwayat audit lama di bawah mencatat tanggal dan commit masing-masing. Lihat bag
 
 ## Current work (4 December 2026, local release branch)
 
-- The MAQAM family section from PR #33 is live in production (`0a8193d`, Vercel success). This local change adds 143 MAQAM-only roots to search and the root index after normalizing alif spellings against QAC; each opens a separate MAQAM-sourced page with forms, POS, counts and English stem glosses. It does not infer classical root definitions. Local Next.js build created 22/22 static pages and Playwright passed the mobile search → root page → saved roots flow (1/1).
-- This expands corpus-root discovery without changing or replacing the 1,642 QAC assignments. It does not resolve the QAC commercial-use clarification, EveryAyah recording rights, production Quran Foundation configuration, Play Console declarations/signing match, or Android device test. The app is still not ready to publish.
+- PR [#34](https://github.com/AIZATFIR/Qurabic-Indo/pull/34) is merged as `e7fad0d` and production is verified. It adds 143 MAQAM-only roots to search and the index after normalizing alif spellings against QAC. Each opens a separately sourced page with forms, POS, counts, and English stem glosses; it does not infer classical root definitions. The focused mobile flow passed (1/1), and the build generated 22/22 static pages.
+- The current signed Android candidate is `com.qurabic.indo` 1.0.4/code 5, target SDK 36, 3,082,464 bytes, SHA-256 `0c7ae309b803a0e0c1e225288c5f989974d68331525b563cfe672277e21a3bca`. Bundle validation and signature verification pass. This is a local artifact; its package, version code, and signing certificate are not verified in Play Console.
+- Release gates remain open: source-rights clearance, production Quran Foundation configuration, final Data safety, Play Console listing/account checks, any applicable closed test, and a physical Android install/audio/offline test. No Android device or `adb` is available in this environment. The app is not ready to publish.
 
 ## Status sumber akar (4 Desember 2026, working tree)
 
