@@ -21,6 +21,7 @@ const nextConfig = {
   outputFileTracingIncludes: {
     '/akar/[slug]': [
       ...laneCorpusFiles,
+      './lib/lexicon/data/manifest.json',
       './lib/lexicon/data/quran-manifest.json',
     ],
     '/kata/[slug]': [
