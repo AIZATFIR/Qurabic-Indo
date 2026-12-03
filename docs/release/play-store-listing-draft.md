@@ -6,7 +6,7 @@ This is the single current copy draft; [play-listing-draft.md](play-listing-draf
 
 ## Submission status: hold
 
-Checked 1 December 2026: production Playwright passed 15/15 for tested web flows, including Al-Afasy playback, and 1/1 for saving the complete Tanzil/QuranEnc text pack after the Quran Foundation route returned `EDGE_RATE_LIMIT_REQUIRED`, then reading a verse offline. These are browser tests, not Android-device verification. The dynamic Quran Foundation reciter catalog, its audio metadata/download path, and the protected English search endpoint remain unavailable in production because the Vercel rate-limit rule and Quran Foundation credentials have not been verified. Keep this listing on hold until source rights and Play Console disclosures are settled and a signed Android build passes device checks.
+Reviewed 4 December 2026. The production reader was opened in Playwright at a phone viewport; Bookpaper now renders its central reading surface as `rgb(251, 244, 232)` with texture. Earlier production browser checks confirmed Al-Afasy audio decoding and a 226-choice reciter catalog, including a timed MP3Quran reciter whose next-ayah control advanced correctly. These are web checks, not Android-device verification. Quran Foundation's protected recitation/search routes have returned `EDGE_RATE_LIMIT_REQUIRED`; MP3Quran provides the additional reciter catalog. Keep this listing on hold until rights for distributed source material, Play Console declarations, and physical-device behavior are confirmed.
 
 The production site can currently save the complete offline text pack from hash-verified, first-party Tanzil and QuranEnc snapshots when the Content Sync gate is unavailable. Do not add this offline claim to the Play listing until the same flow has passed on a physical Android device. Do not claim recitation downloads until storage and playback have passed a physical Android test and the source rights are confirmed.
 
@@ -78,5 +78,5 @@ Qurabic adalah alat bantu membaca dan belajar bahasa. Untuk bimbingan agama, ruj
 
 - Recheck character counts in Play Console after localization; punctuation and Quranic characters count toward the limits.
 - Verify every listed feature against the signed build, production API access, and a physical Android device.
-- Prepare English and Indonesian screenshots from the final build. Do not use screenshots from the currently deployed site as evidence for a different build.
+- Replace browser-captured phone screenshots with captures from the final Android build. Do not use screenshots from the currently deployed site as evidence for a different build.
 - Keep this draft unpublished until rights, source disclosures, account declarations, signing, and closed testing are verified in Play Console.

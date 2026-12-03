@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="500" viewBox="0 0 1024 500" role="img" aria-labelledby="title desc">
+  <title id="title">Qurabic — Read the Quran. Explore each word.</title>
+  <desc id="desc">Bookpaper-colored feature graphic with a simple open-book line illustration.</desc>
+  <rect width="1024" height="500" fill="#FAF6EF"/>
+  <path d="M0 72H1024" stroke="#E5DCCE" stroke-width="1"/>
+  <g fill="none" stroke="#315642" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M106 163c52-18 105-6 154 28v143c-49-35-102-46-154-28z" stroke-width="7"/>
+    <path d="M260 191c49-34 102-46 154-28v143c-52-18-105-7-154 28z" stroke-width="7"/>
+    <path d="M260 193v141" stroke-width="5"/>
+    <path d="M135 202c34-7 67-2 98 12M135 235c34-7 67-2 98 12M135 268c34-7 67-2 98 12" stroke="#A78355" stroke-width="3"/>
+    <path d="M287 214c31-14 64-19 98-12M287 247c31-14 64-19 98-12M287 280c31-14 64-19 98-12" stroke="#A78355" stroke-width="3"/>
+  </g>
+  <path d="M472 122v248" stroke="#D6C9B6" stroke-width="2"/>
+  <text x="520" y="150" fill="#315642" font-family="Arial, sans-serif" font-size="20" font-weight="600">Qurabic · Quran reading and word study</text>
+  <text x="516" y="249" fill="#28241F" font-family="Georgia, 'Times New Roman', serif" font-size="54" font-weight="600">Read the Quran.</text>
+  <text x="516" y="322" fill="#315642" font-family="Georgia, 'Times New Roman', serif" font-size="54" font-weight="600">Explore each word.</text>
+  <path d="M520 366h60" stroke="#A78355" stroke-width="3" stroke-linecap="round"/>
+  <text x="520" y="412" fill="#6B6258" font-family="Arial, sans-serif" font-size="18">Bookpaper · English</text>
+</svg>
