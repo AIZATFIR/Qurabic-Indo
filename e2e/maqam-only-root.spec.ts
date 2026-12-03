@@ -81,3 +81,18 @@ test('MAQAM-only roots with Lane can open additional Arabic forms outside Qurani
   await expect(page.getByText('مَثَلٌ', { exact: true })).toBeVisible();
   await expect(page.getByText('نموذج من النص الاختباري', { exact: true })).toBeVisible();
 });
+
+test('MAQAM-only roots include the licensed non-Quranic form index', async ({ page }) => {
+  await page.route('**/api/taj-roots/search?**', (route) => route.fulfill({
+    status: 200,
+    json: { sourceRoot: 'أدم', matchType: 'exact', ambiguous: false, total: 1, hasMore: false, forms: [{ sourceId: 41, word: 'آدَمِيٌّ', unvowelword: 'آدمي', stem: 'آدمي' }] },
+  }));
+  await page.goto('/akar/mq-623-62f-645', { waitUntil: 'networkidle' });
+  await page.getByRole('combobox', { name: 'Bahasa' }).selectOption('en');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+
+  await expect(page.getByRole('heading', { name: 'Root forms beyond the Quran' })).toBeVisible();
+  await page.getByRole('button', { name: 'Browse recorded forms' }).click();
+  await expect(page.getByRole('link', { name: 'آدَمِيٌّ' })).toHaveAttribute('href', '/kamus?q=%D8%A2%D8%AF%D9%8E%D9%85%D9%90%D9%8A%D9%91%D9%8C');
+  await expect(page.getByText('This index records vocalized forms', { exact: false })).toBeVisible();
+});
