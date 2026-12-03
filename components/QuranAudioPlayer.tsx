@@ -174,7 +174,9 @@ export default function QuranAudioPlayer({ audio, surahNameIndo, surahNameArabic
   };
 
   return (
-    <aside aria-label={t('Pemutar audio Al-Qur’an', 'Quran audio player')} data-player-mode={playerMode} className={`fixed z-40 max-h-[min(80dvh,calc(100dvh-1rem))] overflow-y-auto overscroll-contain border border-hairline bg-canvas-surface text-ink-primary shadow-hover font-sans ${playerMode === 'compact' ? 'bottom-3 right-3 w-[min(16.5rem,calc(100vw-1rem))] rounded-2xl' : 'bottom-0 inset-x-0 rounded-t-2xl sm:bottom-4 sm:left-auto sm:right-4 sm:w-[360px] sm:rounded-2xl'}`}>
+    <aside aria-label={t('Pemutar audio Al-Qur’an', 'Quran audio player')} data-player-mode={playerMode} className={`fixed z-40 font-sans ${playerMode === 'hidden'
+      ? 'bottom-[calc(var(--qurabic-safe-area-bottom)+0.75rem)] right-3 h-12 w-12 overflow-hidden rounded-full'
+      : `max-h-[min(80dvh,calc(100dvh-1rem))] overflow-y-auto overscroll-contain border border-hairline bg-canvas-surface text-ink-primary shadow-hover ${playerMode === 'compact' ? 'bottom-3 right-3 w-[min(16.5rem,calc(100vw-1rem))] rounded-2xl' : 'bottom-0 inset-x-0 rounded-t-2xl sm:bottom-4 sm:left-auto sm:right-4 sm:w-[360px] sm:rounded-2xl'}`}`}>
       {playerMode === 'hidden' ? (
         <button type="button" onClick={() => {
           if (idleWithoutTrack) { setSettingsOpen(true); setPlayerMode('expanded'); }
