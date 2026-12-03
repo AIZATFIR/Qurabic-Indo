@@ -1,32 +1,4 @@
 import { QuranicUsagePattern } from '../types/morphology';
-import { ROOT_DATABASE } from './roots';
-import { getLaneRootRecord } from '../lexicon/lane-loader';
-import qbqRootsData from './quran-bil-quran-roots.json';
-
-interface QBQRootItem {
-  rootArabic: string;
-  meaningEn: string;
-  family: string;
-  frequency: number;
-  mufradatArabic: string;
-}
-
-const QBQ_ROOTS: Record<string, QBQRootItem> = (qbqRootsData as unknown) as Record<string, QBQRootItem>;
-
-const normalizeArabicRoot = (root: string) => root.replace(/\s+/g, '').replace(/[أإآٱ]/g, 'ا');
-const QBQ_ROOTS_NORMALIZED = new Map<string, QBQRootItem>();
-const AMBIGUOUS_QBQ_ROOTS = new Set<string>();
-for (const item of Object.values(QBQ_ROOTS)) {
-  const key = normalizeArabicRoot(item.rootArabic);
-  if (QBQ_ROOTS_NORMALIZED.has(key)) AMBIGUOUS_QBQ_ROOTS.add(key);
-  else QBQ_ROOTS_NORMALIZED.set(key, item);
-}
-for (const key of AMBIGUOUS_QBQ_ROOTS) QBQ_ROOTS_NORMALIZED.delete(key);
-
-export function getQbqRootEntry(rootArabic: string): QBQRootItem | undefined {
-  const cleanKey = rootArabic.replace(/\s+/g, '');
-  return QBQ_ROOTS[cleanKey] || QBQ_ROOTS_NORMALIZED.get(normalizeArabicRoot(cleanKey));
-}
 
 export interface RootSemanticProfile {
   titleIndo: string;
@@ -943,23 +915,7 @@ export function getRootSemanticProfile(rootBw: string, rootArabic?: string): Roo
   if (!rootBw) return null;
 
   const cleanBw = rootBw.trim();
-  const normalizedId = cleanBw.replace(/-/g, '');
   const dashedId = cleanBw.includes('-') ? cleanBw : cleanBw.split('').join('-');
-
-  // Resolve the local morphology record only to find source indexes and examples.
-  const dbRoot = ROOT_DATABASE.find(r => 
-    r.id === cleanBw || 
-    r.id === dashedId || 
-    r.rootLatin === cleanBw ||
-    r.id.replace(/-/g, '').toLowerCase() === normalizedId.toLowerCase() ||
-    (rootArabic && r.rootArabic.replace(/\s+/g, '') === rootArabic.replace(/\s+/g, ''))
-  );
-
-  // QAC-derived summary prose has no lexical citation, so only use the sourced indexes below.
-  // Prefer Quran-bil-Quran (QBQ) and its al-Mufradat excerpt when available.
-  const cleanArKey = rootArabic || dbRoot?.rootArabic || '';
-  const qbqEntry = getQbqRootEntry(cleanArKey);
-  const rootArDisplay = rootArabic || dbRoot?.rootArabic || cleanBw;
 
   const qacGlossProfile = cleanBw === 'h-m-n' || dashedId === 'h-m-n'
     ? {
@@ -981,15 +937,14 @@ export function getRootSemanticProfile(rootBw: string, rootArabic?: string): Roo
           titleIndo: 'Bergegas · glos kontekstual Quran',
           coreMeaning: 'Quranic Arabic Corpus mencatat مُهْطِعِينَ tiga kali: “bergegas” (14:43 dan 54:8) serta “(mereka) bergegas” (70:36). Ini glos kontekstual bentuk, bukan definisi lengkap akar ه ط ع.',
           coreMeaningEnglish: 'The Quranic Arabic Corpus records مُهْطِعِينَ three times: “Racing ahead” (14:43 and 54:8) and “(they) hasten” (70:36). These are contextual form glosses, not a full root definition.',
-          contextualNote: 'QAC classifies مُهْطِعِينَ as a Form IV active participle. The separate Arabic excerpt below is attributed to al-Rāghib’s al-Mufradāt in the source dataset.',
+          contextualNote: 'QAC classifies مُهْطِعِينَ as a Form IV active participle. These glosses describe the word in its verse contexts, not the full lexical range of the root.',
           meaningsIndonesian: ['Bergegas (14:43, 54:8)', 'Bergegas (70:36)'],
-          classicalArabicExcerpt: qbqEntry?.mufradatArabic || undefined,
           meaningSource: {
             id: 'qac' as const,
             name: 'Quranic Arabic Corpus',
             url: 'https://corpus.quran.com/qurandictionary.jsp?q=hTE',
-            noteIndonesian: 'Glos ini merangkum pemakaian مُهْطِعِينَ dalam ayat, bukan definisi lengkap akar. Kutipan Arab al-Mufradāt ditampilkan terpisah.',
-            noteEnglish: 'These glosses describe مُهْطِعِينَ in its verse contexts, not the complete root definition. The al-Mufradāt Arabic excerpt is shown separately.',
+            noteIndonesian: 'Glos ini merangkum pemakaian مُهْطِعِينَ dalam ayat, bukan definisi lengkap akar.',
+            noteEnglish: 'These glosses describe مُهْطِعِينَ in its verse contexts, not the complete root definition.',
           },
         }
       : cleanBw === 'n-t-q' || dashedId === 'n-t-q'
@@ -1155,81 +1110,6 @@ export function getRootSemanticProfile(rootBw: string, rootArabic?: string): Roo
     return {
       ...qacGlossProfile,
       usagePatterns: [],
-    };
-  }
-
-  const sampleVerbs = (dbRoot?.verbs || []).filter(v => v.arabic && !v.arabic.includes('('));
-  const sampleNouns = (dbRoot?.nouns || []).filter(n => n.arabic && !n.arabic.includes('('));
-
-  const usagePatterns: QuranicUsagePattern[] = [];
-  if (sampleVerbs.length > 0) {
-    usagePatterns.push({
-      title: `Ragam Verba (Fi'il) dari Akar ${rootArDisplay}`,
-      description: `Hadir dalam Al-Qur'an melalui konjugasi kata kerja yang menyatakan dinamika perbuatan dan ketetapan.`,
-      examples: sampleVerbs.slice(0, 4).map(v => v.arabic)
-    });
-  }
-  if (sampleNouns.length > 0) {
-    usagePatterns.push({
-      title: `Ragam Nomina (Isim) dari Akar ${rootArDisplay}`,
-      description: `Hadir dalam Al-Qur'an sebagai kata benda substantif, konsep dasar, atau sifat.`,
-      examples: sampleNouns.slice(0, 4).map(n => n.arabic)
-    });
-  }
-
-  if (qbqEntry && (qbqEntry.meaningEn || qbqEntry.mufradatArabic)) {
-    const cleanTitle = dbRoot?.titleIndo && !dbRoot.titleIndo.startsWith('Konsep')
-      ? dbRoot.titleIndo.replace(/^Akar\s+[^\(]+\(/, '').replace(/\)$/, '').trim()
-      : `Akar ${rootArDisplay}`;
-
-    // Keep upstream English glosses out of the Indonesian field. The upstream
-    // project credits its root-meaning dataset to Lane, but gives no page-level
-    // citation for these concise summaries.
-    const coreMeaningEnglish = qbqEntry.meaningEn || undefined;
-
-    const contextualNote = qbqEntry.mufradatArabic
-      ? 'Ringkasan Inggris berasal dari Quran bil-Quran. README proyek mengaitkan makna akar dengan Lane dan keluarga semantik dengan Lane serta Maqāyīs al-Lugha; ekspor ini tidak mencantumkan rujukan halaman per akar. Kutipan al-Mufradat al-Raghib adalah sumber terpisah.'
-      : 'Ringkasan Inggris berasal dari Quran bil-Quran. README proyek mengaitkan makna akar dengan Lane dan keluarga semantik dengan Lane serta Maqāyīs al-Lugha; ekspor ini tidak mencantumkan rujukan halaman per akar.';
-
-    return {
-      titleIndo: cleanTitle,
-      coreMeaning: '',
-      coreMeaningEnglish,
-      classicalArabicExcerpt: qbqEntry.mufradatArabic || undefined,
-      usagePatterns,
-      contextualNote,
-      meaningsIndonesian: []
-    };
-  }
-
-  // Fallback Query Lane's Arabic-English Lexicon
-  const laneRoot = getLaneRootRecord(normalizedId, true) || getLaneRootRecord(cleanBw, true);
-
-  if (laneRoot && laneRoot.entries && laneRoot.entries.length > 0) {
-    const entry = laneRoot.entries[0];
-    const text = entry.definition || entry.sourceDefinition || entry.senses?.[0]?.text || '';
-    const m = text.match(/\b(He [a-zA-Z\s,;'\-\(\)]+?|It [a-zA-Z\s,;'\-\(\)]+|The act of [a-zA-Z\s,;'\-\(\)]+|signifies [a-zA-Z\s,;'\-\(\)]+)(?=[.;—―\n]|,\s*\([A-Z])/);
-    let englishDef = m ? m[1].replace(/\([A-Z\s,]+\)/g, '').replace(/\s+/g, ' ').trim() : '';
-    englishDef = englishDef.replace(/^[,\s;]+|[,\s;]+$/g, '');
-
-    const coreMeaning = englishDef
-      ? `Menurut catatan leksikografi bahasa Arab klasik (Edward William Lane, An Arabic-English Lexicon, Jilid ${laneRoot.volume}, hlm. ${laneRoot.page}, merujuk pada kamus induk Ash-Shihah & Al-Qamus Al-Muhith), pilar makna dasar akar ${rootArDisplay} berpusat pada: "${englishDef}". Dari pilar makna leksikal ini diturunkan ragam wazan sharaf yang digunakan secara presisi dalam Al-Qur'an.`
-      : `Akar ${rootArDisplay} tercatat dalam leksikon bahasa Arab klasik (Edward William Lane, An Arabic-English Lexicon, Jilid ${laneRoot.volume}, hlm. ${laneRoot.page}) dengan ragam derivasi wazan sharaf yang terabadikan dalam ayat-ayat Al-Qur'an.`;
-
-    const cleanTitle = dbRoot?.titleIndo && !dbRoot.titleIndo.startsWith('Konsep')
-      ? dbRoot.titleIndo.replace(/^Akar\s+[^\(]+\(/, '').replace(/\)$/, '').trim()
-      : `Akar ${rootArDisplay}`;
-
-    const meaningsList = englishDef ? [englishDef] : [];
-    sampleNouns.slice(0, 3).forEach(n => { if (n.arabic && !meaningsList.includes(n.arabic)) meaningsList.push(n.arabic); });
-    sampleVerbs.slice(0, 3).forEach(v => { if (v.arabic && !meaningsList.includes(v.arabic)) meaningsList.push(v.arabic); });
-
-    return {
-      titleIndo: cleanTitle,
-      coreMeaning,
-      usagePatterns,
-      contextualNote: `Rujukan leksikografi: Edward William Lane, An Arabic-English Lexicon, Jilid ${laneRoot.volume}, hlm. ${laneRoot.page}. Membandingkan kamus otoritatif Ash-Shihah (Al-Jauhari), Al-Qamus Al-Muhith (Al-Fairuzabadi), dan Tajul 'Arus (Az-Zabidi).`,
-      meaningsIndonesian: meaningsList.length > 0 ? meaningsList : [`Akar ${rootArDisplay}`]
     };
   }
 

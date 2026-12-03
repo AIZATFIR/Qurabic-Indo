@@ -2,6 +2,12 @@
 
 Riwayat audit lama di bawah mencatat tanggal dan commit masing-masing. Lihat bagian status production terkini sebelum mengambil keputusan rilis. Ini bukan pernyataan bahwa aplikasi sudah siap dipublikasikan.
 
+## Status sumber akar (4 Desember 2026, working tree)
+
+- Ringkasan akar dan kutipan Quran bil-Quran tidak lagi dipakai di halaman produksi karena izin pihak ketiga dan provenance editorial per entri belum jelas. Dataset aslinya dipertahankan di repo untuk audit; status pemakaiannya tetap hold.
+- Audit lokal: 1.540/1.642 akar punya bacaan Edition 1.6 al-Quran.fr; dari 102 yang belum punya bacaan itu, 99 punya entri Lane dan 3 punya glos kontekstual QAC. Semua 1.642 kini memiliki setidaknya satu bacaan yang diberi atribusi; ini tidak menghapus gerbang hak QAC/Tanzil untuk rilis aplikasi.
+- Lane ditampilkan sebagai kutipan sumber Inggris dengan volume/halaman, al-quran.fr sebagai interpretasi berbasis pemakaian Qur’an dengan disclosure AI dan editor manusia, dan glos QAC diberi label sebagai konteks bentuk korpus, bukan definisi akar penuh.
+
 ## Revalidasi terbaru (4 Desember 2026, production)
 
 - PR [#28](https://github.com/AIZATFIR/Qurabic-Indo/pull/28) merged as `ec20b9d`. A Playwright check on the production reader at 390 × 844 confirmed the selected Bookpaper surface is `rgb(251, 244, 232)` and its paper texture is active. The center mushaf surface now uses the lighter paper tone.

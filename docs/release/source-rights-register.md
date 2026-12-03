@@ -2,6 +2,8 @@
 
 Reviewed 4 December 2026 from the publishers' own terms, resource pages, and repositories. This is an engineering release gate, not a legal opinion. A visible webpage, public API, or downloadable file is not by itself permission to bundle or redistribute its content.
 
+Runtime note (4 December 2026): Quran bil-Quran root summaries and third-party excerpts are excluded from root pages while their item-level provenance and rights remain uncleared. The raw export remains in the repository as audit material; this does not grant reuse permission. Current UI coverage uses attributed Edition 1.6 al-Quran.fr readings, Lane entries with citations, and explicitly labeled contextual QAC glosses. QAC-derived data remains a separate release hold pending written clarification.
+
 ## Decisions for the current app
 
 | Source | Evidence from the source owner | Release handling |

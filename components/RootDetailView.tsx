@@ -367,8 +367,6 @@ export default function RootDetailView({ root: initialRoot, lemmaSamples: initia
               ? `${language === 'id' ? 'Glos bentuk korpus · ' : 'Corpus word-form gloss · '}${meaningSource.name}`
               : laneDefinition
               ? language === 'id' ? 'Kutipan asli Lane · bahasa Inggris · belum diterjemahkan' : 'Original English dictionary entry · Lane, 1863'
-              : root.coreMeaningEnglish
-                ? t('Ringkasan Quran bil-Quran · English · asal penulisan dan telaah per entri tidak dijelaskan', 'Quran bil-Quran summary · English · authorship and entry-level review are undocumented')
                 : t('Definisi dari sumber leksikal belum tersedia', 'No sourced dictionary definition is indexed')}</p>
           </div>
         </div>
@@ -390,36 +388,9 @@ export default function RootDetailView({ root: initialRoot, lemmaSamples: initia
             <LaneSourceText text={lanePreview(laneDefinition.sense.englishText || laneDefinition.sense.text)} className="text-lg leading-relaxed text-ink-primary" />
             <p className="text-base text-ink-secondary">{language === 'en' ? `Book I, Part ${laneDefinition.sense.citation?.volume || laneDefinition.entry.volume}, p. ${laneDefinition.sense.citation?.page || laneDefinition.entry.page}` : `Buku I, Bagian ${laneDefinition.sense.citation?.volume || laneDefinition.entry.volume}, hlm. ${laneDefinition.sense.citation?.page || laneDefinition.entry.page}`}</p>
           </div>
-        ) : root.coreMeaningEnglish ? (
-          <div className="max-w-4xl space-y-3">
-            <p lang="en" className="text-lg leading-relaxed text-ink-primary">{root.coreMeaningEnglish}</p>
-            {language === 'id' && root.coreMeaning && <p lang="id" className="text-base leading-relaxed text-ink-primary">{root.coreMeaning}</p>}
-            <p className="text-base leading-relaxed text-ink-secondary">{meaningSource
-              ? language === 'id' ? meaningSource.noteIndonesian : meaningSource.noteEnglish
-              : t('Dataset Quran bil-Quran mengaitkan ringkasan akar dengan Lane dan keluarga semantik dengan Lane serta Maqāyīs al-Lugha. Tidak ada rujukan halaman per akar atau penjelasan apakah ringkasan ditulis atau ditelaah manusia maupun AI. Cocokkan dengan kutipan Lane di bawah jika tersedia.', 'The Quran bil-Quran dataset credits root summaries to Lane and semantic families to Lane and Maqāyīs al-Lugha. It gives no page citation per root and does not say whether summaries were written or reviewed by people or AI. Compare with the Lane excerpt below when available.')}</p>
-            <div className="flex flex-wrap gap-x-5 gap-y-1">
-              <a href={meaningSource?.url || SOURCES_REGISTRY.quranBilQuran.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 text-base font-medium text-primary underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
-                <span>{meaningSource
-                  ? `${language === 'id' ? 'Buka sumber · ' : 'Open source · '}${meaningSource.name}`
-                  : t('Buka proyek sumber · Quran bil-Quran', 'Open source project · Quran bil-Quran')}</span><ExternalLink className="h-4 w-4" aria-hidden="true" />
-              </a>
-              {meaningSource?.relatedSourceUrl && <a href={meaningSource.relatedSourceUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 text-base font-medium text-primary underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
-                <span>{language === 'id' ? meaningSource.relatedSourceLabelIndonesian : meaningSource.relatedSourceLabelEnglish}</span><ExternalLink className="h-4 w-4" aria-hidden="true" />
-              </a>}
-            </div>
-          </div>
         ) : (
           <p className="max-w-4xl text-base leading-relaxed text-ink-secondary">{t('Definisi akar dari sumber kamus belum tersedia pada indeks lokal.', 'A sourced root definition is not available in the local index.')}</p>
         )}
-        {laneDefinition && root.coreMeaningEnglish && !meaningSource && <details className="max-w-4xl border-l-2 border-primary/40 pl-4 sm:pl-5">
-          <summary className="min-h-11 cursor-pointer py-2 text-base font-medium text-ink-secondary focus-visible:outline-primary">{t('Buka ringkasan dataset · proses penulisan tidak terdokumentasi', 'Open dataset summary · authorship is undocumented')}</summary>
-          <p lang="en" className="py-2 text-base leading-relaxed text-ink-primary">{root.coreMeaningEnglish}</p>
-          {language === 'id' && root.coreMeaning && <p lang="id" className="text-base leading-relaxed text-ink-primary">{root.coreMeaning}</p>}
-          <p className="text-base leading-relaxed text-ink-secondary">{t('Quran bil-Quran mengaitkan ringkasan ini dengan Lane, tetapi tidak mencantumkan rujukan halaman per akar atau menjelaskan apakah ringkasan ditulis atau ditelaah manusia maupun AI.', 'Quran bil-Quran credits this summary to Lane, but gives no root-level page citation and does not say whether people or AI wrote or reviewed it.')}</p>
-          <a href={SOURCES_REGISTRY.quranBilQuran.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 text-base font-medium text-primary underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
-            <span>{t('Buka proyek sumber · Quran bil-Quran', 'Open source project · Quran bil-Quran')}</span><ExternalLink className="h-4 w-4" aria-hidden="true" />
-          </a>
-        </details>}
         {root.quranRootReading && <section className="max-w-4xl space-y-3 border-s-2 border-primary/40 ps-4 sm:ps-5">
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <h3 className="text-lg font-semibold text-ink-primary">{t('Pembacaan akar dalam Al-Qur’an', 'A Quran-based root reading')}</h3>
@@ -460,14 +431,6 @@ export default function RootDetailView({ root: initialRoot, lemmaSamples: initia
               </a>
             </li>)}
           </ul>
-        </details>}
-        {root.classicalArabicExcerpt && <details className="border-l-2 border-primary/40 pl-4 sm:pl-5">
-          <summary className="min-h-11 cursor-pointer py-2 text-base font-medium text-ink-secondary focus-visible:outline-primary">{t('Buka kutipan Arab · Al-Mufradat karya al-Raghib', 'Open Arabic excerpt · al-Raghib’s Al-Mufradat')}</summary>
-          <p lang="ar" dir="rtl" className="max-h-48 overflow-y-auto whitespace-pre-line break-words py-2 text-lg leading-9 text-ink-primary">{root.classicalArabicExcerpt}</p>
-          <p className="max-w-3xl text-sm leading-relaxed text-ink-secondary">Al-Raghib al-Isfahani, <i>Al-Mufradat fi Gharib al-Qur’an</i>. {t('Ini kutipan Arab dari dataset Quran bil-Quran; sebagian kutipan terpotong dan tidak disertai nomor halaman per akar. Bukan teks entri lengkap.', 'This Arabic excerpt comes from the Quran bil-Quran dataset; some excerpts are truncated and no root-level page citation is provided. It is not the complete dictionary entry.')}</p>
-          <a href={SOURCES_REGISTRY.quranBilQuran.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
-            {t('Periksa dataset sumber', 'Open the source dataset')}<ExternalLink className="h-4 w-4" aria-hidden="true" />
-          </a>
         </details>}
         {rootDataLoading && <p role="status" className="text-base text-ink-secondary">{t('Memuat kutipan leksikon Lane…', 'Loading the Lane lexicon entry…')}</p>}
       </section>
