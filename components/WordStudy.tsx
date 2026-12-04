@@ -600,7 +600,7 @@ export default function WordStudy({ study, onClose, isModalMode = false }: WordS
             </div>
           )}
           {lexical.senses.length > 0 && (
-            <a href="#lane-heading" className="inline-flex min-h-11 items-center justify-center gap-2 text-sm font-medium text-primary underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+            <a href="#lane-heading" onClick={() => setIsLexiconOpen(true)} className="inline-flex min-h-11 items-center justify-center gap-2 text-sm font-medium text-primary underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
               {t('Lihat definisi asli Lane · English', 'Read Lane’s original definition · English')}
               {laneCitation && <span className="text-ink-secondary">· {laneCitation}</span>}
             </a>

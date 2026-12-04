@@ -536,9 +536,9 @@ test.describe('Word Study (Qurabic Indo) Polish & Visual Regression', () => {
     await page.getByRole('link', { name: /Lihat definisi asli Lane · English/ }).click();
     const laneSection = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Definisi klasik · Lane’s Lexicon (English)' }) });
     await expect(laneSection).toBeVisible();
-    await laneSection.getByRole('button', { name: /Baca 2 definisi Lane · English/ }).click();
+    await expect(laneSection.getByRole('button', { name: /Baca 2 definisi Lane · English/ })).toHaveCount(0);
     const secondSense = laneSection.locator('details').filter({ hasText: /Makna #2|Sense #2/ });
-    await expect(secondSense).toBeVisible();
+    await expect(secondSense.locator('summary')).toBeVisible();
     await secondSense.locator('summary').click();
     await expect(secondSense).toContainText('Sometimes it is syn. with');
     await expect(page.getByRole('link', { name: /Qabas · Birzeit/ })).toHaveAttribute('href', 'https://sina.birzeit.edu/qabas/lemma/202003981');
