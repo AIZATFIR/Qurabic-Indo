@@ -24,7 +24,12 @@ const inFlightControllers = new Map<string, AbortController>();
 const pendingOfflineSaves = new Map<string, Promise<void>>();
 const MAX_BLOB_CACHE = 80;
 
-export function isOfflineAudioUrlAllowed(url: string, nativePlatform = isNativeAudioStorageAvailable()): boolean {
+export function isOfflineAudioUrlAllowed(url: string): boolean {
+  return isQuranFoundationAudioUrl(url);
+}
+
+/** Keep previously saved native MP3Quran files playable and removable without allowing new downloads. */
+export function isStoredOfflineAudioUrlAllowed(url: string, nativePlatform = isNativeAudioStorageAvailable()): boolean {
   return isQuranFoundationAudioUrl(url) || (nativePlatform && isMp3QuranAudioUrl(url));
 }
 
@@ -50,7 +55,7 @@ export async function pruneUntrackedQuranFoundationAudio(activeUrls: ReadonlySet
 }
 
 export async function deleteCachedAudioForUrl(url: string): Promise<void> {
-  if (!isOfflineAudioUrlAllowed(url)) {
+  if (!isStoredOfflineAudioUrlAllowed(url)) {
     throw new Error('Offline audio removal requires a supported recitation source');
   }
   inFlightControllers.get(url)?.abort();
@@ -140,7 +145,7 @@ export function getCachedAudioUrl(url: string): string | undefined {
 export async function getStoredAudioUrl(url: string): Promise<string | undefined> {
   const cached = getCachedAudioUrl(url);
   if (cached) return cached;
-  if (!isOfflineAudioUrlAllowed(url)) return undefined;
+  if (!isStoredOfflineAudioUrlAllowed(url)) return undefined;
   if (isNativeAudioStorageAvailable()) {
     const nativeUrl = await getNativeStoredAudioUrl(url);
     if (nativeUrl) return nativeUrl;
