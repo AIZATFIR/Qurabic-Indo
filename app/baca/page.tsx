@@ -1197,6 +1197,12 @@ function BacaQuranPageContent() {
                             &ldquo;{ayah.textIndo.replace(/^[“"']+|[”"']+$/g, '').trim()}&rdquo;
                           </p>
                         )}
+                        {ayah.translationFootnotes && (
+                          <p className="whitespace-pre-line text-sm leading-relaxed text-ink-mute">
+                            <span className="font-medium">{t('Catatan terjemahan: ', 'Translation notes: ')}</span>
+                            {ayah.translationFootnotes}
+                          </p>
+                        )}
                       </div>
                     )}
 
