@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Capacitor } from '@capacitor/core';
-import { DEFAULT_TRANSLATION_VOICE_MODE, getAudioCandidateUrls, getTranslationAudioCandidateUrls, getFirstAudioTrack, getNextAudioTrack, isHumanTranslationAvailable, AVAILABLE_QARIS, mergeRecitationCatalog, parseMp3QuranReciterCatalog, parseMp3QuranTimingReadIds, QariMeta, TranslationVoiceMode, TRANSLATION_VOICE_OPTIONS, TranslationVoiceOption, AudioTrack, TranslationAudioLanguage, AUDIO_STARTUP_TIMEOUT_MS, shouldRepeatVerse, VerseRepeatCount, isQuranFoundationAudioUrl, shouldUseOfficialQuranFoundationAudio } from '../api/audio';
+import { DEFAULT_TRANSLATION_VOICE_MODE, getAudioCandidateUrls, getTranslationAudioCandidateUrls, getFirstAudioTrack, getNextAudioTrack, isHumanTranslationAvailable, AVAILABLE_QARIS, mergeRecitationCatalog, QariMeta, TranslationVoiceMode, TRANSLATION_VOICE_OPTIONS, TranslationVoiceOption, AudioTrack, TranslationAudioLanguage, AUDIO_STARTUP_TIMEOUT_MS, shouldRepeatVerse, VerseRepeatCount, isQuranFoundationAudioUrl, shouldUseOfficialQuranFoundationAudio, supportsVerseNavigation } from '../api/audio';
 import { getQuranFoundationRecitationAudioUrl } from '../offline/quran-content-store';
 import { getCachedAudioUrl, getStoredAudioUrl, preloadNextAudioTrack } from '../audio/audio-preloader';
 import { getAudioProgress, getMonotonicAudioProgress, interpolateAudioProgress, shouldPublishAudioTime } from '../audio/smooth-progress';
@@ -80,13 +80,11 @@ function getMp3QuranCatalog(): Promise<QariMeta[]> {
   if (!mp3QuranCatalogRequest) {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 8000);
-    mp3QuranCatalogRequest = Promise.all([
-      fetch('https://www.mp3quran.net/api/v3/reciters?language=eng', { signal: controller.signal }),
-      fetch('https://www.mp3quran.net/api/v3/ayat_timing/reads', { signal: controller.signal }).catch(() => undefined),
-    ]).then(async ([reciters, timingReads]) => {
-      if (!reciters.ok) throw new Error('MP3Quran reciter catalog unavailable');
-      const timingIds = timingReads?.ok ? parseMp3QuranTimingReadIds(await timingReads.json()) : new Set<number>();
-      return parseMp3QuranReciterCatalog(await reciters.json(), timingIds);
+    mp3QuranCatalogRequest = fetch('/api/mp3quran/reciters', { signal: controller.signal }).then(async (response) => {
+      if (!response.ok) throw new Error('MP3Quran reciter catalog unavailable');
+      const payload = await response.json() as { reciters?: unknown };
+      if (!Array.isArray(payload.reciters)) throw new Error('Invalid reciter catalogue response');
+      return payload.reciters.filter(isCachedCatalogQari) as QariMeta[];
     })
       .catch(() => {
         mp3QuranCatalogRequest = null;
@@ -203,6 +201,10 @@ export function useQuranAudio({ surahNumber, totalAyahs, autoScroll = true, getA
   }, []);
   const trackRef = useRef<AudioTrack | null>(null);
   const mp3TimingsRef = useRef(new Map<string, Mp3QuranAyahTiming[]>());
+  const supportsQariVerseNavigation = useCallback((qari: QariMeta | undefined, chapter: number) => supportsVerseNavigation(
+    qari,
+    Boolean(qari?.mp3QuranTimingReadId && mp3TimingsRef.current.has(`${qari.id}:${chapter}`)),
+  ), []);
   const timedBoundaryRef = useRef('');
   const completedVersePlaysRef = useRef({ ayah: 0, count: 0 });
   const requestRef = useRef(0);
@@ -230,7 +232,7 @@ export function useQuranAudio({ surahNumber, totalAyahs, autoScroll = true, getA
     if (!track || !wantsPlaybackRef.current) return;
     const prefs = prefsRef.current;
     const qari = prefs.availableQaris.find(q => q.id === prefs.selectedQari);
-    if (qari?.isSurahLevel && !qari.mp3QuranTimingReadId) {
+    if (qari?.isSurahLevel && !supportsQariVerseNavigation(qari, prefs.surahNumber)) {
       if (prefs.repeatMode === 'surah') startTrackRef.current({ ayahNumber: 1, phase: 'arabic' });
       else { wantsPlaybackRef.current = false; setPlaybackState('ended'); }
       return;
@@ -262,7 +264,7 @@ export function useQuranAudio({ surahNumber, totalAyahs, autoScroll = true, getA
       setIsReadingTranslation(false);
       setPlaybackState(track.ayahNumber >= prefs.totalAyahs ? 'ended' : 'paused');
     }
-  }, []);
+  }, [supportsQariVerseNavigation]);
   completeTrackRef.current = completeTrack;
 
   const startTrack = useCallback((track: AudioTrack) => {
@@ -492,8 +494,8 @@ export function useQuranAudio({ surahNumber, totalAyahs, autoScroll = true, getA
     completedVersePlaysRef.current = { ayah: 0, count: 0 };
     setTranslationAudioUnavailable(false);
     const qari = prefs.availableQaris.find(q => q.id === prefs.selectedQari);
-    startTrackRef.current(getFirstAudioTrack(prefs.surahNumber, qari?.isSurahLevel && !qari.mp3QuranTimingReadId ? 1 : ayah, prefs.handsfreeMode, prefs.translationLanguage, prefs.translationVoiceMode));
-  }, []);
+    startTrackRef.current(getFirstAudioTrack(prefs.surahNumber, qari?.isSurahLevel && !supportsQariVerseNavigation(qari, prefs.surahNumber) ? 1 : ayah, prefs.handsfreeMode, prefs.translationLanguage, prefs.translationVoiceMode));
+  }, [supportsQariVerseNavigation]);
   playAyahRef.current = playAyah;
 
   const pause = useCallback(() => {
@@ -647,23 +649,27 @@ export function useQuranAudio({ surahNumber, totalAyahs, autoScroll = true, getA
   }, []);
   const setAutoNext = useCallback((enabled: boolean) => {
     const qari = prefsRef.current.availableQaris.find((option) => option.id === prefsRef.current.selectedQari);
-    const value = qari?.isSurahLevel && !qari.mp3QuranTimingReadId ? false : enabled;
+    const value = supportsQariVerseNavigation(qari, prefsRef.current.surahNumber) && enabled;
     prefsRef.current.autoNext = value;
     setAutoNextState(value);
-  }, []);
+  }, [supportsQariVerseNavigation]);
+  useEffect(() => {
+    const qari = availableQaris.find((option) => option.id === selectedQari);
+    if (qari?.isSurahLevel && !supportsQariVerseNavigation(qari, surahNumber)) setAutoNext(false);
+  }, [availableQaris, selectedQari, surahNumber, timedNavigationReady, setAutoNext, supportsQariVerseNavigation]);
   const setHandsfreeMode = useCallback((mode: HandsfreeMode) => {
     prefsRef.current.handsfreeMode = mode;
     setHandsfreeModeState(mode);
     if (mode === 'off') setTranslationAudioUnavailable(false);
     if (mode !== 'off') {
       const qari = prefsRef.current.availableQaris.find(q => q.id === prefsRef.current.selectedQari);
-      if (qari?.isSurahLevel && !qari.mp3QuranTimingReadId) { prefsRef.current.selectedQari = 'alafasy'; setSelectedQariState('alafasy'); }
+      if (qari?.isSurahLevel && !supportsQariVerseNavigation(qari, prefsRef.current.surahNumber)) { prefsRef.current.selectedQari = 'alafasy'; setSelectedQariState('alafasy'); }
     }
     if (trackRef.current) {
       if (wantsPlaybackRef.current) playAyahRef.current(trackRef.current.ayahNumber);
       else restartOnResumeRef.current = true;
     }
-  }, []);
+  }, [supportsQariVerseNavigation]);
   const setTranslationVoiceMode = useCallback((mode: TranslationVoiceMode) => {
     const safeMode: TranslationVoiceMode = mode === 'off' ? mode : 'human';
     prefsRef.current.translationVoiceMode = safeMode;
@@ -680,7 +686,7 @@ export function useQuranAudio({ surahNumber, totalAyahs, autoScroll = true, getA
     if (!qari) return;
     prefsRef.current.selectedQari = qariId;
     setSelectedQariState(qariId);
-    if (qari.isSurahLevel && !qari.mp3QuranTimingReadId) {
+    if (qari.isSurahLevel && !supportsQariVerseNavigation(qari, prefsRef.current.surahNumber)) {
       prefsRef.current.handsfreeMode = 'off';
       setHandsfreeModeState('off');
       prefsRef.current.autoNext = false;
@@ -694,7 +700,7 @@ export function useQuranAudio({ surahNumber, totalAyahs, autoScroll = true, getA
       if (wantsPlaybackRef.current) playAyahRef.current(trackRef.current.ayahNumber);
       else restartOnResumeRef.current = true;
     }
-  }, []);
+  }, [supportsQariVerseNavigation]);
   const nextAyah = useCallback(() => { const qari = prefsRef.current.availableQaris.find(option => option.id === prefsRef.current.selectedQari); if (qari?.isSurahLevel && (!qari.mp3QuranTimingReadId || !mp3TimingsRef.current.has(`${qari.id}:${prefsRef.current.surahNumber}`))) return; const ayah = trackRef.current?.ayahNumber || 0; if (ayah < prefsRef.current.totalAyahs) playAyahRef.current(ayah + 1); }, []);
   const prevAyah = useCallback(() => { const qari = prefsRef.current.availableQaris.find(option => option.id === prefsRef.current.selectedQari); if (qari?.isSurahLevel && (!qari.mp3QuranTimingReadId || !mp3TimingsRef.current.has(`${qari.id}:${prefsRef.current.surahNumber}`))) return; const ayah = trackRef.current?.ayahNumber; if (!ayah) return; if ((audioRef.current?.currentTime || 0) > 3 && !qari?.isSurahLevel) playAyahRef.current(ayah); else playAyahRef.current(Math.max(1, ayah - 1)); }, []);
   const seek = useCallback((ratio: number) => { const audio = audioRef.current; if (audio && Number.isFinite(audio.duration)) { audio.currentTime = Math.max(0, Math.min(1, ratio)) * audio.duration; lastLiveProgressRef.current = getAudioProgress(audio.currentTime, audio.duration); progressObservationRef.current = { value: lastLiveProgressRef.current, at: performance.now() }; setCurrentTime(audio.currentTime); } }, []);
@@ -727,6 +733,6 @@ export function useQuranAudio({ surahNumber, totalAyahs, autoScroll = true, getA
   }, [currentAyah, surahNumber, selectedQari, availableQaris, isReadingTranslation, translationLanguage, resume, pause, nextAyah, prevAyah]);
 
   const activeQari = availableQaris.find(q => q.id === selectedQari) || availableQaris[0] || AVAILABLE_QARIS[0];
-  const supportsAyahNavigation = !activeQari.isSurahLevel || Boolean(activeQari.mp3QuranTimingReadId && timedNavigationReady);
+  const supportsAyahNavigation = supportsQariVerseNavigation(activeQari, surahNumber);
   return { currentAyah, playbackState, isPlaying: playbackState === 'playing', isLoading: playbackState === 'loading', currentTime, duration, progress: readLiveProgress(), readLiveProgress, repeatMode, repeatCount, autoNext, error, translationAudioUnavailable, selectedQari, setSelectedQari, currentQariMeta: activeQari, supportsAyahNavigation, availableQaris, translationVoiceMode, setTranslationVoiceMode, translationVoiceOptions: TRANSLATION_VOICE_OPTIONS, isHumanTranslationAvailableForCurrentAyah: currentAyah === null || isHumanTranslationAvailable(surahNumber, translationLanguage, currentAyah), handsfreeMode, isTranslationReadingEnabled: handsfreeMode !== 'off', isReadingTranslation, setHandsfreeMode, toggleTranslationReading, setTranslationReadingEnabled, playAyah, togglePlayPause, pause, resume, nextAyah, prevAyah, setRepeatMode, setRepeatCount, cycleRepeatMode, setAutoNext, toggleAutoNext, seek, stop };
 }
