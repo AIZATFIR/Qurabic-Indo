@@ -2,7 +2,7 @@
 
 Riwayat audit lama di bawah mencatat tanggal dan commit masing-masing. Lihat bagian status production terkini sebelum mengambil keputusan rilis. Ini bukan pernyataan bahwa aplikasi sudah siap dipublikasikan.
 
-## Current work (4 December 2026, after PR #45)
+## Current work (4 December 2026, after PR #48)
 
 - PR [#38](https://github.com/AIZATFIR/Qurabic-Indo/pull/38) merged as `afb01c9`; production deployment succeeded. MAQAM-only root pages now show al-Quran.fr readings with the publisher's AI/editor disclosure and Arramooz definitions where Lane has no entry. Production HTML for `mq-646-628-648` includes the sourced root-reading section.
 - PR [#39](https://github.com/AIZATFIR/Qurabic-Indo/pull/39) merged as `4490ef1`; production deployment succeeded. Arramooz definitions paginate in 60-form pages, preserving source Arabic and exposing an explicit next-page action.
@@ -10,10 +10,12 @@ Riwayat audit lama di bawah mencatat tanggal dan commit masing-masing. Lihat bag
 - PR [#43](https://github.com/AIZATFIR/Qurabic-Indo/pull/43) merged as `5792859`; production deployment succeeded. MAQAM-only root pages now expose the existing Tāj al-ʿArūs form index on demand, with CC BY-SA 3.0 attribution and its beta/no-definition caveat. Production HTML for `mq-623-62f-645` contains the index heading and disclosure. The focused root Playwright suite passed 6/6 and TypeScript passed. This adds recorded forms, not root definitions or complete Arabic-vocabulary coverage.
 - PR [#44](https://github.com/AIZATFIR/Qurabic-Indo/pull/44) merged as `b267cd9`; it corrected the release evidence after PR #43.
 - PR [#45](https://github.com/AIZATFIR/Qurabic-Indo/pull/45) merged as `79ea2c2`; Vercel production deployment succeeded. `/kamus/akar-quran-fr` returns HTTP 200 and serves the searchable, attributed Edition 1.6 root-reading catalog. This does not change the release gates below.
+- PR [#48](https://github.com/AIZATFIR/Qurabic-Indo/pull/48) merged as `f9754e4`; Vercel production deployment succeeded. The same-origin `/api/mp3quran/reciters` endpoint returns 213 complete-surah recordings in production. The app keeps Al-Luhaidan and other bundled choices alongside that dynamic catalog. Qari navigation, auto-next, and handsfree now require timing data that actually loaded; a full-surah recording without timings stops at the end instead of being treated as verse audio. Focused unit tests, TypeScript, and four Chromium scenarios passed. This verifies web behavior, not Android playback.
 - Coverage limitation: the local match audit found Lane, al-Quran.fr, or Arramooz root entries for 121 of 143 MAQAM-only roots; 22 have no match in these sources. The app does not invent definitions for them. This audit is not a full coverage claim for all Arabic or all Quranic lemmas.
 - PR [#34](https://github.com/AIZATFIR/Qurabic-Indo/pull/34) previously added 143 MAQAM-only roots to search and the index after normalizing alif spellings against QAC. These pages retain source separation and do not infer classical root definitions.
 - The current signed Android candidate is `com.qurabic.indo` 1.0.4/code 5, target SDK 36, 3,082,464 bytes, SHA-256 `0c7ae309b803a0e0c1e225288c5f989974d68331525b563cfe672277e21a3bca`. Bundle validation and signature verification pass. This is a local artifact; its package, version code, and signing certificate are not verified in Play Console.
-- Release gates remain open: source-rights clearance, production Quran Foundation configuration, final Data safety, Play Console listing/account checks, any applicable closed test, and a physical Android install/audio/offline test. No Android device or `adb` is available in this environment. The app is not ready to publish.
+- The signed AAB candidate remains `com.qurabic.indo` 1.0.4/code 5, target SDK 36, 3,082,464 bytes, SHA-256 `0c7ae309b803a0e0c1e225288c5f989974d68331525b563cfe672277e21a3bca`; its signature verified again in this workspace. Current upload-key/version-code environment values are unset, and no Android device is attached (`adb devices -l` is empty). The candidate's version and signing certificate still have not been matched to Play Console.
+- Release gates remain open: source-rights clearance, production Quran Foundation configuration, final Data safety, Play Console listing/account checks, any applicable closed test, and physical Android install/audio/offline validation. The app is not ready to publish.
 
 ## PR #45 implementation evidence (4 December 2026, before merge)
 
