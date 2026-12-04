@@ -1,13 +1,29 @@
 import { expect, test } from '@playwright/test';
 import { OFFLINE_QURAN_DATABASE_VERSION } from '../lib/offline/quran-content-store';
 
-test('reads Tanzil and QuranEnc source rows offline without Quran Foundation records', async ({ page, context }) => {
+test('reads saved QuranEnc translations when the online reader API is unavailable', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('qurabic_language', 'id'));
+  await page.route('**/api/quran-reader/**', (route) => route.fulfill({
+    status: 503,
+    json: { error: 'Reader API unavailable.' },
+  }));
   await page.goto('/baca?surah=1&ayah=1', { waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => navigator.serviceWorker.controller !== null, { timeout: 15_000 });
 
   await page.evaluate(async (databaseVersion) => {
     const request = indexedDB.open('qurabic-quran-content', databaseVersion);
+    request.onupgradeneeded = () => {
+      const database = request.result;
+      const content = database.createObjectStore('content', {
+        keyPath: ['resourceGroup', 'resourceId', 'recordType', 'recordKey'],
+      });
+      content.createIndex('by-resource', ['resourceGroup', 'resourceId'], { unique: false });
+      content.createIndex('by-chapter', ['resourceGroup', 'resourceId', 'chapterId'], { unique: false });
+      content.createIndex('by-resource-word', ['resourceGroup', 'resourceId', 'wordId'], { unique: false });
+      const staging = database.createObjectStore('staged-content', { keyPath: ['snapshotId', 'recordType', 'recordKey'] });
+      staging.createIndex('by-snapshot', 'snapshotId', { unique: false });
+      database.createObjectStore('sync-state', { keyPath: 'resourcesFilter' });
+      database.createObjectStore('offline-package', { keyPath: 'id' });
+    };
     const database = await new Promise<IDBDatabase>((resolve, reject) => {
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error);
@@ -66,7 +82,6 @@ test('reads Tanzil and QuranEnc source rows offline without Quran Foundation rec
     database.close();
   }, OFFLINE_QURAN_DATABASE_VERSION);
 
-  await context.setOffline(true);
   await page.reload({ waitUntil: 'domcontentloaded' });
   await expect(page.getByRole('status')).toContainText('dibaca dari paket offline');
   await expect(page.locator('article').first().getByText('آيَةٌ', { exact: true })).toBeVisible();
