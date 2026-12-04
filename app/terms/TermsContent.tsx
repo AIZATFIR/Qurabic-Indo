@@ -30,7 +30,7 @@ export default function TermsContent() {
           title: 'Using and sharing content',
           body: [
             'You may use Qurabic’s reading and study features for personal learning. Content remains subject to the terms of its named source. Quran Foundation content is provided within the app experience; its raw data is not offered as a separate dataset, feed, or download. Do not copy or redistribute third-party content unless its source terms allow it.',
-            'When an offline text pack is available, it stores Quran text and the Kemenag RI and Saheeh International verse translations on your device. Recitation audio is downloaded separately. Word study, root entries, dictionary search, and tafsir require an internet connection. A first successful online visit is needed before the reader shell can open offline.',
+            'When an offline text pack is available, it stores Quran text and verse translations on your device. The QuranEnc fallback pack contains the Indonesian Ministry of Religious Affairs edition v1.0.1 and the English edition published by Noor International Center v1.1.2; the saved pack shows both publishers, source links, and versions. Quran Foundation Content Sync may supply a different edition. Recitation audio is downloaded separately. Word study, root entries, dictionary search, and tafsir require an internet connection. A first successful online visit is needed before the reader shell can open offline.',
           ],
         },
         {
@@ -68,7 +68,7 @@ export default function TermsContent() {
           title: 'Penggunaan dan pembagian konten',
           body: [
             'Anda dapat memakai fitur baca dan belajar Qurabic untuk pembelajaran pribadi. Setiap konten tetap mengikuti ketentuan sumber yang disebutkan. Konten Quran Foundation ditampilkan sebagai bagian dari pengalaman aplikasi; data mentahnya tidak disediakan sebagai dataset, feed, atau unduhan terpisah. Jangan menyalin atau membagikan ulang konten pihak ketiga kecuali ketentuan sumber mengizinkannya.',
-            'Jika paket teks offline tersedia, paket itu menyimpan teks Al-Qur’an serta terjemahan ayat Kemenag RI dan Saheeh International di perangkat. Audio tilawah diunduh secara terpisah. Bedah kata, entri akar, pencarian kamus, dan tafsir memerlukan internet. Pembaca perlu dibuka online dengan berhasil sebelum dapat dimuat tanpa koneksi.',
+            'Jika paket teks offline tersedia, paket itu menyimpan teks Al-Qur’an dan terjemahan ayat di perangkat. Paket cadangan QuranEnc berisi edisi Kementerian Agama RI v1.0.1 dan edisi English terbitan Noor International Center v1.1.2; nama penerbit, tautan sumber, dan versi tampil bersama paket. Quran Foundation Content Sync dapat menyediakan edisi berbeda. Audio tilawah diunduh terpisah. Bedah kata, entri akar, pencarian kamus, dan tafsir memerlukan internet. Pembaca perlu dibuka online dengan berhasil sebelum dapat dimuat tanpa koneksi.',
           ],
         },
         {

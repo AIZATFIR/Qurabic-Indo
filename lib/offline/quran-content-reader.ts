@@ -116,7 +116,7 @@ export async function getOfflineQuranSurah(
   });
 }
 
-/** Search the saved Kemenag or Saheeh snapshot; return null unless the full pack is intact. */
+/** Search the saved translation snapshot; return null unless the full pack is intact. */
 export async function searchOfflineQuranVerses(
   query: string,
   language: 'id' | 'en',

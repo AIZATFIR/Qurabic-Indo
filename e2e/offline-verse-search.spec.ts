@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { SURAH_LIST } from '../lib/data/surah-list';
 import { OFFLINE_QURAN_DATABASE_VERSION } from '../lib/offline/quran-content-store';
 
-test('English verse search falls back to the complete Saheeh pack saved offline', async ({ page }) => {
+test('English verse search falls back to the complete translation pack saved offline', async ({ page }) => {
   await page.addInitScript(() => {
     if (!localStorage.getItem('qurabic_language')) localStorage.setItem('qurabic_language', 'en');
   });
@@ -97,7 +97,7 @@ test('English verse search falls back to the complete Saheeh pack saved offline'
   expect(storedRows).toBe(translations.length + translationsId.length + core.length);
 
   await page.goto('/cari?q=mercy', { waitUntil: 'domcontentloaded' });
-  await expect(page.getByText('Offline results · Saheeh International translation saved on this device.'))
+  await expect(page.getByText('Offline results · English translation saved on this device.'))
     .toBeVisible({ timeout: 15_000 });
   await expect(page.getByText('Mercy is near.', { exact: true })).toBeVisible();
 
