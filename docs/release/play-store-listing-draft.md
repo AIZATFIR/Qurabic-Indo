@@ -6,7 +6,7 @@ This is the single current copy draft; [play-listing-draft.md](play-listing-draf
 
 ## Submission status: hold
 
-Reviewed 4 December 2026. The production reader was opened in Playwright at a phone viewport; Bookpaper now renders its central reading surface as `rgb(251, 244, 232)` with texture. Earlier production browser checks confirmed Al-Afasy audio decoding and a 226-choice reciter catalog, including a timed MP3Quran reciter whose next-ayah control advanced correctly. These are web checks, not Android-device verification. Quran Foundation's protected recitation/search routes have returned `EDGE_RATE_LIMIT_REQUIRED`; MP3Quran provides the additional reciter catalog. Keep this listing on hold until rights for distributed source material, Play Console declarations, and physical-device behavior are confirmed.
+Reviewed 4 December 2026. The production reader was opened in Playwright at a phone viewport; Bookpaper now renders its central reading surface as `rgb(251, 244, 232)` with texture. The same-origin MP3Quran endpoint returns 213 complete-surah recordings, alongside Qurabic's built-in reciters; this is a streaming catalogue, not audio bundled in the app. Playwright has verified the web selector and one timed recording, not Android playback. Quran Foundation's protected recitation/search routes have returned `EDGE_RATE_LIMIT_REQUIRED`. Keep this listing on hold until rights for distributed source material, Play Console declarations, and physical-device behavior are confirmed.
 
 The production site can currently save the complete offline text pack from hash-verified, first-party Tanzil and QuranEnc snapshots when the Content Sync gate is unavailable. Do not add this offline claim to the Play listing until the same flow has passed on a physical Android device. Do not claim recitation downloads until storage and playback have passed a physical Android test and the source rights are confirmed.
 
@@ -35,8 +35,8 @@ Explore a word in context:
 
 Listen and review:
 
-• Listen to human Al-Afasy recitation.
-• Continue to the next ayah or repeat a verse while listening.
+• Listen to human Al-Afasy recitation and browse full-surah recordings from MP3Quran while online.
+• Continue to the next ayah or repeat a verse when the selected recitation provides verse timing. Untimed recordings play as a complete surah.
 
 Some particle explanations are AI-assisted study notes. They are labeled as unreviewed and are not presented as dictionary quotations or religious rulings. Source availability varies by entry; a missing source is not replaced with an invented citation.
 
@@ -67,8 +67,8 @@ Telusuri kata dalam konteks:
 
 Dengarkan dan ulangi:
 
-• Dengarkan tilawah manusia Al-Afasy.
-• Lanjut otomatis ke ayat berikutnya atau ulangi ayat saat menyimak.
+• Dengarkan tilawah manusia Al-Afasy dan jelajahi rekaman surat penuh MP3Quran saat online.
+• Lanjut otomatis atau ulangi ayat jika rekaman yang dipilih memiliki penanda waktu ayat. Rekaman tanpa penanda diputar sebagai satu surat penuh.
 
 Sebagian penjelasan partikel merupakan catatan belajar berbantuan AI. Catatan itu diberi label belum ditelaah dan tidak disajikan sebagai kutipan kamus atau fatwa. Ketersediaan sumber berbeda pada tiap entri; sumber yang tidak tersedia tidak diganti dengan kutipan rekaan.
 
