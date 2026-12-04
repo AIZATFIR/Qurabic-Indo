@@ -2,7 +2,10 @@
 
 Riwayat audit lama di bawah mencatat tanggal dan commit masing-masing. Lihat bagian status production terkini sebelum mengambil keputusan rilis. Ini bukan pernyataan bahwa aplikasi sudah siap dipublikasikan.
 
-## Current work (4 December 2026, after PR #48)
+## Current work (4 December 2026, PR #52 open)
+
+- PR [#52](https://github.com/AIZATFIR/Qurabic-Indo/pull/52) is open at `229df18`. It corrects QuranEnc English attribution to Noor International Center and preserves QuranEnc footnotes from the downloaded snapshot through the offline reader. The snapshot integrity test covers all 6,236 verses per language; TypeScript passed. The UI Playwright check was not completed after two local fixture/setup failures, so this is not claimed as verified in the browser or Android app. Vercel's only reported status is `FAILURE: Deployment rate limited — retry in 24 hours` (started 4 December 2026, 01:31 UTC); do not interpret that as a build or application error.
+- The current Play Store AAB evidence and open release gates are recorded below. PR #52 has not deployed, and the release remains **not ready to publish** until the source-rights, Play Console, production-service, and Android-device gates are resolved.
 
 - PR [#38](https://github.com/AIZATFIR/Qurabic-Indo/pull/38) merged as `afb01c9`; production deployment succeeded. MAQAM-only root pages now show al-Quran.fr readings with the publisher's AI/editor disclosure and Arramooz definitions where Lane has no entry. Production HTML for `mq-646-628-648` includes the sourced root-reading section.
 - PR [#39](https://github.com/AIZATFIR/Qurabic-Indo/pull/39) merged as `4490ef1`; production deployment succeeded. Arramooz definitions paginate in 60-form pages, preserving source Arabic and exposing an explicit next-page action.
