@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { SURAH_LIST } from '@/lib/data/surah-list';
 import { parseQuranEncSnapshot } from './quranenc-snapshot';
 import { parseLicensedQuranManifest } from './licensed-quran-manifest';
+import { mapOfflineTranslationRows } from './quran-content-reader';
 
 const translations = SURAH_LIST.flatMap((surah) => Array.from({ length: surah.ayahsCount }, (_, index) => ({
   id: String(index + 1),
@@ -31,6 +32,10 @@ assert.equal(parsed.rows.length, 6_236);
 assert.equal(parsed.rows[0].data.verse_key, '1:1');
 assert.equal(parsed.rows[0].data.text, 'Meaning 1:1');
 assert.equal(parsed.rows[0].data.footnotes, 'Translator note.');
+assert.deepEqual(mapOfflineTranslationRows(parsed.rows).get('1:1'), {
+  text: 'Meaning 1:1',
+  footnotes: 'Translator note.',
+});
 assert.equal(parsed.rows.at(-1)?.data.verse_key, '114:6');
 
 assert.throws(() => parseQuranEncSnapshot({ ...snapshot, translations: translations.slice(1) }, 'indonesian_affairs', 1), /6,236/);

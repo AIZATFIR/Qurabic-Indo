@@ -41,7 +41,7 @@ test('reads Tanzil and QuranEnc source rows offline without Quran Foundation rec
         recordType: 'translation',
         recordKey: `translation:${verseKey}`,
         chapterId: 1,
-        data: { verse_key: verseKey, text: `Makna QuranEnc ayat ${ayah}`, footnotes: '' },
+        data: { verse_key: verseKey, text: `Makna QuranEnc ayat ${ayah}`, footnotes: ayah === 1 ? 'Catatan kaki QuranEnc ayat 1.' : '' },
         updatedAt: '2026-12-01T00:00:00.000Z',
       });
     }
@@ -71,6 +71,7 @@ test('reads Tanzil and QuranEnc source rows offline without Quran Foundation rec
   await expect(page.getByRole('status')).toContainText('dibaca dari paket offline');
   await expect(page.locator('article').first().getByText('آيَةٌ', { exact: true })).toBeVisible();
   await expect(page.locator('article').first()).toContainText('Makna QuranEnc ayat 1');
+  await expect(page.locator('article').first()).toContainText('Catatan kaki QuranEnc ayat 1.');
 });
 
 test('saves complete Tanzil and QuranEnc packs and reads them after network loss', async ({ page, context }) => {
