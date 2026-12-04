@@ -256,7 +256,7 @@ export default function OfflineQuranPackActions() {
         <p className="mt-1 text-sm leading-relaxed text-ink-secondary">
           {offlineWordStudySaved
             ? t('Paket mencakup semua 114 surah, terjemahan, dan arti kata per kata Indonesia serta English. Audio tilawah diunduh terpisah.', 'This pack includes all 114 surahs, translations, and Indonesian and English word-by-word meanings. Recitation audio is downloaded separately.')
-            : t('Simpan teks Al-Qur’an dan terjemahan Indonesia Kemenag RI serta Saheeh International. Paket mencakup semua 114 surah; arti kata per kata ikut tersedia bila sinkronisasi resmi berhasil.', 'Save Quran text and the Kemenag RI Indonesian and Saheeh International translations. The pack includes all 114 surahs; word-by-word meanings are included when official sync succeeds.')}
+            : t('Simpan teks Al-Qur’an dan terjemahan Indonesia Kemenag RI serta English dari Noor International Center melalui QuranEnc. Paket mencakup semua 114 surah; arti kata per kata ikut tersedia bila sinkronisasi resmi berhasil.', 'Save Quran text and the Kemenag RI Indonesian translation plus the English translation published by Noor International Center through QuranEnc. The pack includes all 114 surahs; word-by-word meanings are included when official sync succeeds.')}
         </p>
         <p className="mt-1 text-xs text-ink-mute">
           {t('Sumber: ', 'Sources: ')}
@@ -264,9 +264,9 @@ export default function OfflineQuranPackActions() {
             <>
               <a href={offlinePackage.sources?.arabic?.url || 'https://tanzil.net/docs/Text_License'} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink-primary">Tanzil {offlinePackage.sources?.arabic?.version || '1.1'}</a>
               {' · '}
-              <a href={offlinePackage.sources?.indonesian?.url || 'https://quranenc.com/id/browse/indonesian_affairs'} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink-primary">Kemenag RI {offlinePackage.sources?.indonesian?.version || ''}</a>
+              <a href={offlinePackage.sources?.indonesian?.url || 'https://quranenc.com/id/browse/indonesian_affairs'} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink-primary">Kemenag RI · QuranEnc {offlinePackage.sources?.indonesian?.version || ''}</a>
               {' · '}
-              <a href={offlinePackage.sources?.english?.url || 'https://quranenc.com/en/browse/english_saheeh'} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink-primary">Saheeh International {offlinePackage.sources?.english?.version || ''}</a>
+              <a href={offlinePackage.sources?.english?.url || 'https://quranenc.com/en/browse/english_saheeh'} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink-primary">{offlinePackage.sources?.english?.name || 'Noor International Center'} · QuranEnc {offlinePackage.sources?.english?.version || ''}</a>
             </>
           ) : (
             <>

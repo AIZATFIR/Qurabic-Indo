@@ -2,7 +2,7 @@
 
 Draft for localized English (United States) and Indonesian listings. Google Play currently allows 30 characters for the title, 80 for the short description, and 4,000 for the full description. Keep separate screenshots for each language when the images contain text. See Google's [listing setup](https://support.google.com/googleplay/android-developer/answer/9859152) and [localization guidance](https://support.google.com/googleplay/android-developer/answer/9844778).
 
-This is the single current copy draft; [play-listing-draft.md](play-listing-draft.md) is archived for comparison. Local grapheme counts are English title 24/30, short description 74/80, full description 1,091/4,000; Indonesian title 26/30, short description 73/80, full description 1,167/4,000. Recheck the Play Console counters before submission.
+This is the single current copy draft; [play-listing-draft.md](play-listing-draft.md) is archived for comparison. Local grapheme counts are English title 24/30, short description 74/80, full description 1,231/4,000; Indonesian title 26/30, short description 73/80, full description 1,298/4,000. Recheck the Play Console counters before submission.
 
 ## Submission status: hold
 

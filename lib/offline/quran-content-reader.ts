@@ -17,6 +17,16 @@ function cleanTranslation(value: string): string {
   return value.replace(/<sup\b[^>]*>[\s\S]*?<\/sup>/gi, '').trim();
 }
 
+export function mapOfflineTranslationRows(rows: readonly { data: Record<string, unknown> }[]) {
+  const translations = new Map<string, { text: string; footnotes: string }>();
+  for (const row of rows) {
+    const verseKey = stringField(row.data, 'verse_key');
+    const text = cleanTranslation(stringField(row.data, 'text'));
+    if (verseKey && text) translations.set(verseKey, { text, footnotes: stringField(row.data, 'footnotes') });
+  }
+  return translations;
+}
+
 /** Read one saved verse translation without loading its chapter words. */
 export async function getOfflineQuranVerseTranslation(
   surahNumber: number,
@@ -60,12 +70,7 @@ export async function getOfflineQuranSurah(
     ? await getContentRowsForWordRange(wordTranslationId, Math.min(...words.map((row) => numberField(row.data, 'id'))), Math.max(...words.map((row) => numberField(row.data, 'id'))))
     : [];
 
-  const translations = new Map<string, string>();
-  for (const row of translationRows) {
-    const verseKey = stringField(row.data, 'verse_key');
-    const text = cleanTranslation(stringField(row.data, 'text'));
-    if (verseKey && text) translations.set(verseKey, text);
-  }
+  const translations = mapOfflineTranslationRows(translationRows);
 
   const wordsByVerse = new Map<string, WBWWord[]>();
   for (const row of words) {
@@ -110,13 +115,14 @@ export async function getOfflineQuranSurah(
       ayahNumber: numberField(row.data, 'verse_number'),
       verseKey,
       textArabic: stringField(row.data, 'text_uthmani'),
-      textIndo: translation,
+      textIndo: translation.text,
+      translationFootnotes: translation.footnotes || undefined,
       words: verseWords,
     };
   });
 }
 
-/** Search the saved Kemenag or Saheeh snapshot; return null unless the full pack is intact. */
+/** Search the saved translation snapshot; return null unless the full pack is intact. */
 export async function searchOfflineQuranVerses(
   query: string,
   language: 'id' | 'en',

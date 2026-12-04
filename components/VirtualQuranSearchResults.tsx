@@ -415,7 +415,7 @@ export default function VirtualQuranSearchResults({
       </div>
       {query && <p className="text-base leading-relaxed text-ink-secondary">{language === 'en'
         ? ayahSearchSource === 'offline'
-          ? 'Offline results · Saheeh International translation saved on this device.'
+          ? 'Offline results · English translation saved on this device.'
           : ayahSearchSource === 'quran-com'
             ? 'English verse results · Saheeh International · Quran.com API v4.'
             : 'Verse search matches Arabic and Saheeh International (Quran Foundation Search API).'

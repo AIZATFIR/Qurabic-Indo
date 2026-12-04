@@ -37,6 +37,7 @@ export interface FullAyahWBW {
   verseKey: string;
   textArabic: string;
   textIndo: string;
+  translationFootnotes?: string;
   words: WBWWord[];
 }
 
