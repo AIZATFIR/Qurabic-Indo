@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { AVAILABLE_QARIS, DEFAULT_TRANSLATION_VOICE_MODE, TRANSLATION_VOICE_OPTIONS, AUDIO_STARTUP_TIMEOUT_MS, getAudioCandidateUrls, getAyahAudioUrl, getTranslationAudioCandidateUrls, getNextAudioTrack, getFirstAudioTrack, isHumanTranslationAvailable, isTranslationAudioAvailable, mergeRecitationCatalog, parseMp3QuranReciterCatalog, shouldRepeatVerse, shouldUseOfficialQuranFoundationAudio } from './audio';
+import { AVAILABLE_QARIS, DEFAULT_TRANSLATION_VOICE_MODE, TRANSLATION_VOICE_OPTIONS, AUDIO_STARTUP_TIMEOUT_MS, getAudioCandidateUrls, getAyahAudioUrl, getTranslationAudioCandidateUrls, getNextAudioTrack, getFirstAudioTrack, isHumanTranslationAvailable, isTranslationAudioAvailable, mergeRecitationCatalog, parseMp3QuranReciterCatalog, shouldRepeatVerse, shouldUseOfficialQuranFoundationAudio, supportsVerseNavigation } from './audio';
+
+test('surah recordings only expose verse controls when their timings are available', () => {
+  assert.equal(supportsVerseNavigation(AVAILABLE_QARIS.find(qari => qari.id === 'al_luhaidan'), false), false);
+  assert.equal(supportsVerseNavigation({ isSurahLevel: true, mp3QuranTimingReadId: 301 }, false), false);
+  assert.equal(supportsVerseNavigation({ isSurahLevel: true, mp3QuranTimingReadId: 301 }, true), true);
+  assert.equal(supportsVerseNavigation(AVAILABLE_QARIS.find(qari => qari.id === 'alafasy'), false), true);
+});
 
 test('the native reciter catalogue keeps web reciters and adds official recordings without duplicating Al-Afasy', () => {
   const catalog = mergeRecitationCatalog([

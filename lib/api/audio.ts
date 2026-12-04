@@ -59,6 +59,10 @@ export interface QariMeta {
   qfRecitationId?: number;
 }
 
+export function supportsVerseNavigation(qari: Pick<QariMeta, 'isSurahLevel' | 'mp3QuranTimingReadId'> | undefined, timingsAvailable: boolean): boolean {
+  return !qari?.isSurahLevel || Boolean(qari.mp3QuranTimingReadId && timingsAvailable);
+}
+
 /** Convert the public MP3Quran catalogue into complete-Quran surah recordings. */
 export function parseMp3QuranTimingReadIds(payload: unknown): Set<number> {
   if (!Array.isArray(payload)) return new Set();

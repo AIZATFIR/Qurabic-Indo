@@ -244,6 +244,7 @@ test('verse audio can be saved to persistent app storage', async ({ page }) => {
   await waitForReader(page);
   await page.getByRole('button', { name: 'Putar Tilawah Ayat 1', exact: true }).click();
   const player = page.getByLabel('Pemutar audio Al-Qur’an');
+  await player.getByRole('button', { name: 'Tampilkan pemutar audio' }).click();
   await player.getByRole('button', { name: 'Pengaturan audio' }).click();
   await player.getByRole('checkbox').uncheck();
   await player.getByRole('button', { name: 'Simpan ayat 1 offline' }).click();
@@ -274,6 +275,7 @@ test('short surahs can be saved one verse at a time before playback', async ({ p
   await waitForReader(page);
   await page.getByRole('button', { name: 'Putar Tilawah Ayat 1', exact: true }).click();
   const player = page.getByLabel('Pemutar audio Al-Qur’an');
+  await player.getByRole('button', { name: 'Tampilkan pemutar audio' }).click();
   await player.getByRole('button', { name: 'Pengaturan audio' }).click();
   await player.getByRole('button', { name: 'Simpan seluruh surah · 4 ayat' }).click();
   await expect(player.locator('p[role="status"]').filter({ hasText: 'tersimpan' })).toBeVisible();
@@ -307,6 +309,7 @@ test('the reciter picker keeps web reciters available if the official catalog is
   await waitForReader(page);
   await page.getByRole('button', { name: 'Putar Tilawah Ayat 1', exact: true }).click();
   const player = page.getByLabel('Pemutar audio Al-Qur’an');
+  await player.getByRole('button', { name: 'Tampilkan pemutar audio' }).click();
   await player.getByRole('button', { name: 'Pengaturan audio' }).click();
   const reciterPicker = player.getByRole('combobox', { name: 'Qari' });
   await expect(reciterPicker.locator('option[value="al_luhaidan"]')).toContainText('Al-Luhaidan');
@@ -336,6 +339,7 @@ test('MP3Quran supplies full-surah reciters when the Quran Foundation catalog is
   await waitForReader(page);
   await page.getByRole('button', { name: 'Putar Tilawah Ayat 1', exact: true }).click();
   const player = page.getByLabel('Pemutar audio Al-Qur’an');
+  await player.getByRole('button', { name: 'Tampilkan pemutar audio' }).click();
   await player.getByRole('button', { name: 'Pengaturan audio' }).click();
   const reciterPicker = player.getByRole('combobox', { name: 'Qari' });
   await expect(reciterPicker.locator('option[value="mp3quran-231-301"]')).toContainText('Hazza Al-Balushi');
