@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cacheAudioForOffline, getCachedAudioUrl, getNextAudioPreloadUrl, getNextAudioPreloadUrls, getStoredAudioUrl, isOfflineAudioUrlAllowed, preloadNextAudioTrack, preloadTranslationAudio } from './audio-preloader';
+import { cacheAudioForOffline, getCachedAudioUrl, getNextAudioPreloadUrl, getNextAudioPreloadUrls, getStoredAudioUrl, isOfflineAudioUrlAllowed, isStoredOfflineAudioUrlAllowed, preloadNextAudioTrack, preloadTranslationAudio } from './audio-preloader';
 
 const base = {
   surahNumber: 1,
@@ -14,11 +14,14 @@ const base = {
 };
 const qfAudioUrl = 'https://verses.quran.com/Alafasy/mp3/001001.mp3';
 
-test('MP3Quran recordings are allowed for native offline storage, but arbitrary hosts are not', () => {
-  assert.equal(isOfflineAudioUrlAllowed('https://server8.mp3quran.net/lhdan/018.mp3', true), true);
-  assert.equal(isOfflineAudioUrlAllowed('https://verses.quran.com/Alafasy/mp3/018001.mp3', true), true);
-  assert.equal(isOfflineAudioUrlAllowed('https://server8.mp3quran.net.attacker.test/lhdan/018.mp3', true), false);
-  assert.equal(isOfflineAudioUrlAllowed('https://server8.mp3quran.net/lhdan/018.mp3', false), false);
+test('new offline downloads require Quran Foundation while prior native MP3Quran saves remain manageable', () => {
+  const mp3QuranUrl = 'https://server8.mp3quran.net/lhdan/018.mp3';
+  const qfUrl = 'https://verses.quran.com/Alafasy/mp3/018001.mp3';
+  assert.equal(isOfflineAudioUrlAllowed(mp3QuranUrl), false);
+  assert.equal(isOfflineAudioUrlAllowed(qfUrl), true);
+  assert.equal(isStoredOfflineAudioUrlAllowed(mp3QuranUrl, true), true);
+  assert.equal(isStoredOfflineAudioUrlAllowed('https://server8.mp3quran.net.attacker.test/lhdan/018.mp3', true), false);
+  assert.equal(isStoredOfflineAudioUrlAllowed(mp3QuranUrl, false), false);
 });
 
 test('preloader fetches only the immediate next track in handsfree sequence', () => {
