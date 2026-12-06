@@ -6,9 +6,9 @@
 | --- | --- | --- |
 | Online detail loading | A Quran word is opened while online | Keep the verse gloss and root visible; load the full word study as before |
 | Online detail available | `/api/word-detail` succeeds | Show the full word study; do not show the offline fallback |
-| Offline, source match cached | Device reports offline and the root has an al-Quran.fr reading in the service-worker cache | Skip the API wait and show the cited English root reading, Arabic source examples, and AI/human editorial disclosure |
+| Offline, source match cached | Device reports offline and the root has an al-Quran.fr, Lane, or QAC reading in the service-worker cache | Skip the API wait and show the source-specific cited reading; keep the al-Quran.fr AI/human disclosure and QAC scope note beside their text |
 | Online detail failed, source match cached | Word-detail request fails but the offline source index is available | Keep the verse gloss and root visible, show the cited root reading, and retain the retry action |
-| No source match or cache unavailable | The root is absent from the published reading index, or the service-worker cache is missing | Show the existing unavailable analysis state; do not infer a definition |
+| No source match or cache unavailable | The root has no record in the published offline index, or the service-worker cache is missing | Show the existing unavailable analysis state; do not infer a definition |
 | Word changed or modal closed | A new word opens or the modal closes | Clear the previous word's offline reading before loading the next entry |
 
 ## Ayah search result pages

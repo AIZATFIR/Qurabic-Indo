@@ -7,10 +7,10 @@ import WordStudy from './WordStudy';
 import { useLanguage } from '@/lib/context/LanguageContext';
 import { useTheme } from '@/lib/context/ThemeContext';
 import { WordStudyViewModel } from '@/lib/lexicon/types';
-import type { AlQuranReading } from '@/lib/lexicon/al-quran-root-readings';
-import { getOfflineAlQuranRootReading } from '@/lib/offline/al-quran-root-readings';
+import type { OfflineRootReading } from '@/lib/lexicon/offline-root-readings';
+import { getOfflineRootReading } from '@/lib/offline/al-quran-root-readings';
 import { AlQuranReadingText } from '@/components/AlQuranReadingText';
-import { SOURCES_REGISTRY } from '@/lib/data/sources';
+import { LaneSourceText } from '@/components/LaneSourceText';
 import { useModalBackHandler } from '@/lib/hooks/useModalBackHandler';
 import { getWordDetailUrl, loadWordDetail } from '@/lib/api/word-detail-client';
 
@@ -56,7 +56,7 @@ export default function WordEtymologyModal({
   const { layoutMode } = useTheme();
   const classic = layoutMode === 'classic';
   const [loadError, setLoadError] = useState(false);
-  const [offlineRootReading, setOfflineRootReading] = useState<AlQuranReading | null>(null);
+  const [offlineRootReading, setOfflineRootReading] = useState<OfflineRootReading | null>(null);
   const [asyncStudy, setAsyncStudy] = useState<WordStudyViewModel | null>(null);
   const [retryCount, setRetryCount] = useState(0);
 
@@ -88,7 +88,7 @@ export default function WordEtymologyModal({
     });
     const loadOfflineRootFallback = () => {
       if (entryMode !== 'quran' || !matchedRootSlug) return;
-      void getOfflineAlQuranRootReading(matchedRootSlug)
+      void getOfflineRootReading(matchedRootSlug)
         .then((reading) => { if (isMounted) setOfflineRootReading(reading); })
         .catch(() => undefined);
     };
@@ -224,18 +224,45 @@ export default function WordEtymologyModal({
 
           {offlineRootReading && <section className="mt-5 space-y-3 border-s-2 border-primary/40 ps-4 sm:ps-5" aria-labelledby="offline-root-reading-title">
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <h2 id="offline-root-reading-title" className="text-lg font-semibold text-ink-primary">{t('Pembacaan akar dalam Al-Qur’an', 'A Quran-based root reading')}</h2>
-              <a href={SOURCES_REGISTRY.quranRootReading.url} target="_blank" rel="noopener noreferrer" className="min-h-11 inline-flex items-center text-sm font-medium text-primary underline underline-offset-4">al-Quran.fr</a>
+              <h2 id="offline-root-reading-title" className="text-lg font-semibold text-ink-primary">{offlineRootReading.source === 'al-quran.fr'
+                ? t('Pembacaan akar dalam Al-Qur’an', 'A Quran-based root reading')
+                : offlineRootReading.source === 'Lane'
+                  ? t('Entri kamus Lane', 'Lane dictionary entry')
+                  : t('Glos bentuk dalam Quranic Arabic Corpus', 'Quranic Arabic Corpus word-form gloss')}</h2>
+              <a href={offlineRootReading.sourceUrl} target="_blank" rel="noopener noreferrer" className="min-h-11 inline-flex items-center text-sm font-medium text-primary underline underline-offset-4">{offlineRootReading.source === 'QAC' ? 'Quranic Arabic Corpus' : offlineRootReading.source}</a>
             </div>
-            <AlQuranReadingText text={offlineRootReading.definition_en.split(/\n\s*\*\*Uses\*\*/)[0]} />
-            <p className="text-sm leading-relaxed text-ink-secondary">{t('Teks sumber berbahasa Inggris. Penerbit menyatakan AI membantu draf dan kritik; penulis manusia meninjau serta menetapkan tiap entri. Ini pembacaan pemakaian Al-Qur’an, bukan kamus klasik atau kesepakatan ilmiah.', 'Original English. The publisher says AI assisted drafting and critique; the human author reviews and decides each entry. This is a Quran-based reading, not a classical dictionary or scholarly consensus.')}</p>
-            <details>
-              <summary className="min-h-11 cursor-pointer py-2 text-base font-medium text-primary">{t('Lihat contoh dan teks Arab', 'Read examples and Arabic source')}</summary>
-              <div className="space-y-4 py-2">
-                <AlQuranReadingText text={offlineRootReading.definition_en.split(/\n\s*\*\*Uses\*\*/)[1] ? `**Uses**${offlineRootReading.definition_en.split(/\n\s*\*\*Uses\*\*/)[1]}` : offlineRootReading.definition_en} />
-                <AlQuranReadingText text={offlineRootReading.definition_ar} language="ar" />
-              </div>
-            </details>
+            {offlineRootReading.source === 'al-quran.fr' && offlineRootReading.alQuranReading && <>
+              <AlQuranReadingText text={offlineRootReading.alQuranReading.definition_en.split(/\n\s*\*\*Uses\*\*/)[0]} />
+              <p className="text-sm leading-relaxed text-ink-secondary">{t('Teks sumber berbahasa Inggris. Penerbit menyatakan AI membantu draf dan kritik; penulis manusia meninjau serta menetapkan tiap entri. Ini pembacaan pemakaian Al-Qur’an, bukan kamus klasik atau kesepakatan ilmiah.', 'Original English. The publisher says AI assisted drafting and critique; the human author reviews and decides each entry. This is a Quran-based reading, not a classical dictionary or scholarly consensus.')}</p>
+              <details>
+                <summary className="min-h-11 cursor-pointer py-2 text-base font-medium text-primary">{t('Lihat contoh dan teks Arab', 'Read examples and Arabic source')}</summary>
+                <div className="space-y-4 py-2">
+                  <AlQuranReadingText text={offlineRootReading.alQuranReading.definition_en.split(/\n\s*\*\*Uses\*\*/)[1] ? `**Uses**${offlineRootReading.alQuranReading.definition_en.split(/\n\s*\*\*Uses\*\*/)[1]}` : offlineRootReading.alQuranReading.definition_en} />
+                  <AlQuranReadingText text={offlineRootReading.alQuranReading.definition_ar} language="ar" />
+                </div>
+              </details>
+            </>}
+            {offlineRootReading.source === 'Lane' && <>
+              <LaneSourceText text={offlineRootReading.textEnglish} className="text-base leading-relaxed text-ink-primary" />
+              {offlineRootReading.citation && <cite className="block text-sm not-italic text-ink-secondary">{offlineRootReading.citation}</cite>}
+              <p className="text-sm leading-relaxed text-ink-secondary">{t('Kutipan Lane berbahasa Inggris. Pemetaan akar dapat keliru; tidak semua sense selalu berlaku untuk bentuk Qur’an ini.', 'Lane excerpts are in English. Root indexing can be imperfect; not every sense necessarily applies to this Quranic form.')}</p>
+              {offlineRootReading.laneEntries && <details>
+                <summary className="min-h-11 cursor-pointer py-2 text-base font-medium text-primary">{t(`Tampilkan ${offlineRootReading.laneEntries.length} entri Lane`, `Show ${offlineRootReading.laneEntries.length} Lane entries`)}</summary>
+                <div className="space-y-4 py-2">
+                  {offlineRootReading.laneEntries.map((entry, entryIndex) => <div key={`${entry.headwordArabic}-${entryIndex}`} className="space-y-2 border-t border-hairline pt-3">
+                    <p lang="ar" dir="rtl" className="font-arabic text-lg text-ink-primary">{entry.headwordArabic}</p>
+                    {entry.senses.map((sense, senseIndex) => <div key={`${sense.citation}-${senseIndex}`}>
+                      <LaneSourceText text={sense.text} className="text-base leading-relaxed text-ink-primary" />
+                      <cite className="block text-sm not-italic text-ink-secondary">{sense.citation}</cite>
+                    </div>)}
+                  </div>)}
+                </div>
+              </details>}
+            </>}
+            {offlineRootReading.source === 'QAC' && <>
+              <AlQuranReadingText text={t(offlineRootReading.textIndonesian || offlineRootReading.textEnglish, offlineRootReading.textEnglish)} />
+              <p className="text-sm leading-relaxed text-ink-secondary">{t(offlineRootReading.noteIndonesian || '', offlineRootReading.noteEnglish || '')}</p>
+            </>}
           </section>}
 
           <div className="py-5 text-center" role={loadError ? 'alert' : 'status'} aria-live="polite">

@@ -2,6 +2,11 @@
 
 Riwayat audit lama di bawah mencatat tanggal dan commit masing-masing. Lihat bagian status production terkini sebelum mengambil keputusan rilis. Ini bukan pernyataan bahwa aplikasi sudah siap dipublikasikan.
 
+## Offline sourced root fallback (7 December 2026)
+
+- The service-worker index now has one cited source record for all 1,642 QAC roots: 1,540 al-Quran.fr root readings, 99 Lane entries, and 3 Quranic Arabic Corpus form-gloss summaries. Lane keeps volume/page citations; QAC links to each corpus root and limits its meaning to the Quranic form glosses; al-Quran.fr retains its AI-assisted drafting and human-review disclosure.
+- Verification: root coverage and API tests passed (3/3), the root-source quality audit passed for all 1,642 roots, the production build generated all 24 static pages, and the two offline word-study browser paths passed. Production Android/WebView behavior still needs a physical-device check.
+
 ## Audio disclosures (7 December 2026)
 
 - Updated the About page, Terms, Privacy Policy, and Play Data safety draft to match the Android MP3Quran full-surah download path and distinguish it from web streaming. The privacy copy also differentiates Android app-private storage from browser CacheStorage for Al-Afasy verse audio.
