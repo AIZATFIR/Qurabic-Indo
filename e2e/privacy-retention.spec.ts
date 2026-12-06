@@ -20,16 +20,16 @@ test('privacy policy explains plan-dependent Vercel log retention in Indonesian 
 test('privacy policy identifies recitation hosts in Indonesian and English', async ({ page }) => {
   await page.goto('/privacy', { waitUntil: 'networkidle' });
 
-  await expect(page.getByText(/Di Android maupun web, qari yang dipilih dapat diputar dari Quran Foundation, EveryAyah, atau MP3Quran/)).toBeVisible();
-  await expect(page.getByRole('link', { name: 'EveryAyah · audio tilawah' }))
-    .toHaveAttribute('href', 'https://everyayah.com/');
+  await expect(page.getByText(/Di Android dan web, tilawah Al-Afasy bawaan diputar dari Quran Foundation\/host audio Quran.com; qari Arab bawaan lainnya dan katalog surat penuh memakai MP3Quran/)).toBeVisible();
+  await expect(page.getByRole('link', { name: 'EveryAyah · audio terjemahan English (nonaktif)' }))
+    .toHaveAttribute('href', 'https://everyayah.com/recitations_ayat.html');
   await expect(page.getByRole('link', { name: 'MP3Quran · audio dan hak cipta' }))
     .toHaveAttribute('href', 'https://www.mp3quran.net/eng/privacy');
 
   await page.getByRole('combobox', { name: 'Bahasa' }).selectOption('en');
-  await expect(page.getByText(/On both Android and web, selected recitations may stream from Quran Foundation, EveryAyah, or MP3Quran/)).toBeVisible();
-  await expect(page.getByRole('link', { name: 'EveryAyah · recitation audio' }))
-    .toHaveAttribute('href', 'https://everyayah.com/');
+  await expect(page.getByText(/On both Android and web, built-in Al-Afasy recitation streams from Quran Foundation\/Quran.com audio hosts; the other built-in Arabic reciters and the live full-surah catalog stream from MP3Quran/)).toBeVisible();
+  await expect(page.getByRole('link', { name: 'EveryAyah · English translation audio (disabled)' }))
+    .toHaveAttribute('href', 'https://everyayah.com/recitations_ayat.html');
   await expect(page.getByRole('link', { name: 'MP3Quran · audio and copyright' }))
     .toHaveAttribute('href', 'https://www.mp3quran.net/eng/privacy');
 });

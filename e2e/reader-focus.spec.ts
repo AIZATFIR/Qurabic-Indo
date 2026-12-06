@@ -325,7 +325,7 @@ test('MP3Quran supplies full-surah reciters when the Quran Foundation catalog is
     json: { reciters: [{
       id: 'mp3quran-231-301', name: 'Hazza Al-Balushi', nameEnglish: 'Hazza Al-Balushi', arabicName: '',
       descriptionId: 'Rekaman satu surat · lompat ayat · Hafs - Murattal · MP3Quran', descriptionEn: 'Full-surah recording · verse navigation · Hafs - Murattal · MP3Quran',
-      everyAyahFolder: '', surahAudioBaseUrl: 'https://server15.mp3quran.net/hazza', isSurahLevel: true, mp3QuranTimingReadId: 301,
+      everyAyahFolder: '', surahAudioBaseUrl: 'https://server15.mp3quran.net/hazza', isSurahLevel: true, mp3QuranEditionId: 301, mp3QuranTimingReadId: 301,
     }] },
     });
   });

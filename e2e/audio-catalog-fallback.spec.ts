@@ -83,7 +83,7 @@ test('a saved full-surah MP3Quran reciter is restored in the reader', async ({ p
     json: { reciters: [{
       id: 'mp3quran-231-301', name: 'Hazza Al-Balushi', nameEnglish: 'Hazza Al-Balushi', arabicName: '',
       descriptionId: 'Rekaman satu surat · Hafs - Murattal · MP3Quran', descriptionEn: 'Full-surah recording · Hafs - Murattal · MP3Quran',
-      everyAyahFolder: '', surahAudioBaseUrl: 'https://server15.mp3quran.net/hazza', isSurahLevel: true,
+      everyAyahFolder: '', surahAudioBaseUrl: 'https://server15.mp3quran.net/hazza', isSurahLevel: true, mp3QuranEditionId: 301,
     }] },
   }));
 
