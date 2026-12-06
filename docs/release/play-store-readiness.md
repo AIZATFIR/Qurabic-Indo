@@ -2,6 +2,11 @@
 
 Riwayat audit lama di bawah mencatat tanggal dan commit masing-masing. Lihat bagian status production terkini sebelum mengambil keputusan rilis. Ini bukan pernyataan bahwa aplikasi sudah siap dipublikasikan.
 
+## Update reader audio offline (7 December 2026)
+
+- Fixed the native download path for MP3Quran full-surah recordings. The player already routed those recordings through native file storage and supported deletion, but the UI disabled the save action and the offline URL guard rejected new MP3Quran downloads. The guard now allows only validated MP3Quran HTTPS hosts on native platforms; browser downloads remain disabled. MP3Quran recordings without verse timings remain full-surah-only.
+- Targeted audio-preloader suite: 5/5 passed; TypeScript passed. A physical Android download/playback check remains open because no device is connected. This code change does not clear the outstanding Play Console, data-rights, or production-service gates below.
+
 ## Latest verification (7 December 2026, after `3f01247`)
 
 - `8439814` fixes English gloss lookup for normalized particle spellings. All 41 displayed particle-dictionary forms return an English gloss; the eight previously empty forms have regression coverage. New fallback glosses remain labeled AI-assisted and unreviewed. Production `/api/word-detail?word=إِلَىٰ` returns `to / toward / until` with that disclosure.

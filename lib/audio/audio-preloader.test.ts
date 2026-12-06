@@ -14,10 +14,12 @@ const base = {
 };
 const qfAudioUrl = 'https://verses.quran.com/Alafasy/mp3/001001.mp3';
 
-test('new offline downloads require Quran Foundation while prior native MP3Quran saves remain manageable', () => {
+test('MP3Quran offline downloads are native-only while saved native files remain manageable', () => {
   const mp3QuranUrl = 'https://server8.mp3quran.net/lhdan/018.mp3';
   const qfUrl = 'https://verses.quran.com/Alafasy/mp3/018001.mp3';
   assert.equal(isOfflineAudioUrlAllowed(mp3QuranUrl), false);
+  assert.equal(isOfflineAudioUrlAllowed(mp3QuranUrl, true), true);
+  assert.equal(isOfflineAudioUrlAllowed('https://server8.mp3quran.net.attacker.test/lhdan/018.mp3', true), false);
   assert.equal(isOfflineAudioUrlAllowed(qfUrl), true);
   assert.equal(isStoredOfflineAudioUrlAllowed(mp3QuranUrl, true), true);
   assert.equal(isStoredOfflineAudioUrlAllowed('https://server8.mp3quran.net.attacker.test/lhdan/018.mp3', true), false);

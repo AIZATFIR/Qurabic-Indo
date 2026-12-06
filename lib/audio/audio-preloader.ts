@@ -24,11 +24,12 @@ const inFlightControllers = new Map<string, AbortController>();
 const pendingOfflineSaves = new Map<string, Promise<void>>();
 const MAX_BLOB_CACHE = 80;
 
-export function isOfflineAudioUrlAllowed(url: string): boolean {
-  return isQuranFoundationAudioUrl(url);
+export function isOfflineAudioUrlAllowed(url: string, nativePlatform = isNativeAudioStorageAvailable()): boolean {
+  return isQuranFoundationAudioUrl(url)
+    || (nativePlatform && isMp3QuranAudioUrl(url));
 }
 
-/** Keep previously saved native MP3Quran files playable and removable without allowing new downloads. */
+/** Allow saved native MP3Quran files to remain playable and removable. */
 export function isStoredOfflineAudioUrlAllowed(url: string, nativePlatform = isNativeAudioStorageAvailable()): boolean {
   return isQuranFoundationAudioUrl(url) || (nativePlatform && isMp3QuranAudioUrl(url));
 }

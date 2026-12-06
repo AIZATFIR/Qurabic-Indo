@@ -40,7 +40,7 @@ export default function QuranAudioPlayer({ audio, surahNameIndo, surahNameArabic
   const isAlAfasyOfflineSource = (currentQariMeta.quranComSlug === 'Alafasy' || currentQariMeta.qfRecitationId === 7) && !currentQariMeta.isSurahLevel;
   const isNativeMp3QuranSurah = isNativeAudioStorageAvailable() && currentQariMeta.isSurahLevel === true
     && Boolean(currentQariMeta.surahAudioBaseUrl) && isMp3QuranAudioUrl(currentRecitationUrl);
-  const offlineDownloadSupported = isAlAfasyOfflineSource;
+  const offlineDownloadSupported = isAlAfasyOfflineSource || isNativeMp3QuranSurah;
   const offlineManagementSupported = offlineDownloadSupported || isNativeMp3QuranSurah;
   useEffect(() => {
     if (focusMode && playerMode === 'expanded') setPlayerMode('compact');
@@ -306,7 +306,8 @@ export default function QuranAudioPlayer({ audio, surahNameIndo, surahNameArabic
           {currentQariMeta.profileUrl && <a href={currentQariMeta.profileUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center text-sm text-primary underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">{t('Kanal resmi qari', 'Official reciter channel')}</a>}
           {currentQariMeta.isSurahLevel && !supportsAyahNavigation && <p className="text-sm leading-relaxed text-ink-secondary">{t('Rekaman surat penuh tersedia; penanda ayat belum tersedia.', 'Full-surah recording available; verse timing is not available.')}</p>}
           <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={audio.autoNext} disabled={!supportsAyahNavigation} onChange={event => audio.setAutoNext(event.target.checked)} className="h-4 w-4 accent-primary" />{t('Lanjut otomatis ke ayat berikutnya', 'Continue to the next verse automatically')}</label>
-          {offlineDownloadSupported && <p className="text-sm text-ink-secondary">{t('Tilawah Al-Afasy dapat disimpan setelah audio Quran Foundation tersinkron.', 'Al-Afasy recitation can be saved after Quran Foundation audio is synced.')}</p>}
+          {isAlAfasyOfflineSource && <p className="text-sm text-ink-secondary">{t('Tilawah Al-Afasy dapat disimpan setelah audio Quran Foundation tersinkron.', 'Al-Afasy recitation can be saved after Quran Foundation audio is synced.')}</p>}
+          {isNativeMp3QuranSurah && <p className="text-sm text-ink-secondary">{t('Rekaman surat penuh qari ini dapat disimpan di penyimpanan aplikasi.', 'This reciter’s full-surah recording can be saved in app storage.')}</p>}
           {!offlineDownloadSupported && <p className="text-sm leading-relaxed text-ink-secondary">{t('Qari ini tetap bisa diputar online. Unduhan offline saat ini tersedia untuk tilawah Al-Afasy yang tersinkron melalui Quran Foundation.', 'This reciter can still stream online. Offline downloads currently support Al-Afasy recitation synced through Quran Foundation.')}</p>}
           <div className="space-y-2 border-t border-hairline pt-3">
             {!currentQariMeta.isSurahLevel && <button type="button" onClick={() => void saveCurrentAyahOffline()} disabled={!offlineDownloadSupported || !currentAyah || offlineStatus === 'saving' || offlineStatus === 'deleting'} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-hairline px-3 text-sm font-medium hover:bg-canvas-soft disabled:opacity-50">
