@@ -17,7 +17,7 @@ test('privacy policy explains plan-dependent Vercel log retention in Indonesian 
     .toHaveAttribute('href', 'https://vercel.com/docs/logs/runtime');
 });
 
-test('privacy policy identifies recitation hosts in Indonesian and English', async ({ page }) => {
+test('privacy policy identifies recitation hosts and reciter-profile data flow in Indonesian and English', async ({ page }) => {
   await page.goto('/privacy', { waitUntil: 'networkidle' });
 
   await expect(page.getByText(/Di Android dan web, tilawah Al-Afasy bawaan diputar dari Quran Foundation\/host audio Quran.com; qari Arab bawaan lainnya dan katalog surat penuh memakai MP3Quran/)).toBeVisible();
@@ -25,6 +25,7 @@ test('privacy policy identifies recitation hosts in Indonesian and English', asy
     .toHaveAttribute('href', 'https://everyayah.com/recitations_ayat.html');
   await expect(page.getByRole('link', { name: 'MP3Quran · audio dan hak cipta' }))
     .toHaveAttribute('href', 'https://www.mp3quran.net/eng/privacy');
+  await expect(page.getByText(/Membuka tautan kanal resmi qari mengirim permintaan ke YouTube/)).toBeVisible();
 
   await page.getByRole('combobox', { name: 'Bahasa' }).selectOption('en');
   await expect(page.getByText(/On both Android and web, built-in Al-Afasy recitation streams from Quran Foundation\/Quran.com audio hosts; the other built-in Arabic reciters and the live full-surah catalog stream from MP3Quran/)).toBeVisible();
@@ -32,4 +33,5 @@ test('privacy policy identifies recitation hosts in Indonesian and English', asy
     .toHaveAttribute('href', 'https://everyayah.com/recitations_ayat.html');
   await expect(page.getByRole('link', { name: 'MP3Quran · audio and copyright' }))
     .toHaveAttribute('href', 'https://www.mp3quran.net/eng/privacy');
+  await expect(page.getByText(/Opening an official reciter-channel link sends a request to YouTube/)).toBeVisible();
 });
