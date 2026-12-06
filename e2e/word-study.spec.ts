@@ -56,6 +56,18 @@ test.describe('Word Study (Qurabic Indo) Polish & Visual Regression', () => {
     await expect(lane.getByText(/using w as a conjunction/)).toBeVisible();
   });
 
+  test('common rootless particles fi and la show non-empty cited Lane entries', async ({ page }) => {
+    for (const particle of ['فِي', 'لَا']) {
+      await page.goto(`/kata/${encodeURIComponent(particle)}`, { waitUntil: 'domcontentloaded' });
+      const entry = page.locator('#lane-particle-entry');
+      await expect(entry).toBeVisible();
+      await expect(entry).toContainText('Lane’s Lexicon · teks asli Inggris');
+      const text = (await entry.innerText()).trim();
+      expect(text.length, `${particle} should show a source excerpt and citation`).toBeGreaterThan(80);
+      expect(text, `${particle} should include a Lane page citation`).toMatch(/Bagian \d+, hlm\. \d+/);
+    }
+  });
+
   test('hovering a Quran word warms its entry before opening the study card', async ({ page }) => {
     const requests: string[] = [];
     page.on('request', request => {
