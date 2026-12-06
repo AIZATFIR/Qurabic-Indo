@@ -163,8 +163,8 @@ export default function VirtualQuranSearchResults({
   const [ayahResults, setAyahResults] = useState<AyahSearchResult[]>([]);
   const [ayahSearchLoading, setAyahSearchLoading] = useState(false);
   const [ayahSearchError, setAyahSearchError] = useState(false);
-  const [englishSearchNotConfigured, setEnglishSearchNotConfigured] = useState(false);
-  const [ayahSearchSource, setAyahSearchSource] = useState<'online' | 'offline' | 'quran-com'>('online');
+  const [englishSourceVersion, setEnglishSourceVersion] = useState<string | null>(null);
+  const [ayahSearchSource, setAyahSearchSource] = useState<'online' | 'offline' | 'quran-com' | 'quranenc'>('online');
   const [ayahSearchHasMore, setAyahSearchHasMore] = useState(false);
   const [ayahSearchPage, setAyahSearchPage] = useState(1);
   const [ayahSearchMoreLoading, setAyahSearchMoreLoading] = useState(false);
@@ -230,7 +230,6 @@ export default function VirtualQuranSearchResults({
   };
 
   useEffect(() => {
-    let englishNotConfigured = false;
     const tryLoadOfflineResults = async () => {
       const payload = await searchOfflineQuranVerses(query, language, 1).catch(() => null);
       if (!payload || controller.signal.aborted) return false;
@@ -238,7 +237,7 @@ export default function VirtualQuranSearchResults({
       setAyahSearchHasMore(payload.hasMore);
       setAyahSearchPage(payload.page);
       setAyahSearchSource('offline');
-      setEnglishSearchNotConfigured(false);
+      setEnglishSourceVersion(null);
       setAyahSearchError(false);
       return true;
     };
@@ -250,13 +249,13 @@ export default function VirtualQuranSearchResults({
       setAyahSearchHasMore(payload.hasMore);
       setAyahSearchPage(payload.page);
       setAyahSearchSource('quran-com');
-      setEnglishSearchNotConfigured(false);
+      setEnglishSourceVersion(null);
       setAyahSearchError(false);
       return true;
     };
     setAyahResults([]);
     setAyahSearchError(false);
-    setEnglishSearchNotConfigured(false);
+    setEnglishSourceVersion(null);
     setAyahSearchSource('online');
     setAyahSearchHasMore(false);
     setAyahSearchPage(1);
@@ -274,16 +273,16 @@ export default function VirtualQuranSearchResults({
         const networkSignal = AbortSignal.any([controller.signal, AbortSignal.timeout(8_000)]);
         const response = await fetch(`/api/search/ayah?q=${encodeURIComponent(query)}&language=${language}&page=1`, { signal: networkSignal });
         if (!response.ok) {
-          const payload = await response.json().catch(() => null) as { code?: string } | null;
-          englishNotConfigured = payload?.code === 'ENGLISH_SEARCH_NOT_CONFIGURED';
-          if (englishNotConfigured) setEnglishSearchNotConfigured(true);
+          await response.json().catch(() => null);
           throw new Error('Ayah search unavailable');
         }
         const payload = await response.json();
         setAyahResults(Array.isArray(payload.results) ? payload.results : []);
         setAyahSearchHasMore(payload.hasMore === true);
         setAyahSearchPage(Number.isInteger(payload.page) ? payload.page : 1);
-        setAyahSearchSource('online');
+        const attribution = payload.source as { version?: string } | undefined;
+        setEnglishSourceVersion(typeof attribution?.version === 'string' ? attribution.version : null);
+        setAyahSearchSource(language === 'en' ? 'quranenc' : 'online');
       } catch {
         if (!controller.signal.aborted) {
           const offlineAvailable = await tryLoadOfflineResults();
@@ -291,7 +290,6 @@ export default function VirtualQuranSearchResults({
             const legacyOnlineAvailable = await tryLoadQuranComResults().catch(() => false);
             if (!legacyOnlineAvailable && !controller.signal.aborted) {
               setAyahResults([]);
-              setEnglishSearchNotConfigured(englishNotConfigured);
               setAyahSearchError(true);
             }
           }
@@ -418,21 +416,19 @@ export default function VirtualQuranSearchResults({
           ? 'Offline results · English translation saved on this device.'
           : ayahSearchSource === 'quran-com'
             ? 'English verse results · Saheeh International · Quran.com API v4.'
-            : 'Verse search matches Arabic and Saheeh International (Quran Foundation Search API).'
+            : ayahSearchSource === 'quranenc'
+              ? `Saheeh International · Noor International Center · QuranEnc v${englishSourceVersion || '1.1.2'}`
+              : 'Searching English translations…'
         : ayahSearchSource === 'offline'
           ? 'Hasil offline · terjemahan Kemenag RI yang tersimpan di perangkat.'
           : 'Pencarian ayat mencakup teks Arab dan terjemahan Kemenag RI.'}</p>}
-      {ayahSearchError && combinedItems.length > 0 && <p role="status" className="text-base leading-relaxed text-ink-secondary">{englishSearchNotConfigured
-        ? t('Pencarian terjemahan English belum dikonfigurasi di server. Hasil lain tetap bisa dibuka.', 'English verse search is not configured on the server yet. Other results are still available.')
-        : t('Pencarian ayat sedang tidak tersedia. Hasil lain tetap bisa dibuka.', 'Verse search is temporarily unavailable. Other results are still available.')}</p>}
+      {ayahSearchError && combinedItems.length > 0 && <p role="status" className="text-base leading-relaxed text-ink-secondary">{t('Pencarian ayat sedang tidak tersedia. Hasil lain tetap bisa dibuka.', 'Verse search is temporarily unavailable. Other results are still available.')}</p>}
       {showVerseReciterFallback && <p role="status" className="text-sm leading-relaxed text-ink-secondary">{t('Qari pilihan hanya menyediakan rekaman satu surat penuh. Al-Afasy dipakai sementara agar ayat yang kamu tekan diputar tepat.', 'Your selected reciter only has full-surah recordings. Al-Afasy is used temporarily so the exact verse you chose can play.')}</p>}
 
       {combinedItems.length === 0 && ayahSearchLoading ? (
         <p role="status" className="py-10 text-center text-base text-ink-secondary">{t('Mencari ayat…', 'Searching verses…')}</p>
       ) : combinedItems.length === 0 && ayahSearchError ? (
-        <p role="status" className="py-10 text-center text-base leading-relaxed text-ink-secondary">{englishSearchNotConfigured
-          ? t('Pencarian terjemahan English belum dikonfigurasi di server. Hasil kata dan surah tetap tersedia.', 'English verse search is not configured on the server yet. Word and surah results are still available.')
-          : t('Pencarian ayat sedang tidak tersedia. Coba lagi sebentar.', 'Verse search is temporarily unavailable. Please try again shortly.')}</p>
+        <p role="status" className="py-10 text-center text-base leading-relaxed text-ink-secondary">{t('Pencarian ayat sedang tidak tersedia. Coba lagi sebentar.', 'Verse search is temporarily unavailable. Please try again shortly.')}</p>
       ) : combinedItems.length === 0 ? (
         <div className="space-y-3 py-10 text-center sm:py-12">
           <Search className="mx-auto h-7 w-7 text-ink-mute" />
