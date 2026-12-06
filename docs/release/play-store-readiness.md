@@ -2,6 +2,11 @@
 
 Riwayat audit lama di bawah mencatat tanggal dan commit masing-masing. Lihat bagian status production terkini sebelum mengambil keputusan rilis. Ini bukan pernyataan bahwa aplikasi sudah siap dipublikasikan.
 
+## Audio disclosures (7 December 2026)
+
+- Updated the About page, Terms, Privacy Policy, and Play Data safety draft to match the Android MP3Quran full-surah download path and distinguish it from web streaming. The privacy copy also differentiates Android app-private storage from browser CacheStorage for Al-Afasy verse audio.
+- The focused bilingual privacy Playwright scenario passed locally (1/1); TypeScript passed. This verifies rendered web copy, not Android storage behavior or the Play Console declaration.
+
 ## Update reader audio offline (7 December 2026)
 
 - Fixed the native download path for MP3Quran full-surah recordings. The player already routed those recordings through native file storage and supported deletion, but the UI disabled the save action and the offline URL guard rejected new MP3Quran downloads. The guard now allows only validated MP3Quran HTTPS hosts on native platforms; browser downloads remain disabled. MP3Quran recordings without verse timings remain full-surah-only.
