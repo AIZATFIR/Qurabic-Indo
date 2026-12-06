@@ -17,6 +17,12 @@ set +a
 : "${QURABIC_ANDROID_VERSION_CODE:?Set QURABIC_ANDROID_VERSION_CODE in the private release config.}"
 : "${QURABIC_ANDROID_VERSION_NAME:?Set QURABIC_ANDROID_VERSION_NAME in the private release config.}"
 
+artifact="$artifact_dir/qurabic-$QURABIC_ANDROID_VERSION_NAME-code$QURABIC_ANDROID_VERSION_CODE.aab"
+if [[ -e "$artifact" ]]; then
+  printf 'Refusing to overwrite existing release artifact: %s\n' "$artifact" >&2
+  exit 1
+fi
+
 if [[ -z "${ANDROID_HOME:-}" ]]; then
   for sdk in "$HOME/Android/Sdk" "$HOME/.local/share/android-sdk"; do
     if [[ -f "$sdk/platforms/android-36/android.jar" ]]; then
@@ -71,7 +77,6 @@ grep -F 'package="com.qurabic.indo"' "$manifest_file" >/dev/null
 jarsigner -verify "$bundle" >"$validation_log" 2>&1
 java -jar "$bundletool" validate --bundle="$bundle" >>"$validation_log" 2>&1
 
-artifact="$artifact_dir/qurabic-$QURABIC_ANDROID_VERSION_NAME-code$QURABIC_ANDROID_VERSION_CODE.aab"
 install -m 600 "$bundle" "$artifact"
 printf 'Validated signed AAB: %s\n' "$artifact"
 printf 'App: com.qurabic.indo · version %s · code %s\n' "$QURABIC_ANDROID_VERSION_NAME" "$QURABIC_ANDROID_VERSION_CODE"
