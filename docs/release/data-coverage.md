@@ -2,7 +2,11 @@
 
 Repository audit: 28 November 2026, with the latest lemma-source audit appended below. Counts were read from the local corpus, JSON manifests, and source notes; they describe indexed records, not scholarly completeness.
 
-## Latest lemma-source audit (4 December 2026)
+## Latest runtime-source audit (7 December 2026)
+
+- A coordinate-based pass using the current `getWordStudy` resolver counted a Lane status of `verified` or `source_excerpt_only` for 4,711 of 4,832 QAC lemmas (97.49%). The other 121 consist of 105 non-particle lemmas marked `not_indexed` and 16 particles marked `not_applicable` because they do not take a triliteral root entry. Those 16 use the separate particle-learning path; its concise explanations are AI-assisted and not scholar-reviewed. This is a runtime status count, not proof that Lane's sense fits every verse or that the particle notes are authoritative.
+
+## Historical lemma-source audit (4 December 2026)
 
 - `scripts/lexicon/audit-lexicon.ts` examined 4,832 distinct Quranic Arabic Corpus lemmas. It found an exact Lane headword with non-empty sense text for 4,667 (96.59%); 165 had no Lane sense in this pass: 60 particles and 105 non-particles. The current audit reported no root-fallback matches or parser-review statuses.
 - These are lookup-coverage counts only. A matching Lane entry can contain several senses and cross-references; the count does not prove that a sense is correct for each Quranic occurrence, nor that source rights permit every planned distribution.
