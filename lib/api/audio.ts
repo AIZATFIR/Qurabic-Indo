@@ -1,6 +1,6 @@
 /**
  * Quran Recitation Audio Source Abstraction
- * Provides multi-qari per-ayah audio URLs using high-availability CDNs (EveryAyah, QuranCDN)
+ * Provides trusted recitation audio URLs and timing-aware navigation for full-surah streams.
  * and human-recorded translation audio.
  */
 
@@ -55,6 +55,7 @@ export interface QariMeta {
   surahAudioBaseUrl?: string;
   surahAudioFallbackUrl?: string;
   isSurahLevel?: boolean;
+  mp3QuranEditionId?: number;
   mp3QuranTimingReadId?: number;
   qfRecitationId?: number;
 }
@@ -103,6 +104,7 @@ export function parseMp3QuranReciterCatalog(payload: unknown, timingReadIds: Rea
           everyAyahFolder: '',
           surahAudioBaseUrl,
           isSurahLevel: true,
+          mp3QuranEditionId: Number(moshaf.id),
           ...(timingReadIds.has(Number(moshaf.id)) ? { mp3QuranTimingReadId: Number(moshaf.id) } : {}),
         }];
       } catch {
@@ -118,10 +120,11 @@ export const AVAILABLE_QARIS: QariMeta[] = [
     name: 'Syaikh Mishary Rashid Al-Afasy',
     nameEnglish: 'Sheikh Mishary Rashid Al-Afasy',
     arabicName: 'مشاري بن راشد العفاسي',
-    descriptionId: 'Tilawah per ayat',
-    descriptionEn: 'Verse-by-verse recitation',
-    everyAyahFolder: 'Alafasy_128kbps',
+    descriptionId: 'Tilawah per ayat · Quran Foundation',
+    descriptionEn: 'Verse-by-verse recitation · Quran Foundation',
+    everyAyahFolder: '',
     quranComSlug: 'Alafasy',
+    mp3QuranEditionId: 123,
     qfRecitationId: 7,
   },
   {
@@ -131,7 +134,7 @@ export const AVAILABLE_QARIS: QariMeta[] = [
     arabicName: 'محمد اللحيدان',
     descriptionId: 'Rekaman satu surat · MP3Quran',
     descriptionEn: 'Full-surah recording · MP3Quran',
-    everyAyahFolder: 'Muhammad_Al-Luhaidan',
+    everyAyahFolder: '',
     surahAudioBaseUrl: 'https://cdn.mp3quran.net/audio/muhammad-luhaidan/r1',
     surahAudioFallbackUrl: 'https://server8.mp3quran.net/lhdan',
     isSurahLevel: true,
@@ -141,99 +144,142 @@ export const AVAILABLE_QARIS: QariMeta[] = [
     name: 'Syaikh Yasser Al-Dossary',
     nameEnglish: 'Sheikh Yasser Al-Dossary',
     arabicName: 'ياسر الدوسري',
-    descriptionId: 'Imam Masjidil Haram · per ayat',
-    descriptionEn: 'Grand Mosque imam · verse by verse',
-    everyAyahFolder: 'Yasser_Ad-Dussary_128kbps',
+    descriptionId: 'Imam Masjidil Haram · MP3Quran · navigasi ayat',
+    descriptionEn: 'Grand Mosque imam · MP3Quran · verse navigation',
+    everyAyahFolder: '',
+    surahAudioBaseUrl: 'https://cdn.mp3quran.net/audio/yasser-dosari/r1',
+    isSurahLevel: true,
+    mp3QuranEditionId: 92,
+    mp3QuranTimingReadId: 92,
   },
   {
     id: 'abdul_basit_mujawwad',
     name: 'Syaikh Abdul Basit Abdus Samad',
     nameEnglish: 'Sheikh Abdul Basit Abdus Samad',
     arabicName: 'عبد الباسط عبد الصمد',
-    descriptionId: 'Mujawwad · tilawah melodi per ayat',
-    descriptionEn: 'Mujawwad · melodic verse-by-verse recitation',
-    everyAyahFolder: 'Abdul_Basit_Mujawwad_128kbps',
+    descriptionId: 'Mujawwad · MP3Quran · navigasi ayat',
+    descriptionEn: 'Mujawwad · MP3Quran · verse navigation',
+    everyAyahFolder: '',
+    surahAudioBaseUrl: 'https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/r1',
+    isSurahLevel: true,
+    mp3QuranEditionId: 51,
+    mp3QuranTimingReadId: 51,
   },
   {
     id: 'abdul_basit_murattal',
     name: 'Syaikh Abdul Basit Abdus Samad',
     nameEnglish: 'Sheikh Abdul Basit Abdus Samad',
     arabicName: 'عبد الباسط عبد الصمد',
-    descriptionId: 'Murattal · tilawah per ayat',
-    descriptionEn: 'Murattal · verse-by-verse recitation',
-    everyAyahFolder: 'Abdul_Basit_Murattal_192kbps',
+    descriptionId: 'Murattal · MP3Quran · navigasi ayat',
+    descriptionEn: 'Murattal · MP3Quran · verse navigation',
+    everyAyahFolder: '',
+    surahAudioBaseUrl: 'https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/r3',
+    isSurahLevel: true,
+    mp3QuranEditionId: 53,
+    mp3QuranTimingReadId: 53,
   },
   {
     id: 'as_sudais',
     name: 'Syaikh Abdurrahman As-Sudais',
     nameEnglish: 'Sheikh Abdurrahman As-Sudais',
     arabicName: 'عبد الرحمن السديس',
-    descriptionId: 'Imam Masjidil Haram · per ayat',
-    descriptionEn: 'Grand Mosque imam · verse by verse',
-    everyAyahFolder: 'Abdurrahmaan_As-Sudais_192kbps',
+    descriptionId: 'Imam Masjidil Haram · MP3Quran · navigasi ayat',
+    descriptionEn: 'Grand Mosque imam · MP3Quran · verse navigation',
+    everyAyahFolder: '',
+    surahAudioBaseUrl: 'https://cdn.mp3quran.net/audio/abdulrahman-sudais/r1',
+    isSurahLevel: true,
+    mp3QuranEditionId: 54,
+    mp3QuranTimingReadId: 54,
   },
   {
     id: 'al_muaiqly',
     name: 'Syaikh Maher Al-Muaiqly',
     nameEnglish: 'Sheikh Maher Al-Muaiqly',
     arabicName: 'ماهر المعيقلي',
-    descriptionId: 'Imam Masjidil Haram · per ayat',
-    descriptionEn: 'Grand Mosque imam · verse by verse',
-    everyAyahFolder: 'MaherAlMuaiqly128kbps',
+    descriptionId: 'Imam Masjidil Haram · MP3Quran · navigasi ayat',
+    descriptionEn: 'Grand Mosque imam · MP3Quran · verse navigation',
+    everyAyahFolder: '',
+    surahAudioBaseUrl: 'https://cdn.mp3quran.net/audio/maher-muaiqly/r1',
+    isSurahLevel: true,
+    mp3QuranEditionId: 102,
+    mp3QuranTimingReadId: 102,
   },
   {
     id: 'al_minshawi_murattal',
     name: 'Syaikh Muhammad Siddiq Al-Minshawi',
     nameEnglish: 'Sheikh Muhammad Siddiq Al-Minshawi',
     arabicName: 'محمد صديق المنشاوي',
-    descriptionId: 'Murattal · tilawah per ayat',
-    descriptionEn: 'Murattal · verse-by-verse recitation',
-    everyAyahFolder: 'Minshawy_Murattal_128kbps',
+    descriptionId: 'Murattal · MP3Quran · navigasi ayat',
+    descriptionEn: 'Murattal · MP3Quran · verse navigation',
+    everyAyahFolder: '',
+    surahAudioBaseUrl: 'https://cdn.mp3quran.net/audio/muhammad-minshawi/r1',
+    isSurahLevel: true,
+    mp3QuranEditionId: 112,
+    mp3QuranTimingReadId: 112,
   },
   {
     id: 'al_minshawi_mujawwad',
     name: 'Syaikh Muhammad Siddiq Al-Minshawi',
     nameEnglish: 'Sheikh Muhammad Siddiq Al-Minshawi',
     arabicName: 'محمد صديق المنشاوي',
-    descriptionId: 'Mujawwad · tilawah melodi per ayat',
-    descriptionEn: 'Mujawwad · melodic verse-by-verse recitation',
-    everyAyahFolder: 'Minshawy_Mujawwad_192kbps',
+    descriptionId: 'Mujawwad · rekaman satu surat · MP3Quran',
+    descriptionEn: 'Mujawwad · full-surah recording · MP3Quran',
+    everyAyahFolder: '',
+    surahAudioBaseUrl: 'https://cdn.mp3quran.net/audio/muhammad-minshawi/r2',
+    isSurahLevel: true,
+    mp3QuranEditionId: 113,
   },
   {
     id: 'al_husary',
     name: 'Syaikh Mahmoud Khalil Al-Husary',
     nameEnglish: 'Sheikh Mahmoud Khalil Al-Husary',
     arabicName: 'محمود خليل الحصري',
-    descriptionId: 'Tilawah per ayat',
-    descriptionEn: 'Verse-by-verse recitation',
-    everyAyahFolder: 'Husary_128kbps',
+    descriptionId: 'MP3Quran · navigasi ayat',
+    descriptionEn: 'MP3Quran · verse navigation',
+    everyAyahFolder: '',
+    surahAudioBaseUrl: 'https://cdn.mp3quran.net/audio/mahmoud-husary/r1',
+    isSurahLevel: true,
+    mp3QuranEditionId: 118,
+    mp3QuranTimingReadId: 118,
   },
   {
     id: 'al_ghamdi',
     name: 'Syaikh Saad Al-Ghamdi',
     nameEnglish: 'Sheikh Saad Al-Ghamdi',
     arabicName: 'سعد الغامدي',
-    descriptionId: 'Tilawah per ayat',
-    descriptionEn: 'Verse-by-verse recitation',
-    everyAyahFolder: 'Ghamadi_40kbps',
+    descriptionId: 'MP3Quran · navigasi ayat',
+    descriptionEn: 'MP3Quran · verse navigation',
+    everyAyahFolder: '',
+    surahAudioBaseUrl: 'https://cdn.mp3quran.net/audio/saad-ghamdi/r1',
+    isSurahLevel: true,
+    mp3QuranEditionId: 30,
+    mp3QuranTimingReadId: 30,
   },
   {
     id: 'ash_shaatree',
     name: 'Syaikh Abu Bakr Asy-Syathiri',
     nameEnglish: 'Sheikh Abu Bakr Ash-Shaatree',
     arabicName: 'أبو بكر الشاطري',
-    descriptionId: 'Tilawah per ayat',
-    descriptionEn: 'Verse-by-verse recitation',
-    everyAyahFolder: 'Abu_Bakr_Ash-Shaatree_128kbps',
+    descriptionId: 'MP3Quran · navigasi ayat',
+    descriptionEn: 'MP3Quran · verse navigation',
+    everyAyahFolder: '',
+    surahAudioBaseUrl: 'https://cdn.mp3quran.net/audio/abubakr-shatri/r1',
+    isSurahLevel: true,
+    mp3QuranEditionId: 4,
+    mp3QuranTimingReadId: 4,
   },
   {
     id: 'nasser_alqatami',
     name: 'Syaikh Nasser Al-Qatami',
     nameEnglish: 'Sheikh Nasser Al-Qatami',
     arabicName: 'ناصر القطامي',
-    descriptionId: 'Tilawah per ayat',
-    descriptionEn: 'Verse-by-verse recitation',
-    everyAyahFolder: 'Nasser_Alqatami_128kbps',
+    descriptionId: 'MP3Quran · navigasi ayat',
+    descriptionEn: 'MP3Quran · verse navigation',
+    everyAyahFolder: '',
+    surahAudioBaseUrl: 'https://cdn.mp3quran.net/audio/nasser-qatami/r1',
+    isSurahLevel: true,
+    mp3QuranEditionId: 86,
+    mp3QuranTimingReadId: 86,
   },
 ];
 
@@ -246,6 +292,12 @@ export interface OfficialRecitationOption {
 
 export function mergeRecitationCatalog(officialRecitations: OfficialRecitationOption[], mp3QuranRecitations: QariMeta[] = []): QariMeta[] {
   const existingRecitationIds = new Set(AVAILABLE_QARIS.flatMap((qari) => qari.qfRecitationId === undefined ? [] : [qari.qfRecitationId]));
+  const existingMp3QuranEditions = new Set(AVAILABLE_QARIS.flatMap((qari) => qari.mp3QuranEditionId === undefined ? [] : [qari.mp3QuranEditionId]));
+  const uniqueMp3QuranRecitations = mp3QuranRecitations.filter((qari) => {
+    if (!Number.isInteger(qari.mp3QuranEditionId) || qari.mp3QuranEditionId! < 1 || existingMp3QuranEditions.has(qari.mp3QuranEditionId!)) return false;
+    existingMp3QuranEditions.add(qari.mp3QuranEditionId!);
+    return true;
+  });
   const officialQaris: QariMeta[] = officialRecitations.flatMap((item) => {
     if (!Number.isInteger(item.id) || item.id < 1 || !item.reciterName.trim() || !item.style.trim()) return [];
     if (existingRecitationIds.has(item.id)) return [];
@@ -261,7 +313,7 @@ export function mergeRecitationCatalog(officialRecitations: OfficialRecitationOp
       qfRecitationId: item.id,
     }];
   });
-  return [...AVAILABLE_QARIS, ...mp3QuranRecitations, ...officialQaris];
+  return [...AVAILABLE_QARIS, ...uniqueMp3QuranRecitations, ...officialQaris];
 }
 
 export type TranslationVoiceMode = 'human' | 'off';
@@ -358,7 +410,7 @@ export function getFormattedAyahKey(surahNumber: number, ayahNumber: number): st
 }
 
 /**
- * Resolves authoritative recitation audio URL for a specific Surah & Ayah
+ * Resolves the direct Quran Foundation ayah stream or MP3Quran surah stream for a verse.
  */
 export function getAyahAudioUrl(
   surahNumber: number,
@@ -375,7 +427,7 @@ export function getAyahAudioUrl(
   if (qari.quranComSlug) {
     return `https://verses.quran.com/${qari.quranComSlug}/mp3/${s}${a}.mp3`;
   }
-  return `https://everyayah.com/data/${qari.everyAyahFolder}/${s}${a}.mp3`;
+  return '';
 }
 
 /**
@@ -408,9 +460,6 @@ export function getAudioCandidateUrls(
     candidates.push(`https://audio.qurancdn.com/${qari.quranComSlug}/mp3/${s}${a}.mp3`);
   }
 
-  // 3. High-availability EveryAyah CDN mirror (CORS-enabled BunnyCDN)
-  candidates.push(`https://everyayah.com/data/${qari.everyAyahFolder}/${s}${a}.mp3`);
-
   return candidates;
 }
 
@@ -432,12 +481,12 @@ export function getFallbackAyahAudioUrl(
   if (qari.quranComSlug) {
     return `https://audio.qurancdn.com/${qari.quranComSlug}/mp3/${s}${a}.mp3`;
   }
-  return `https://everyayah.com/data/${qari.everyAyahFolder}/${s}${a}.mp3`;
+  return '';
 }
 
 /**
- * Resolves human-recorded translation audio URLs from the configured Indonesian archive
- * or English EveryAyah collection. Individual files may still be unavailable at playback time.
+ * Resolves human-recorded translation audio URLs. English audio stays disabled in production
+ * until reuse rights are confirmed; individual archive files can still be unavailable.
  */
 export function getHumanTranslationAudioUrl(surahNumber: number, ayahNumber: number, language: TranslationAudioLanguage = 'id'): string {
   const s = padDigits(surahNumber, 3);

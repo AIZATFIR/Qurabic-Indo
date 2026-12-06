@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { AVAILABLE_QARIS, DEFAULT_TRANSLATION_VOICE_MODE, TRANSLATION_VOICE_OPTIONS, AUDIO_STARTUP_TIMEOUT_MS, getAudioCandidateUrls, getAyahAudioUrl, getTranslationAudioCandidateUrls, getNextAudioTrack, getFirstAudioTrack, isHumanTranslationAvailable, isTranslationAudioAvailable, mergeRecitationCatalog, parseMp3QuranReciterCatalog, shouldRepeatVerse, shouldUseOfficialQuranFoundationAudio, supportsVerseNavigation } from './audio';
+import { AVAILABLE_QARIS, DEFAULT_TRANSLATION_VOICE_MODE, TRANSLATION_VOICE_OPTIONS, AUDIO_STARTUP_TIMEOUT_MS, getAudioCandidateUrls, getAyahAudioUrl, getTranslationAudioCandidateUrls, getNextAudioTrack, getFirstAudioTrack, isHumanTranslationAvailable, isTranslationAudioAvailable, isMp3QuranAudioUrl, isQuranFoundationAudioUrl, mergeRecitationCatalog, parseMp3QuranReciterCatalog, shouldRepeatVerse, shouldUseOfficialQuranFoundationAudio, supportsVerseNavigation } from './audio';
 
 test('surah recordings only expose verse controls when their timings are available', () => {
   assert.equal(supportsVerseNavigation(AVAILABLE_QARIS.find(qari => qari.id === 'al_luhaidan'), false), false);
@@ -26,7 +26,7 @@ test('the merged reciter catalogue accepts complete MP3Quran recordings', () => 
   const mp3Quran = [{
     id: 'mp3quran-231-301', name: 'Hazza Al-Balushi', nameEnglish: 'Hazza Al-Balushi', arabicName: '',
     descriptionId: 'Rekaman satu surat · Hafs · Murattal', descriptionEn: 'Full-surah recording · Hafs · Murattal',
-    everyAyahFolder: '', surahAudioBaseUrl: 'https://server15.mp3quran.net/hazza', isSurahLevel: true,
+    everyAyahFolder: '', surahAudioBaseUrl: 'https://server15.mp3quran.net/hazza', isSurahLevel: true, mp3QuranEditionId: 301,
   }];
   const catalog = Reflect.apply(mergeRecitationCatalog, undefined, [[], mp3Quran]) as typeof AVAILABLE_QARIS;
   assert.ok(catalog.some(qari => qari.id === 'mp3quran-231-301'));
@@ -55,9 +55,27 @@ test('MP3Quran editions with ayah timing IDs are marked for verse navigation', (
 
 test('recitation URLs identify the requested verse and real reciter', () => {
   assert.match(getAyahAudioUrl(18, 10), /018010\.mp3$/);
-  assert.ok(getAudioCandidateUrls(18, 10).some(url => url.includes('everyayah.com')));
+  assert.ok(getAudioCandidateUrls(18, 10).every(url => !url.includes('everyayah.com')));
+  assert.ok(getAudioCandidateUrls(18, 10).some(isQuranFoundationAudioUrl));
   assert.ok(getAudioCandidateUrls(18, 10).every(url => !url.includes('cdn.equran.id')));
   assert.ok(AVAILABLE_QARIS.some(qari => qari.id === 'yasser_dossary'));
+});
+
+test('all built-in Arabic reciters use Quran Foundation or MP3Quran sources', () => {
+  assert.equal(AVAILABLE_QARIS.length, 13);
+  for (const qari of AVAILABLE_QARIS) {
+    const candidates = getAudioCandidateUrls(18, 1, qari.id, qari);
+    assert.ok(candidates.length > 0, `${qari.id} has at least one source`);
+    assert.ok(candidates.every(url => isQuranFoundationAudioUrl(url) || isMp3QuranAudioUrl(url)), `${qari.id} only uses cleared audio hosts`);
+  }
+  assert.equal(AVAILABLE_QARIS.find(qari => qari.id === 'yasser_dossary')?.mp3QuranTimingReadId, 92);
+  assert.equal(AVAILABLE_QARIS.find(qari => qari.id === 'al_minshawi_mujawwad')?.mp3QuranTimingReadId, undefined);
+});
+test('dynamic MP3Quran catalog does not duplicate built-in editions', () => {
+  const builtIn = AVAILABLE_QARIS.find(qari => qari.mp3QuranEditionId === 92)!;
+  const dynamic = { ...builtIn, id: 'mp3quran-1-92' };
+  const merged = mergeRecitationCatalog([], [dynamic]);
+  assert.equal(merged.filter(qari => qari.mp3QuranEditionId === 92).length, 1);
 });
 test('dynamic MP3Quran reciters play their full-surah file, not Al-Afasy audio', () => {
   const qari = {
