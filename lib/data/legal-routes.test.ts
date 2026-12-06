@@ -72,6 +72,12 @@ const tentangContent = fs.readFileSync(tentangPath, 'utf8');
 if (!tentangContent.includes('THIRD_PARTY_DEPENDENCIES') || !tentangContent.includes('React Virtuoso')) {
   throw new Error('About page missing software attribution list');
 }
+if (!tentangContent.includes('https://corpus.quran.com/download/')
+  || !tentangContent.includes('https://corpus.quran.com/faq.jsp')
+  || !tentangContent.includes('termasuk aplikasi gratis')
+  || !tentangContent.includes('including free apps')) {
+  throw new Error('About page must disclose both QAC terms and the unresolved scope for Play Store distribution');
+}
 console.log('Passed: /tentang includes software source acknowledgements');
 
 console.log('Legal and source transparency checks passed.');
