@@ -2,6 +2,13 @@
 
 Riwayat audit lama di bawah mencatat tanggal dan commit masing-masing. Lihat bagian status production terkini sebelum mengambil keputusan rilis. Ini bukan pernyataan bahwa aplikasi sudah siap dipublikasikan.
 
+## Latest verification (7 December 2026, after `3f01247`)
+
+- `8439814` fixes English gloss lookup for normalized particle spellings. All 41 displayed particle-dictionary forms return an English gloss; the eight previously empty forms have regression coverage. New fallback glosses remain labeled AI-assisted and unreviewed. Production `/api/word-detail?word=إِلَىٰ` returns `to / toward / until` with that disclosure.
+- `3f01247` adds a short bilingual Al-Luhaidan description and a link to his official channel. The recording is still labeled as an MP3Quran full-surah recording; Qurabic does not assign Jiharkah because the evidence found does not identify that specific edition. The targeted audio-settings Playwright scenario passed locally and on Vercel production (1/1); the focused audio unit suite passed 17/17 and TypeScript passed.
+- Production `/api/mp3quran/reciters` returned HTTP 200 with 213 complete-surah entries, including Al-Luhaidan. This verifies the web catalog endpoint, not native playback.
+- Vercel reported `3f01247` as `success`. The app remains **not ready to publish**: QAC-derived data distribution rights, Quran Foundation production access and rate limiting, Play Console package/signing/version and Data safety review, and physical Android install/audio/offline validation remain unresolved.
+
 ## Current work (7 December 2026, after PR #59 and commit `14e2246`)
 
 - Built a signed release candidate from the exact `origin/main` tree (`da8c1a30a980c2774f1444f70c91afa1e8d35e8b`) with the private local upload configuration. The official builder completed 156 Gradle tasks and validated package `com.qurabic.indo`, version `1.0.5` / code `6`, target SDK `36`, signature, and bundle. SHA-256: `fee2cb274a82af37b355b6d6a151ddbc0e2213ee0b67912825334dad08b1d356`. The AAB remains in private local storage; it was not uploaded. Version code availability and the upload-certificate fingerprint still need matching in Play Console.
