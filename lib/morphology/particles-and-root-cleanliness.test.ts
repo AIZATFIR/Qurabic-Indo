@@ -131,4 +131,22 @@ test('Particles Dictionary & Zero-Fallback Placeholder Tests', async (t) => {
       }
     }
   });
+
+  await t.test('9. Quranic function words use Lane senses when QAC normalizes their spellings', () => {
+    const cases = [
+      { token: 'ثُمَّ', page: 351, count: 3 },
+      { token: 'لَعَلَّ', page: 3011, count: 2 },
+      { token: 'مَعَ', page: 3022, count: 2 },
+      { token: 'إِلَّا', page: 78, count: 5 },
+    ];
+    for (const { token, page, count } of cases) {
+      const study = getWordStudy(token);
+      const detail = getCanonicalWordDetail(token);
+      assert.equal(study.lexical.senses.length, count, `${token} should load the complete Lane entry`);
+      assert.equal(detail.lexicon?.matchedLemmaArabic, token, `${token} must not resolve to a different vocalized headword`);
+      assert.match(study.lexical.sourceCitation, new RegExp(`Lane.*p\\. ${page}`));
+      assert.equal(study.lexical.page, page);
+    }
+  });
+
 });
