@@ -2,6 +2,12 @@
 
 Status: draf berbasis inspeksi kode, belum untuk dikirim. Google Play meminta deklarasi mencakup data yang dikirim oleh aplikasi, WebView yang dikendalikan aplikasi, serta SDK pihak ketiga. Cocokkan kembali dengan APK release dan traffic perangkat sebelum mengisi Play Console.
 
+## Aturan Google Play yang berlaku
+
+Google Play mendefinisikan pengumpulan sebagai transmisi data keluar dari perangkat. Data dari WebView yang kodenya dikendalikan aplikasi ikut dihitung, demikian juga data yang ditransmisikan SDK. Pemrosesan sementara tetap harus masuk dalam jawaban formulir; hanya data yang benar-benar diproses di memori untuk melayani permintaan real-time tanpa retensi atau penggunaan lanjutan yang boleh tidak ditampilkan pada label publik. Karena istilah pencarian dapat berada pada URL yang diproses atau dicatat oleh hosting, jangan tandai pencarian sebagai ephemeral sebelum konfigurasi dan retensi log project diverifikasi.
+
+Transfer ke penyedia layanan yang bekerja atas instruksi developer dapat dikecualikan dari kategori “dibagikan”; transfer ke penyedia konten/API lain harus dinilai berdasarkan alur aktual, kontrak, dan pengecualian tindakan yang dimulai pengguna. Jangan menjawab “tidak mengumpulkan” hanya karena APK tidak memiliki analytics atau akun. Google menyatakan deklarasi akhir dan kesesuaiannya dengan kebijakan privasi menjadi tanggung jawab penerbit. [Definisi pengumpulan dan berbagi](https://support.google.com/googleplay/android-developer/answer/10787469?hl=en-en) · [Persyaratan data pengguna](https://support.google.com/googleplay/android-developer/answer/10144311)
+
 ## Pemeriksaan artefak lokal
 
 Pada 7 Desember 2026, AAB kandidat `com.qurabic.indo` versi 1.0.5/code 6 berukuran 3.082.457 byte (SHA-256 `fee2cb274a82af37b355b6d6a151ddbc0e2213ee0b67912825334dad08b1d356`), dengan target SDK 36. Paket dan tanda tangan divalidasi oleh builder rilis pada pemeriksaan sebelumnya. Manifest bundle hanya mencantumkan `INTERNET`, `ACCESS_NETWORK_STATE`, `WAKE_LOCK`, dan permission receiver internal `com.qurabic.indo.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`; tidak ada permission lokasi, kamera, mikrofon, storage eksternal, atau advertising ID. Pemeriksaan DEX tidak menemukan AdMob/UMP/Firebase Analytics/Crashlytics; tidak ada native `.so`. AAB menyertakan URL reader Vercel di konfigurasi Capacitor, sehingga trafik WebView dan permintaan pihak ketiga tetap masuk ke penilaian Data safety meski SDK iklan tidak ada.
