@@ -2,11 +2,12 @@
 
 Riwayat audit lama di bawah mencatat tanggal dan commit masing-masing. Lihat bagian status production terkini sebelum mengambil keputusan rilis. Ini bukan pernyataan bahwa aplikasi sudah siap dipublikasikan.
 
-## Current work (7 December 2026, after PR #59)
+## Current work (7 December 2026, after PR #59 and commit `3f2a6cd`)
 
 - Built a signed release candidate from the exact `origin/main` tree (`da8c1a30a980c2774f1444f70c91afa1e8d35e8b`) with the private local upload configuration. The official builder completed 156 Gradle tasks and validated package `com.qurabic.indo`, version `1.0.5` / code `6`, target SDK `36`, signature, and bundle. SHA-256: `fee2cb274a82af37b355b6d6a151ddbc0e2213ee0b67912825334dad08b1d356`. The AAB remains in private local storage; it was not uploaded. Version code availability and the upload-certificate fingerprint still need matching in Play Console.
 - PRs [#55](https://github.com/AIZATFIR/Qurabic-Indo/pull/55) and [#59](https://github.com/AIZATFIR/Qurabic-Indo/pull/59) are merged. Production reports the #59 deployment as successful; a live `/api/word-detail?word=ثُمَّ` response now returns Lane senses at Book I, Part 1, p. 351. The particle audit still has four forms without an exact Lane sense; no definitions were invented for them.
-- The app remains **not ready to publish**: written distribution clearance for QAC-derived annotations and EveryAyah recordings, production Quran Foundation credentials/scopes and rate-limit configuration, Play Console package/signing/version and Data safety review, and physical Android install/audio/offline validation remain open.
+- Commit `3f2a6cd` moved all 13 built-in Arabic reciters off EveryAyah: Al-Afasy uses Quran Foundation/Quran.com and the other 12 stream MP3Quran full-surah editions. Verse controls are exposed only where MP3Quran publishes timing data; matching built-in editions are filtered from its dynamic catalog. The focused audio suite passed 17/17 and TypeScript passed. The code was pushed to `main`; Vercel deployment status was not verified because this checkout has no Vercel CLI credentials. English EveryAyah translation audio remains disabled in production pending rights confirmation.
+- The app remains **not ready to publish**: written distribution clearance for QAC-derived annotations, production Quran Foundation credentials/scopes and rate-limit configuration, Play Console package/signing/version and Data safety review, and physical Android install/audio/offline validation remain open.
 
 ## Current work (4 December 2026, after PR #52)
 
