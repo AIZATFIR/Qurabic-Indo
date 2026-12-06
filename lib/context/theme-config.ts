@@ -5,7 +5,7 @@ export interface ThemeOption {
   label: string;
   shortLabel: string;
   bgHex: string;
-  readingHex?: string;
+  readingHex: string;
   primaryHex: string;
   borderHex: string;
   description: string;
@@ -27,6 +27,7 @@ export const THEME_OPTIONS: ThemeOption[] = [
     label: 'Linen',
     shortLabel: 'Linen',
     bgHex: '#FFFCF5',
+    readingHex: '#FFFEFA',
     primaryHex: '#536C5A',
     borderHex: '#EAE5D9',
     description: 'Krem sangat terang dan lembut',
@@ -36,6 +37,7 @@ export const THEME_OPTIONS: ThemeOption[] = [
     label: 'Kabut',
     shortLabel: 'Mist',
     bgHex: '#F7FAF9',
+    readingHex: '#FCFEFD',
     primaryHex: '#48645A',
     borderHex: '#E0E9E5',
     description: 'Putih sejuk dengan sentuhan hijau',
@@ -45,6 +47,7 @@ export const THEME_OPTIONS: ThemeOption[] = [
     label: 'Sage muda',
     shortLabel: 'Sage',
     bgHex: '#F5F9F3',
+    readingHex: '#FBFDF8',
     primaryHex: '#526B4F',
     borderHex: '#E1E9DE',
     description: 'Hijau pucat yang nyaman untuk membaca',
@@ -54,6 +57,7 @@ export const THEME_OPTIONS: ThemeOption[] = [
     label: 'Krem hangat',
     shortLabel: 'Krem',
     bgHex: '#FAF6EF',
+    readingHex: '#FCF8F1',
     primaryHex: '#6E4C34',
     borderHex: '#E5DACB',
     description: 'Bookpaper dengan aksen cokelat hangat',
@@ -63,6 +67,7 @@ export const THEME_OPTIONS: ThemeOption[] = [
     label: 'Pasir',
     shortLabel: 'Sand',
     bgHex: '#F1E8D8',
+    readingHex: '#F7F0E4',
     primaryHex: '#70563A',
     borderHex: '#DED0B8',
     description: 'Kertas pasir hangat',
@@ -72,6 +77,7 @@ export const THEME_OPTIONS: ThemeOption[] = [
     label: 'Putih',
     shortLabel: 'White',
     bgHex: '#FFFFFF',
+    readingHex: '#FFFFFF',
     primaryHex: '#4E5A51',
     borderHex: '#E4E7E3',
     description: 'Putih bersih dengan kontras lembut',
@@ -81,6 +87,7 @@ export const THEME_OPTIONS: ThemeOption[] = [
     label: 'Sederhana',
     shortLabel: 'Simple',
     bgHex: '#F7F8F6',
+    readingHex: '#FCFCFA',
     primaryHex: '#42584C',
     borderHex: '#E2E5E1',
     description: 'Ringan dan minimal',
@@ -90,6 +97,7 @@ export const THEME_OPTIONS: ThemeOption[] = [
     label: 'Modern',
     shortLabel: 'Modern',
     bgHex: '#EEF6F1',
+    readingHex: '#F6FBF8',
     primaryHex: '#08764F',
     borderHex: '#D5E6DB',
     description: 'Warna lebih berani, bentuk lebih lembut',
