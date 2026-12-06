@@ -20,6 +20,7 @@ function runThemeTests() {
   assert.deepEqual(new Set(ids).size, THEME_OPTIONS.length, 'Theme IDs should be unique');
   assert.ok(validThemes.every(id => ids.includes(id)), 'Every paper theme should be included');
   assert.ok(THEME_OPTIONS.every((o) => o.label && o.description && o.bgHex && o.primaryHex && o.borderHex), 'Every theme should have labels and color swatches');
+  assert.ok(THEME_OPTIONS.every((o) => /^#[\da-f]{6}$/i.test(o.readingHex ?? '')), 'Every theme should define the central Quran reading-paper color');
   const classic = THEME_OPTIONS.find((o) => o.id === 'bookpaper');
   assert.equal(classic?.bgHex, '#FAF5ED', 'Classic Bookpaper should use the original page color');
   assert.equal(classic?.readingHex, '#FBF4E8', 'Classic Bookpaper should use a light, warm paper tone on the central Quran surface');
