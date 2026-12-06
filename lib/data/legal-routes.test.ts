@@ -43,8 +43,8 @@ if (!privacyContent.includes('Server memakai Quran Foundation Search API jika ja
   throw new Error('Privacy Policy does not describe both English search routes and their query recipients');
 }
 console.log('Passed: /privacy describes protected Quran Foundation search and direct Quran.com fallback in both languages');
-if (!privacyContent.includes('On both Android and web, selected recitations may stream from Quran Foundation, EveryAyah, or MP3Quran')
-  || !privacyContent.includes('Di Android maupun web, qari yang dipilih dapat diputar dari Quran Foundation, EveryAyah, atau MP3Quran')) {
+if (!privacyContent.includes('On both Android and web, built-in Al-Afasy recitation streams from Quran Foundation/Quran.com audio hosts; the other built-in Arabic reciters and the live full-surah catalog stream from MP3Quran')
+  || !privacyContent.includes('Di Android dan web, tilawah Al-Afasy bawaan diputar dari Quran Foundation/host audio Quran.com; qari Arab bawaan lainnya dan katalog surat penuh memakai MP3Quran')) {
   throw new Error('Privacy Policy must identify the shared audio providers on Android and web');
 }
 console.log('Passed: /privacy identifies shared audio providers on Android and web');
