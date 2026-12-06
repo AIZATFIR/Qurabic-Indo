@@ -675,3 +675,8 @@ The implementation below was later narrowed: new native offline downloads are no
 - Pemeriksaan `QuranAudioPlayer` menunjukkan Android mendukung unduhan user-selected MP3Quran full-surah ke app-private storage, dengan aksi hapus. Sumbernya tidak dibundel; player membatasi alur ini ke qari full-surah dengan URL MP3Quran yang lolos allowlist native. Al-Afasy tetap dapat disimpan per ayat atau satu surah melalui metadata Quran Foundation yang tersinkron.
 - `lib/audio/audio-preloader.test.ts` lulus 5/5, termasuk guard bahwa MP3Quran hanya dapat diunduh native dan berkas yang tersimpan tetap bisa dikelola. Ini bukan uji transfer atau playback di perangkat Android nyata.
 - Draf `android-offline.md` dan `audio-reciter-metadata.md` sudah diselaraskan. Simpan satu rekaman MP3Quran pilihan pengguna, izinkan penghapusan, dan jangan bundel atau membuat mirror massal; izin sumber membolehkan penggunaan materi/tautan, tetapi tidak menetapkan retensi jangka panjang.
+
+## Pemeriksaan versi sumber terjemahan offline (7 Desember 2026)
+
+- Katalog resmi QuranEnc yang diperiksa hari ini masih menerbitkan `indonesian_affairs` versi `1.0.1` dan `english_saheeh` versi `1.1.2`, sama dengan versi kedua snapshot yang dipatok aplikasi. Tidak perlu mengganti teks offline pada pemeriksaan ini.
+- Halaman syarat QuranEnc saat ini tetap mengizinkan unduh dan publikasi ulang dengan syarat teks tidak diubah, publisher/sumber/versi/transkripsi dicantumkan, sumber diberi tahu tentang catatan, versi terbaru dipakai, dan iklan yang tidak pantas tidak ditampilkan. Ini bukan verifikasi isi ayat per ayat atau pengujian update otomatis di perangkat Android.
