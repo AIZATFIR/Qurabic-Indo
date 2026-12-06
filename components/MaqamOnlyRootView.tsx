@@ -11,6 +11,7 @@ import TajRootFormsPanel from '@/components/TajRootFormsPanel';
 import type { LaneRootLexicon } from '@/lib/lexicon/types';
 import type { MaqamRootFamilyLemma } from '@/lib/lexicon/maqam';
 import type { AlQuranReading } from '@/lib/lexicon/al-quran-root-readings';
+import type { ArramoozForm } from '@/lib/lexicon/arramooz-shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 function posLabel(pos: string, english: boolean): string {
@@ -24,8 +25,6 @@ function posLabel(pos: string, english: boolean): string {
   if (pos.startsWith('adv')) return english ? 'Adverb' : 'Keterangan';
   return pos;
 }
-
-type ArramoozForm = { arabic: string; unvocalized: string; definition?: string; pos: 'noun' | 'verb'; wazn?: string; laneEnglishDefinition?: string; laneSourceCitation?: string };
 
 export default function MaqamOnlyRootView({ root, family, laneRoot, quranRootReading }: { root: MaqamOnlyRootEntry; family: MaqamRootFamilyLemma[]; laneRoot?: LaneRootLexicon | null; quranRootReading?: AlQuranReading | null }) {
   const { language, t } = useLanguage();
@@ -135,7 +134,7 @@ export default function MaqamOnlyRootView({ root, family, laneRoot, quranRootRea
       {(!hasLaneDefinition || arramoozOpen) && <>
         {arramoozState === 'loading' && <p role="status" className="text-base text-ink-secondary">{t('Memuat definisi kamus…', 'Loading dictionary entries…')}</p>}
         {arramoozState === 'error' && <div className="flex items-center gap-3"><p role="alert" className="text-base text-ink-secondary">{t('Definisi kamus belum termuat.', 'Dictionary entries could not be loaded.')}</p><button type="button" onClick={() => setArramoozRetry((n) => n + 1)} className="min-h-11 text-primary underline">{t('Coba lagi', 'Retry')}</button></div>}
-        {arramoozState === 'done' && arramoozForms.length > 0 && <ul className="divide-y divide-hairline border-y border-hairline">{arramoozForms.map((form, index) => <li key={`${form.unvocalized}:${index}`} className="space-y-2 py-4"><div className="flex flex-wrap items-baseline gap-x-4"><bdi lang="ar" dir="rtl" className="font-arabic text-2xl leading-relaxed text-ink-primary">{form.arabic}</bdi><span className="text-sm text-ink-secondary">{form.pos === 'verb' ? t('Kata kerja', 'Verb') : t('Nomina', 'Noun')}{form.wazn ? ` · ${form.wazn}` : ''}</span></div>{form.definition && <p lang="ar" dir="rtl" className="font-arabic text-lg leading-relaxed text-ink-primary">{form.definition}</p>}{form.laneEnglishDefinition && <div className="space-y-1 border-s-2 border-primary/40 ps-3"><p className="text-sm font-medium text-primary">Lane’s Arabic-English Lexicon · English</p><p lang="en" className="text-base leading-relaxed text-ink-primary">{form.laneEnglishDefinition}</p>{form.laneSourceCitation && <p className="text-sm text-ink-secondary">{form.laneSourceCitation}</p>}</div>}</li>)}</ul>}
+        {arramoozState === 'done' && arramoozForms.length > 0 && <ul className="divide-y divide-hairline border-y border-hairline">{arramoozForms.map((form, index) => <li key={`${form.unvocalized}:${index}`} className="space-y-2 py-4"><div className="flex flex-wrap items-baseline gap-x-4"><bdi lang="ar" dir="rtl" className="font-arabic text-2xl leading-relaxed text-ink-primary">{form.arabic}</bdi><span className="text-sm text-ink-secondary">{form.pos === 'verb' ? t('Kata kerja', 'Verb') : t('Nomina', 'Noun')}{form.wazn ? ` · ${form.wazn}` : ''}</span></div>{form.definition && <p lang="ar" dir="rtl" className="font-arabic text-lg leading-relaxed text-ink-primary">{form.definition}</p>}{form.laneEnglishDefinitions && <div className="space-y-2 border-s-2 border-primary/40 ps-3"><p className="text-sm font-medium text-primary">{t('Kutipan Lane (Inggris)', 'Lane excerpts (English)')}</p>{form.laneEnglishDefinitions.map((sense, senseIndex) => <div key={`${sense.sourceCitation}-${senseIndex}`} className="space-y-1"><p lang="en" className="text-base leading-relaxed text-ink-primary">{sense.text}</p><cite className="block text-sm not-italic text-ink-secondary">{sense.sourceCitation}</cite></div>)}</div>}</li>)}</ul>}
         {arramoozState === 'done' && arramoozForms.length === 0 && !arramoozHasMore && <p className="text-base text-ink-secondary">{t('Belum ada definisi Arramooz untuk akar ini.', 'No Arramooz definitions are indexed for this root.')}</p>}
         {arramoozMoreError && <p role="alert" className="text-base text-ink-secondary">{t('Definisi berikutnya belum termuat.', 'The next definitions could not be loaded.')}</p>}
         {arramoozHasMore && <button type="button" disabled={arramoozLoadingMore} onClick={loadMoreArramooz} className="min-h-11 text-base font-medium text-primary underline disabled:opacity-60">{arramoozLoadingMore ? t('Memuat definisi…', 'Loading definitions…') : arramoozMoreError ? t('Coba muat lagi', 'Retry definitions') : t('Muat definisi berikutnya', 'Load more definitions')}</button>}
