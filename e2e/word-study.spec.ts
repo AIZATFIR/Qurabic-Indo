@@ -68,6 +68,17 @@ test.describe('Word Study (Qurabic Indo) Polish & Visual Regression', () => {
     }
   });
 
+  test('English particle entries localize the Lane label and citation', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('qurabic_language', 'en'));
+    for (const particle of ['فِي', 'لَا']) {
+      await page.goto(`/kata/${encodeURIComponent(particle)}`, { waitUntil: 'domcontentloaded' });
+      const entry = page.locator('#lane-particle-entry');
+      await expect(entry).toBeVisible();
+      await expect(entry).toContainText('Lane’s Lexicon · original English');
+      await expect(entry).toContainText(/Part \d+, p\. \d+/);
+    }
+  });
+
   test('hovering a Quran word warms its entry before opening the study card', async ({ page }) => {
     const requests: string[] = [];
     page.on('request', request => {
