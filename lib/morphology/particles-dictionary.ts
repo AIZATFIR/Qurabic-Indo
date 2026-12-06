@@ -19,8 +19,8 @@ export interface QuranicParticleInfo {
 }
 
 const PARTICLE_PRIMARY_ENGLISH: Record<string, string> = {
-  في: 'in / inside', من: 'from / among', الى: 'to / toward / until', على: 'on / over / against',
-  عن: 'from / about', حتى: 'until / so that', ب: 'with / by', ل: 'for / to / belonging to',
+  في: 'in / inside', من: 'from / among', الي: 'to / toward / until', علي: 'on / over / against',
+  عن: 'from / about', حتي: 'until / so that', ب: 'with / by', ل: 'for / to / belonging to',
   ك: 'like / as', و: 'and / by', ف: 'so / then', ثم: 'then / afterward', او: 'or',
   ام: 'or (in a question)', بل: 'rather / instead', ان: 'indeed / that',
   ان_nafi: 'if / whether', كلا: 'No indeed! / Nay!', لا: 'no / not', ما: 'what / not',
@@ -28,6 +28,8 @@ const PARTICLE_PRIMARY_ENGLISH: Record<string, string> = {
   ان_syarat: 'if', الا: 'except / unless', يا: 'O (vocative)', لعل: 'perhaps / may',
   ليت: 'if only / would that', س: 'will / soon', سوف: 'will / in the future',
   مما: 'from what / of what', ومما: 'and from what / and of what', عما: 'about what / from what', مع: 'with',
+  قد: 'indeed / already / sometimes', لما: 'when / not yet', اذ: 'when / as',
+  لو: 'if / would that', لولا: 'if not / were it not for',
 };
 
 export function getQuranicParticleEnglishMeaning(token: string, tag?: string): string | undefined {

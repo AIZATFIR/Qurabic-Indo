@@ -149,4 +149,23 @@ test('Particles Dictionary & Zero-Fallback Placeholder Tests', async (t) => {
     }
   });
 
+  await t.test('10. Quranic particles have English glosses for common spellings', () => {
+    const cases: Array<[string, RegExp]> = [
+      ['إِلَىٰ', /to|toward|until/i],
+      ['عَلَىٰ', /on|over|against/i],
+      ['حَتَّىٰ', /until|so that/i],
+      ['قَدْ', /indeed|already|sometimes/i],
+      ['لَمَّا', /when|not yet/i],
+      ['إِذْ', /when|as/i],
+      ['لَوْ', /if|would that/i],
+      ['لَوْلَا', /if not|were it not/i],
+    ];
+
+    for (const [arabic, expectedGloss] of cases) {
+      const study = getWordStudy(arabic);
+      assert.match(study.primaryMeaning.textEnglish || '', expectedGloss, `${arabic} needs an English gloss`);
+      assert.equal(study.primaryMeaning.sourceBadgeEnglish, 'AI-assisted · unreviewed', `${arabic} needs honest source disclosure`);
+    }
+  });
+
 });
