@@ -45,6 +45,9 @@ test.describe('Word Study (Qurabic Indo) Polish & Visual Regression', () => {
     await page.goto('/kata/%D9%88%D9%8E', { waitUntil: 'domcontentloaded' });
     await expect(page.getByText('Pembacaan berbasis Al-Qur’an · al-quran.fr')).toBeVisible();
     await expect(page.getByText(/A conjunction that joins a term or a clause to what precedes/)).toBeVisible();
+    const laneParticleEntry = page.locator('#lane-particle-entry');
+    await expect(laneParticleEntry).toContainText('Lane’s Lexicon · teks asli Inggris');
+    await expect(laneParticleEntry.getByText(/using w as a conjunction/)).toBeVisible();
     const lane = page.locator('#lane-heading');
     await expect(page.getByText('Catatan berbantuan AI · belum ditelaah ahli')).toHaveCount(0);
     await expect(lane.getByText('Bagian 8, hlm. 3048')).toBeVisible();

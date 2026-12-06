@@ -32,6 +32,7 @@ import { getOfflineMaqamGlosses } from '@/lib/offline/maqam-glosses';
 import { registerQuranAudio } from '@/lib/audio/active-audio-registry';
 import { MAX_QURAN_WORD_GLOSS_LOCATIONS } from '@/lib/api/quran-word-gloss-limits';
 import { AlQuranReadingText } from '@/components/AlQuranReadingText';
+import { LaneSourceText } from '@/components/LaneSourceText';
 
 interface WordStudyProps {
   study: WordStudyViewModel;
@@ -358,6 +359,9 @@ export default function WordStudy({ study, onClose, isModalMode = false }: WordS
   const relevantLaneSenseIndex = lexical.senses.findIndex((sense) =>
     senseReferencesVerse(sense.text, resolvedSurahNumber, resolvedAyahNumber)
   );
+  const particleLaneSense = morphology.isParticle && lexical.senses.length > 0
+    ? lexical.senses[relevantLaneSenseIndex >= 0 ? relevantLaneSenseIndex : 0]
+    : undefined;
   const laneCitation = lexical.volume && lexical.page
     ? `Part ${lexical.volume}, p. ${lexical.page}`
     : lexical.senses[0]?.citation?.page
@@ -566,6 +570,25 @@ export default function WordStudy({ study, onClose, isModalMode = false }: WordS
                 ? `Particle${morphology.rawTag ? ' · Quranic Arabic Corpus' : ''}`
                 : `Harf${morphology.rawTag ? ' · Quranic Arabic Corpus' : ''}`}
             </p>
+          )}
+          {particleLaneSense && (
+            <section id="lane-particle-entry" className="mx-auto max-w-2xl border-s-2 border-primary/40 ps-4 text-start">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                <h3 className="text-sm font-semibold text-ink-secondary">
+                  {t('Lane’s Lexicon · teks asli Inggris', 'Lane’s Lexicon · original English')}
+                </h3>
+                <span className="text-sm text-ink-secondary">
+                  {particleLaneSense.citation.volume
+                    ? language === 'id'
+                      ? `Bagian ${particleLaneSense.citation.volume}, hlm. ${particleLaneSense.citation.page}`
+                      : `Part ${particleLaneSense.citation.volume}, p. ${particleLaneSense.citation.page}`
+                    : language === 'id'
+                      ? `hlm. ${particleLaneSense.citation.page}`
+                      : `p. ${particleLaneSense.citation.page}`}
+                </span>
+              </div>
+              <LaneSourceText text={particleLaneSense.text} className="mt-1 text-base leading-relaxed text-ink-primary sm:text-lg" />
+            </section>
           )}
           {lexical.quranicReadings?.map((reading, index) => (
             <div key={`${reading.racine}:${reading.categorie}:${index}`} className="mx-auto max-w-2xl border-s-2 border-primary/40 ps-4 text-start">
