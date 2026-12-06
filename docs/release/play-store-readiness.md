@@ -5,6 +5,7 @@ Riwayat audit lama di bawah mencatat tanggal dan commit masing-masing. Lihat bag
 ## Update reader audio offline (7 December 2026)
 
 - Fixed the native download path for MP3Quran full-surah recordings. The player already routed those recordings through native file storage and supported deletion, but the UI disabled the save action and the offline URL guard rejected new MP3Quran downloads. The guard now allows only validated MP3Quran HTTPS hosts on native platforms; browser downloads remain disabled. MP3Quran recordings without verse timings remain full-surah-only.
+- MP3Quran's official copyright statement permits developers to copy its material or use its links, and the contact page explicitly says this statement can be shared with Apple and Google. Qurabic saves only a user-selected full-surah file to private app storage, keeps source/reciter credit, and supports deletion; it does not bundle or mirror the catalog. [Copyright statement](https://www.mp3quran.net/eng/privacy/) · [Contact page](https://www.mp3quran.net/eng/contact-us).
 - Targeted audio-preloader suite: 5/5 passed; TypeScript passed. A physical Android download/playback check remains open because no device is connected. This code change does not clear the outstanding Play Console, data-rights, or production-service gates below.
 
 ## Latest verification (7 December 2026, after `3f01247`)
