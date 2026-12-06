@@ -2,6 +2,12 @@
 
 Riwayat audit lama di bawah mencatat tanggal dan commit masing-masing. Lihat bagian status production terkini sebelum mengambil keputusan rilis. Ini bukan pernyataan bahwa aplikasi sudah siap dipublikasikan.
 
+## Current work (7 December 2026, after PR #59)
+
+- Built a signed release candidate from the exact `origin/main` tree (`da8c1a30a980c2774f1444f70c91afa1e8d35e8b`) with the private local upload configuration. The official builder completed 156 Gradle tasks and validated package `com.qurabic.indo`, version `1.0.5` / code `6`, target SDK `36`, signature, and bundle. SHA-256: `fee2cb274a82af37b355b6d6a151ddbc0e2213ee0b67912825334dad08b1d356`. The AAB remains in private local storage; it was not uploaded. Version code availability and the upload-certificate fingerprint still need matching in Play Console.
+- PRs [#55](https://github.com/AIZATFIR/Qurabic-Indo/pull/55) and [#59](https://github.com/AIZATFIR/Qurabic-Indo/pull/59) are merged. Production reports the #59 deployment as successful; a live `/api/word-detail?word=ثُمَّ` response now returns Lane senses at Book I, Part 1, p. 351. The particle audit still has four forms without an exact Lane sense; no definitions were invented for them.
+- The app remains **not ready to publish**: written distribution clearance for QAC-derived annotations and EveryAyah recordings, production Quran Foundation credentials/scopes and rate-limit configuration, Play Console package/signing/version and Data safety review, and physical Android install/audio/offline validation remain open.
+
 ## Current work (4 December 2026, after PR #52)
 
 - PR [#52](https://github.com/AIZATFIR/Qurabic-Indo/pull/52) merged as `9a77851`; Vercel reported the production deployment complete at 15:03 UTC on 4 December 2026. It corrects QuranEnc English attribution to Noor International Center and preserves QuranEnc footnotes from the downloaded snapshot through the offline reader. The snapshot integrity test covers all 6,236 verses per language; TypeScript passed. A local production build passed with 23/23 static pages and the API routes listed; one existing `<img>` warning remains in `components/VideoCard.tsx:35`. The UI Playwright check was not completed after two local fixture/setup failures, so this is not claimed as verified in the browser or Android app.
