@@ -685,3 +685,8 @@ The implementation below was later narrowed: new native offline downloads are no
 
 - Pemeriksaan modul audio dengan `NODE_ENV=production` menghasilkan `translationAudioEnabled: false` dan nol kandidat URL untuk rekaman terjemahan. Pencarian sumber aplikasi juga tidak menemukan Web Speech API atau jalur text-to-speech. Tilawah yang diputar aplikasi tetap memakai rekaman qari manusia.
 - Ini mencegah suara sintetis, tetapi mode hands-free terjemahan manusia belum tersedia di production: rekaman terjemahan yang ada belum mempunyai hak distribusi yang terkonfirmasi. UI production menyatakan rekaman manusia tidak tersedia dan tidak menyediakan fallback TTS.
+
+## Kandidat izin audio terjemahan English (7 Desember 2026)
+
+- Katalog resmi QuranEnc mencantumkan audio ayat berbahasa English untuk edisi Rowwad Translation Center dan menyebut pelafalan terjemahan diawasi Islamic Content Association. Halamannya belum memastikan hak streaming aplikasi atau unduhan offline; sumber tersebut tetap dinonaktifkan. Katalog yang diperiksa tidak mencantumkan audio terjemahan Indonesia.
+- Draf pertanyaan hak streaming dan unduhan privat Android tersedia di [quranenc-audio-rights-request-draft.md](quranenc-audio-rights-request-draft.md). Draf belum dikirim; production tetap tanpa audio terjemahan sampai izin tertulis dan sifat rekamannya terkonfirmasi.
