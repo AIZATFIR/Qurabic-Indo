@@ -466,12 +466,16 @@ export function getCanonicalWordDetail(
   let lexiconResult: LexicalLookupResult;
   const cleanLemmaBw = lemmaBw ? lemmaBw.replace(/[{`~]/g, '') : undefined;
   const lemmaArabic = cleanLemmaBw ? buckwalterToArabic(cleanLemmaBw) : undefined;
+  const laneLemmaBw = isParticle ? lemmaBw : cleanLemmaBw;
+  const laneLemmaArabic = isParticle
+    ? stemRecord?.formArabic || stemRecord?.lemmaArabic || displayArabic || cleanInput
+    : lemmaArabic || cleanInput || cleanArabic;
 
   // Step 1: Direct Lemma / Preposition / Headword match in Lane
-  const laneLemma = getLaneLemmaRecord(cleanLemmaBw, lemmaArabic || cleanInput || cleanArabic, {
+  const laneLemma = getLaneLemmaRecord(laneLemmaBw, laneLemmaArabic, {
     isParticle,
     pos: morphInfo.pos,
-    quranOnly: Boolean(qacLookup || stemRecord)
+    quranOnly: !isParticle && Boolean(qacLookup || stemRecord)
   });
 
   if (laneLemma && laneLemma.senses && laneLemma.senses.length > 0) {

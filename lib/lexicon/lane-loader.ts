@@ -40,6 +40,13 @@ function normalizeArabicKey(text: string): string {
   return t.trim();
 }
 
+function normalizeVocalizedArabicKey(text: string): string {
+  return text
+    .replace(/[\u0610-\u061A\u0640\u06D6-\u06ED]/g, '')
+    .normalize('NFC')
+    .trim();
+}
+
 function loadChunk(chunkFilename: string): LaneEntryRecord[] | null {
   if (CHUNK_CACHE.has(chunkFilename)) {
     return CHUNK_CACHE.get(chunkFilename)!;
@@ -185,6 +192,7 @@ export function getLaneLemmaRecord(
 
   const queryHasShaddah = Boolean((lemmaArabic && lemmaArabic.includes('\u0651')) || (lemmaBw && lemmaBw.includes('~')));
   const queryHasHamzaBelow = lemmaArabic && lemmaArabic.includes('إ');
+  const queryVocalized = lemmaArabic ? normalizeVocalizedArabicKey(lemmaArabic) : '';
 
   let bestEntry: LaneEntryRecord | null = null;
   let highestScore = -1;
@@ -204,6 +212,10 @@ export function getLaneLemmaRecord(
           let score = 0;
           const eBare = e.bareword || e.headwordArabic.replace(/[\u0610-\u061A\u0640\u064B-\u065F\u0670\u06D6-\u06ED]/g, '').trim();
           const eHasShaddah = (e.headwordArabic && e.headwordArabic.includes('\u0651')) || (e.headwordBw && e.headwordBw.includes('~'));
+          const headwordVocalized = normalizeVocalizedArabicKey(e.headwordArabic);
+          if (options?.isParticle && !e.itype && queryVocalized && headwordVocalized === queryVocalized) {
+            score += 100;
+          }
 
           // 1. Shaddah agreement
           if (queryHasShaddah === eHasShaddah) {
