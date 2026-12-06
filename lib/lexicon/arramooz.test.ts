@@ -24,11 +24,23 @@ describe('Arramooz supplemental forms', () => {
       { arabic: 'صَبَّارٌ', pos: 'noun' },
     ];
     const enriched = attachLaneEnglishDefinitions(records, getLaneRootRecord('Sbr'));
-    assert.match(enriched[0].laneEnglishDefinition || '', /A stony tract/i);
-    assert.match(enriched[0].laneSourceCitation || '', /An Arabic-English Lexicon/);
+    const senses = enriched[0].laneEnglishDefinitions || [];
+    assert.match(senses.map((sense) => sense.text).join('\n'), /A stony tract/i);
+    assert.match(senses.map((sense) => sense.sourceCitation).join('\n'), /An Arabic-English Lexicon/);
     const homograph = attachLaneEnglishDefinitions([{ arabic: 'صُبَّارٌ', pos: 'noun' }], getLaneRootRecord('Sbr'));
-    assert.match(homograph[0].laneEnglishDefinition || '', /see SubaArN/i);
-    assert.doesNotMatch(homograph[0].laneEnglishDefinition || '', /stony tract/i);
+    assert.equal(homograph[0].laneEnglishDefinitions, undefined);
+  });
+
+  it('omits cross-references and retains direct senses with individual page citations', () => {
+    const patience = attachLaneEnglishDefinitions([{ arabic: 'صَبْرٌ', pos: 'noun' }], getLaneRootRecord('Sbr'))[0];
+    const senses = patience.laneEnglishDefinitions || [];
+    const text = senses.map((sense) => sense.text).join('\n');
+    assert.match(text, /Patience, or endurance/i);
+    assert.doesNotMatch(text, /inf\. n\. of 1|q\. v\./i);
+    assert.match(senses.map((sense) => sense.sourceCitation).join('\n'), /Part 4, p\. 1645/);
+
+    const referenceOnly = attachLaneEnglishDefinitions([{ arabic: 'تَصَبَّرَ', pos: 'verb' }], getLaneRootRecord('Sbr'))[0];
+    assert.equal(referenceOnly.laneEnglishDefinitions, undefined);
   });
 
   it('caps visible results without losing the full result count', () => {

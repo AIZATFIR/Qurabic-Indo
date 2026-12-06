@@ -8,15 +8,7 @@ import { ArrowLeft, BookOpen, Search } from 'lucide-react';
 import { useLanguage } from '@/lib/context/LanguageContext';
 import WordEtymologyModal from '@/components/WordEtymologyModal';
 import TajRootFormsPanel from '@/components/TajRootFormsPanel';
-
-interface ArramoozForm {
-  arabic: string;
-  unvocalized: string;
-  pos: 'noun' | 'verb';
-  wordType?: string;
-  wazn?: string;
-  definition?: string;
-}
+import type { ArramoozForm } from '@/lib/lexicon/arramooz-shared';
 interface ArramoozGroup {
   root: string;
   total: number;
@@ -390,6 +382,13 @@ function ArabicDictionaryContent() {
                 {form.definition
                   ? <p lang="ar" dir="rtl" className="text-start font-arabic text-lg leading-[1.9] text-ink-primary">{form.definition}</p>
                   : <p className="text-sm text-ink-mute">{t('Definisi kamus belum tersedia untuk bentuk ini.', 'No dictionary definition is available for this form.')}</p>}
+                {form.laneEnglishDefinitions && <div className="space-y-2 border-s-2 border-primary/30 ps-3">
+                  <p className="text-sm font-medium text-ink-secondary">{t('Kutipan Lane (Inggris)', 'Lane excerpts (English)')}</p>
+                  {form.laneEnglishDefinitions.map((sense, senseIndex) => <div key={`${sense.sourceCitation}-${senseIndex}`} className="space-y-1">
+                    <p lang="en" className="text-base leading-relaxed text-ink-primary">{sense.text}</p>
+                    <cite className="block text-sm not-italic text-ink-secondary">{sense.sourceCitation}</cite>
+                  </div>)}
+                </div>}
               </li>)}
             </ul>
             {!expanded && group.forms.length > 12 && <button type="button" onClick={() => setExpandedRoots((values) => [...values, group.root])} className="min-h-11 text-base text-primary underline underline-offset-4">{t(`Tampilkan ${group.forms.length - 12} bentuk yang cocok`, `Show ${group.forms.length - 12} matching forms`)}</button>}

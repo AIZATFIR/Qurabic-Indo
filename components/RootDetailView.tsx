@@ -551,10 +551,12 @@ export default function RootDetailView({ root: initialRoot, lemmaSamples: initia
               {visible.map((form, index) => <li key={`${form.pos}:${form.arabic}:${index}`} className="flex flex-wrap items-start justify-between gap-x-6 gap-y-1 py-3">
                 <div><p lang="ar" dir="rtl" className="font-arabic text-2xl leading-relaxed text-ink-primary">{form.arabic}</p><p className="text-sm text-ink-secondary">{form.pos === 'verb' ? t("Fi'il", 'Verb') : t('Isim', 'Noun')}{form.wordType ? ` · ${form.wordType}` : ''}{form.wazn ? ` · ${form.wazn}` : ''}</p></div>
                 {form.definition && <p lang="ar" dir="rtl" className="max-w-prose text-lg leading-[1.8] text-ink-secondary">{form.definition}</p>}
-                {form.laneEnglishDefinition && <div className="mt-2 max-w-prose space-y-1 border-s-2 border-primary/40 ps-3">
-                  <p className="text-sm font-medium text-primary">Lane’s Arabic-English Lexicon · English</p>
-                  <p lang="en" className="text-base leading-relaxed text-ink-primary">{form.laneEnglishDefinition}</p>
-                  {form.laneSourceCitation && <p className="text-sm text-ink-mute">{form.laneSourceCitation}</p>}
+                {form.laneEnglishDefinitions && <div className="mt-2 max-w-prose space-y-2 border-s-2 border-primary/40 ps-3">
+                  <p className="text-sm font-medium text-primary">{t('Kutipan Lane (Inggris)', 'Lane excerpts (English)')}</p>
+                  {form.laneEnglishDefinitions.map((sense, senseIndex) => <div key={`${sense.sourceCitation}-${senseIndex}`} className="space-y-1">
+                    <p lang="en" className="text-base leading-relaxed text-ink-primary">{sense.text}</p>
+                    <cite className="block text-sm not-italic text-ink-mute">{sense.sourceCitation}</cite>
+                  </div>)}
                 </div>}
               </li>)}
             </ul> : <p className="text-base text-ink-secondary">{t('Belum ada bentuk tambahan yang tercatat untuk akar ini.', 'No additional forms are indexed for this root.')}</p>}
