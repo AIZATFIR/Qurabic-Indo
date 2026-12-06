@@ -150,6 +150,11 @@ test('Particles Dictionary & Zero-Fallback Placeholder Tests', async (t) => {
   });
 
   await t.test('10. Quranic particles have English glosses for common spellings', () => {
+    for (const entry of Object.values(QURANIC_PARTICLES_DICTIONARY)) {
+      const study = getWordStudy(entry.arabic);
+      assert.ok(study.primaryMeaning.textEnglish?.trim(), `${entry.arabic} needs an English gloss`);
+    }
+
     const cases: Array<[string, RegExp]> = [
       ['إِلَىٰ', /to|toward|until/i],
       ['عَلَىٰ', /on|over|against/i],
