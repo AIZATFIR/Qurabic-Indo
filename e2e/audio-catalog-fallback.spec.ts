@@ -41,6 +41,8 @@ test('Al-Afasy recitation continues from an official audio host when the catalog
   await expect(qariSelect.locator('option')).toHaveCount(13);
   await expect(qariSelect.locator('option[value="al_luhaidan"]')).toHaveCount(1);
   await qariSelect.selectOption('al_luhaidan');
+  await expect(player.getByText('Qari dan imam di Riyadh · rekaman satu surat · MP3Quran', { exact: true })).toBeVisible();
+  await expect(player.getByRole('link', { name: 'Kanal resmi qari' })).toHaveAttribute('href', 'https://www.youtube.com/channel/UCXjC4G6_ixHS8bs9Elt4rIQ');
   await expect(player.getByRole('button', { name: 'Simpan rekaman surah Al-Kahf offline' })).toBeDisabled();
   await qariSelect.selectOption('alafasy');
   await expect(player.getByRole('button', { name: 'Simpan ayat 1 offline' })).toBeEnabled();

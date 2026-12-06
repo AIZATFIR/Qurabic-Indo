@@ -50,6 +50,7 @@ export interface QariMeta {
   arabicName: string;
   descriptionId: string;
   descriptionEn: string;
+  profileUrl?: string;
   everyAyahFolder: string;
   quranComSlug?: string;
   surahAudioBaseUrl?: string;
@@ -132,8 +133,9 @@ export const AVAILABLE_QARIS: QariMeta[] = [
     name: 'Syaikh Muhammad Al-Luhaidan',
     nameEnglish: 'Sheikh Muhammad Al-Luhaidan',
     arabicName: 'محمد اللحيدان',
-    descriptionId: 'Rekaman satu surat · MP3Quran',
-    descriptionEn: 'Full-surah recording · MP3Quran',
+    descriptionId: 'Qari dan imam di Riyadh · rekaman satu surat · MP3Quran',
+    descriptionEn: 'Qari and mosque imam in Riyadh · full-surah recording · MP3Quran',
+    profileUrl: 'https://www.youtube.com/channel/UCXjC4G6_ixHS8bs9Elt4rIQ',
     everyAyahFolder: '',
     surahAudioBaseUrl: 'https://cdn.mp3quran.net/audio/muhammad-luhaidan/r1',
     surahAudioFallbackUrl: 'https://server8.mp3quran.net/lhdan',
