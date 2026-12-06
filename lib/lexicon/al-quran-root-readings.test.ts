@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { getAlQuranWordReadings, getAlQuranRootReading, searchAlQuranRootReadings } from './al-quran-root-readings';
 import { getCanonicalRootDetail, getCanonicalWordDetail } from '../morphology/canonical-service';
+import { ROOT_DATABASE } from '../data/roots';
 
 describe('al-quran.fr root and particle readings', () => {
   it('searches the published root readings and paginates without mixing non-root categories', () => {
@@ -29,6 +30,12 @@ describe('al-quran.fr root and particle readings', () => {
     assert.equal(reading?.categorie, 'RACINE');
     assert.match(reading?.definition_en || '', /Core meaning/);
     assert.equal(getAlQuranRootReading('m-r-A'), null);
+  });
+
+  it('has a published root reading for 1540 of the 1642 indexed QAC roots', () => {
+    const covered = ROOT_DATABASE.filter((root) => getAlQuranRootReading(root.id) !== null);
+    assert.equal(ROOT_DATABASE.length, 1642);
+    assert.equal(covered.length, 1540);
   });
 
   it('returns every matching sourced particle sense instead of choosing one', () => {

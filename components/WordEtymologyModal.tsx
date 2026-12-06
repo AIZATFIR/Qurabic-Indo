@@ -7,6 +7,10 @@ import WordStudy from './WordStudy';
 import { useLanguage } from '@/lib/context/LanguageContext';
 import { useTheme } from '@/lib/context/ThemeContext';
 import { WordStudyViewModel } from '@/lib/lexicon/types';
+import type { AlQuranReading } from '@/lib/lexicon/al-quran-root-readings';
+import { getOfflineAlQuranRootReading } from '@/lib/offline/al-quran-root-readings';
+import { AlQuranReadingText } from '@/components/AlQuranReadingText';
+import { SOURCES_REGISTRY } from '@/lib/data/sources';
 import { useModalBackHandler } from '@/lib/hooks/useModalBackHandler';
 import { getWordDetailUrl, loadWordDetail } from '@/lib/api/word-detail-client';
 
@@ -52,6 +56,7 @@ export default function WordEtymologyModal({
   const { layoutMode } = useTheme();
   const classic = layoutMode === 'classic';
   const [loadError, setLoadError] = useState(false);
+  const [offlineRootReading, setOfflineRootReading] = useState<AlQuranReading | null>(null);
   const [asyncStudy, setAsyncStudy] = useState<WordStudyViewModel | null>(null);
   const [retryCount, setRetryCount] = useState(0);
 
@@ -59,6 +64,7 @@ export default function WordEtymologyModal({
   useEffect(() => {
     setAsyncStudy(null);
     setLoadError(false);
+    setOfflineRootReading(null);
   }, [isOpen, wordArabic]);
 
   // Fetch authoritative server-side WordStudy when modal opens
@@ -80,6 +86,17 @@ export default function WordEtymologyModal({
       ayahArabic,
       ayahIndo,
     });
+    const loadOfflineRootFallback = () => {
+      if (entryMode !== 'quran' || !matchedRootSlug) return;
+      void getOfflineAlQuranRootReading(matchedRootSlug)
+        .then((reading) => { if (isMounted) setOfflineRootReading(reading); })
+        .catch(() => undefined);
+    };
+    if (entryMode === 'quran' && !navigator.onLine) {
+      setLoadError(true);
+      loadOfflineRootFallback();
+      return () => { isMounted = false; };
+    }
     loadWordDetail(url)
       .then(json => {
         const payload = (json.data?.study || json.study) as WordStudyViewModel | undefined;
@@ -96,14 +113,22 @@ export default function WordEtymologyModal({
               surahNameIndo,
             },
           } : payload);
-        } else if (isMounted) { setLoadError(true); }
+        } else if (isMounted) {
+          setLoadError(true);
+          loadOfflineRootFallback();
+        }
       })
-      .catch(() => { if (isMounted) setLoadError(true); });
+      .catch(() => {
+        if (isMounted) {
+          setLoadError(true);
+          loadOfflineRootFallback();
+        }
+      });
 
     return () => {
       isMounted = false;
     };
-  }, [isOpen, wordArabic, surahNumber, ayahNumber, wordIndex, meaningIndo, surahNameIndo, ayahArabic, ayahIndo, retryCount]);
+  }, [isOpen, wordArabic, matchedRootSlug, entryMode, surahNumber, ayahNumber, wordIndex, meaningIndo, surahNameIndo, ayahArabic, ayahIndo, retryCount]);
 
   // Mobile Back Button / Browser History Interception
   const { handleClose } = useModalBackHandler(isOpen, onClose, { modalName: 'word_study' });
@@ -195,6 +220,22 @@ export default function WordEtymologyModal({
               <Link href={`/akar/${encodeURIComponent(matchedRootSlug)}`} className="font-medium text-primary underline-offset-2 hover:underline">{t('Indeks akar', 'Root index')}</Link>
               <p>{t('Morfologi · Quranic Arabic Corpus', 'Morphology · Quranic Arabic Corpus')}</p>
             </div>
+          </section>}
+
+          {offlineRootReading && <section className="mt-5 space-y-3 border-s-2 border-primary/40 ps-4 sm:ps-5" aria-labelledby="offline-root-reading-title">
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <h2 id="offline-root-reading-title" className="text-lg font-semibold text-ink-primary">{t('Pembacaan akar dalam Al-Qur’an', 'A Quran-based root reading')}</h2>
+              <a href={SOURCES_REGISTRY.quranRootReading.url} target="_blank" rel="noopener noreferrer" className="min-h-11 inline-flex items-center text-sm font-medium text-primary underline underline-offset-4">al-Quran.fr</a>
+            </div>
+            <AlQuranReadingText text={offlineRootReading.definition_en.split(/\n\s*\*\*Uses\*\*/)[0]} />
+            <p className="text-sm leading-relaxed text-ink-secondary">{t('Teks sumber berbahasa Inggris. Penerbit menyatakan AI membantu draf dan kritik; penulis manusia meninjau serta menetapkan tiap entri. Ini pembacaan pemakaian Al-Qur’an, bukan kamus klasik atau kesepakatan ilmiah.', 'Original English. The publisher says AI assisted drafting and critique; the human author reviews and decides each entry. This is a Quran-based reading, not a classical dictionary or scholarly consensus.')}</p>
+            <details>
+              <summary className="min-h-11 cursor-pointer py-2 text-base font-medium text-primary">{t('Lihat contoh dan teks Arab', 'Read examples and Arabic source')}</summary>
+              <div className="space-y-4 py-2">
+                <AlQuranReadingText text={offlineRootReading.definition_en.split(/\n\s*\*\*Uses\*\*/)[1] ? `**Uses**${offlineRootReading.definition_en.split(/\n\s*\*\*Uses\*\*/)[1]}` : offlineRootReading.definition_en} />
+                <AlQuranReadingText text={offlineRootReading.definition_ar} language="ar" />
+              </div>
+            </details>
           </section>}
 
           <div className="py-5 text-center" role={loadError ? 'alert' : 'status'} aria-live="polite">

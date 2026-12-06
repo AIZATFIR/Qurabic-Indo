@@ -1,7 +1,7 @@
 const SHELL_CACHE = 'qurabic-reader-shell-v2';
 const RUNTIME_CACHE = 'qurabic-static-runtime-v1';
 const SHELL_PATHS = ['/', '/baca', '/offline.html'];
-const SHELL_DATA_PATHS = ['/data/maqam-glosses.json'];
+const SHELL_DATA_PATHS = ['/data/maqam-glosses.json', '/api/offline/root-readings'];
 const MAX_RUNTIME_ENTRIES = 120;
 
 self.addEventListener('install', (event) => {
@@ -92,7 +92,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  if (url.pathname === '/data/maqam-glosses.json') {
+  if (SHELL_DATA_PATHS.includes(url.pathname)) {
     event.respondWith((async () => {
       const shell = await caches.open(SHELL_CACHE);
       const cached = await shell.match(request);

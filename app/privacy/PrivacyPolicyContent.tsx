@@ -24,7 +24,7 @@ export default function PrivacyPolicyContent() {
     ? [
         {
           title: 'Information stored on your device',
-          body: 'Qurabic stores reading preferences, language and theme choices, saved roots, recent searches, and audio settings in your browser or the app’s private storage. When you choose to download the offline pack, Quran text and the Indonesian Kemenag RI and English Saheeh International translations are also stored on your device. If Quran Foundation Content Sync is available, Indonesian and English word-by-word meanings are stored in the same offline pack. In a browser, saved audio stays in browser storage. On Android, downloaded recitations are kept in Qurabic’s private app storage and are removed when the app is uninstalled. Qurabic does not sync this local data to a Qurabic account.',
+          body: 'Qurabic stores reading preferences, language and theme choices, saved roots, recent searches, and audio settings in your browser or the app’s private storage. When you choose to download the offline pack, Quran text and the Indonesian Kemenag RI and English Saheeh International translations are also stored on your device. If Quran Foundation Content Sync is available, Indonesian and English word-by-word meanings are stored in the same offline pack. After the reader loads online, it also caches the cited English al-Quran.fr root readings for offline word-study fallback. In a browser, saved audio stays in browser storage. On Android, downloaded recitations are kept in Qurabic’s private app storage and are removed when the app is uninstalled. Qurabic does not sync this local data to a Qurabic account.',
         },
         {
           title: 'Requests to Qurabic',
@@ -46,7 +46,7 @@ export default function PrivacyPolicyContent() {
     : [
         {
           title: 'Informasi yang disimpan di perangkat',
-          body: 'Qurabic menyimpan preferensi membaca, pilihan bahasa dan tema, akar kata tersimpan, pencarian terakhir, serta pengaturan audio di browser atau penyimpanan privat aplikasi. Jika Anda memilih mengunduh paket offline, teks Al-Qur’an beserta terjemahan Kemenag RI dan Saheeh International juga disimpan di perangkat. Jika Quran Foundation Content Sync tersedia, arti kata per kata bahasa Indonesia dan English ikut disimpan dalam paket yang sama. Di browser, audio tersimpan di penyimpanan browser. Di Android, rekaman yang diunduh disimpan di penyimpanan privat Qurabic dan terhapus saat aplikasi di-uninstall. Data lokal ini tidak disinkronkan ke akun Qurabic.',
+          body: 'Qurabic menyimpan preferensi membaca, pilihan bahasa dan tema, akar kata tersimpan, pencarian terakhir, serta pengaturan audio di browser atau penyimpanan privat aplikasi. Jika Anda memilih mengunduh paket offline, teks Al-Qur’an beserta terjemahan Kemenag RI dan Saheeh International juga disimpan di perangkat. Jika Quran Foundation Content Sync tersedia, arti kata per kata bahasa Indonesia dan English ikut disimpan dalam paket yang sama. Setelah pembaca dimuat online, bacaan akar berbahasa Inggris dari al-Quran.fr yang bersumber juga disimpan dalam cache untuk fallback bedah kata offline. Di browser, audio tersimpan di penyimpanan browser. Di Android, rekaman yang diunduh disimpan di penyimpanan privat Qurabic dan terhapus saat aplikasi di-uninstall. Data lokal ini tidak disinkronkan ke akun Qurabic.',
         },
         {
           title: 'Permintaan ke Qurabic',
