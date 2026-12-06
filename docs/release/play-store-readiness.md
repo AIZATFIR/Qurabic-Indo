@@ -2,6 +2,12 @@
 
 Riwayat audit lama di bawah mencatat tanggal dan commit masing-masing. Lihat bagian status production terkini sebelum mengambil keputusan rilis. Ini bukan pernyataan bahwa aplikasi sudah siap dipublikasikan.
 
+## Signed Android candidate (7 December 2026)
+
+- Rebuilt from `origin/main` commit `3f4a75f44ee214e3c024f37ac3ff4f117799d557` with the private local upload signing configuration. Gradle completed 156 tasks; the release builder validated the signature, bundle, package `com.qurabic.indo`, version `1.0.6` / code `7`, min SDK `24`, and target SDK `36`.
+- Private artifact: `~/.local/share/qurabic-android-upload/qurabic-1.0.6-code7.aab` (3,082,457 bytes), SHA-256 `d5c1396ad8221af4d0e1d872b911880b0270f35ee4fe9ddd22da9c4895251629`. It has not been uploaded. Confirm code availability and the upload certificate in Play Console first.
+- The Android shell loads the live Qurabic web app; this bundle build does not prove offline startup or physical-device playback. Distribution rights for QAC-derived data, Quran Foundation production configuration, Play Console declarations, and Android device validation remain open. The app is not yet ready to publish.
+
 ## Offline sourced root fallback (7 December 2026)
 
 - The service-worker index now has one cited source record for all 1,642 QAC roots: 1,540 al-Quran.fr root readings, 99 Lane entries, and 3 Quranic Arabic Corpus form-gloss summaries. Lane keeps volume/page citations; QAC links to each corpus root and limits its meaning to the Quranic form glosses; al-Quran.fr retains its AI-assisted drafting and human-review disclosure.
