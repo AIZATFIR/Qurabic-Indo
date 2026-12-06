@@ -3,6 +3,8 @@ import { describe, it } from 'node:test';
 import { attachLaneEnglishDefinitions, filterOtherArabicForms, type ArramoozForm } from './arramooz-shared';
 import { getArramoozForms } from './arramooz';
 import { getLaneRootRecord } from './lane-loader';
+import { NextRequest } from 'next/server';
+import { GET as searchArramooz } from '../../app/api/arramooz/search/route';
 
 describe('Arramooz supplemental forms', () => {
   it('removes forms already listed in the Quranic family regardless of diacritics', () => {
@@ -41,6 +43,18 @@ describe('Arramooz supplemental forms', () => {
 
     const referenceOnly = attachLaneEnglishDefinitions([{ arabic: 'تَصَبَّرَ', pos: 'verb' }], getLaneRootRecord('Sbr'))[0];
     assert.equal(referenceOnly.laneEnglishDefinitions, undefined);
+  });
+
+  it('includes Lane definitions in the first API response when a root is opened', async () => {
+    const response = await searchArramooz(new NextRequest('http://localhost/api/arramooz/search?root=%D8%B5%D8%A8%D8%B1'));
+    const payload = await response.json();
+
+    assert.equal(response.status, 200);
+    assert.ok(payload.groups[0].forms.some((form: ArramoozForm) =>
+      form.laneEnglishDefinitions?.some((sense) =>
+        /Patience, or endurance/i.test(sense.text) && sense.sourceCitation.includes('An Arabic-English Lexicon'),
+      ),
+    ));
   });
 
   it('caps visible results without losing the full result count', () => {

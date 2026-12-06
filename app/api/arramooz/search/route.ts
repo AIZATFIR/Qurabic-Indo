@@ -118,7 +118,7 @@ export async function GET(request: NextRequest) {
     const rootPage = await findRoots(term, exactRoot, exactRoot ? 0 : offset);
     const groups = await Promise.all(rootPage.roots.map(async (item) => {
       const group = await loadRoot(item, paginateForms ? offset : 0, paginateForms);
-      if (!paginateForms) return group;
+      if (!exactRoot) return group;
       const laneRoot = getLaneRootRecord(arabicToBuckwalter(item));
       return { ...group, forms: attachLaneEnglishDefinitions(group.forms, laneRoot) };
     }));
