@@ -192,7 +192,7 @@ export default function OfflineQuranPackActions() {
       await refreshPackageState();
       await refreshReaderShellState();
       setNotice(usedLicensedSources
-        ? t('Teks dan terjemahan lengkap tersimpan. Sumber: Tanzil 1.1, Kemenag 1.0.1, Saheeh International 1.1.2. Audio dan bedah kata perlu diunduh atau koneksi terpisah.', 'The complete text and translations are saved. Sources: Tanzil 1.1, Kemenag 1.0.1, Saheeh International 1.1.2. Audio and word study need a separate download or connection.')
+        ? t('Teks dan terjemahan lengkap tersimpan. Sumber: Tanzil 1.1, Kemenag 1.0.1, Noor International Center 1.1.2. Audio dan bedah kata perlu diunduh atau koneksi terpisah.', 'The complete text and translations are saved. Sources: Tanzil 1.1, Kemenag 1.0.1, Noor International Center 1.1.2. Audio and word study need a separate download or connection.')
         : persistentStorage
           ? t('Teks, dua terjemahan, dan arti kata per kata tersimpan di perangkat.', 'Quran text, both translations, and word-by-word meanings are saved on this device.')
           : t('Teks, terjemahan, dan arti kata per kata tersimpan. Sistem dapat mengelola ulang penyimpanan saat ruang sangat terbatas.', 'Text, translations, and word-by-word meanings are saved. The system may reclaim storage when space is critically low.'));

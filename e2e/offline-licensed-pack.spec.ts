@@ -101,8 +101,10 @@ test('saves complete Tanzil and QuranEnc packs and reads them after network loss
   await page.getByRole('button', { name: 'Pengaturan Tampilan' }).click();
   await page.getByRole('button', { name: 'Simpan semua surah', exact: true }).click();
 
-  await expect(page.getByRole('status').filter({ hasText: 'Teks dan terjemahan lengkap tersimpan.' }))
-    .toBeVisible({ timeout: 90_000 });
+  const savedNotice = page.getByRole('status').filter({ hasText: 'Teks dan terjemahan lengkap tersimpan.' });
+  await expect(savedNotice).toBeVisible({ timeout: 90_000 });
+  await expect(savedNotice).toContainText('Noor International Center 1.1.2');
+  await expect(savedNotice).not.toContainText('Saheeh International');
   const counts = await page.evaluate(async (databaseVersion) => {
     const database = await new Promise<IDBDatabase>((resolve, reject) => {
       const request = indexedDB.open('qurabic-quran-content', databaseVersion);
