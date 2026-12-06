@@ -34,7 +34,7 @@ The adapted SQLite index `lib/data/taj-al-arus-roots.sqlite` and its original so
 
 ## Quranic Arabic Corpus morphology
 
-The QAC v0.4 morphology file and precompiled indexes are attributed to the Language Research Group, University of Leeds. The [download terms](https://corpus.quran.com/download/) permit use in apps with attribution and no modifications; the [FAQ](https://corpus.quran.com/faq.jsp) separately describes downloaded annotation as non-commercial research data. Qurabic has requested no written clarification, so commercial or monetized Play distribution is not cleared. Do not treat the repository's GPL label as resolving this conflict.
+The QAC v0.4 morphology file and precompiled indexes are attributed to the Language Research Group, University of Leeds. The [download terms](https://corpus.quran.com/download/) permit verbatim app use with attribution; the [FAQ](https://corpus.quran.com/faq.jsp) separately limits downloaded annotation to non-commercial research. Qurabic has not received written clarification covering its current public repository, website, and Play Store distribution, including a free app. Do not treat the repository's GPL label as resolving this conflict.
 
 - Source: https://corpus.quran.com/
 - Local source: `lib/quranic-corpus-morphology-0.4.txt`

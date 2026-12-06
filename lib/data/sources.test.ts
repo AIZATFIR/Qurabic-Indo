@@ -25,6 +25,10 @@ const morphSource = getSourceInfo('morphology');
 if (!morphSource.authority.includes('Leeds') && !morphSource.name.includes('Quranic Arabic Corpus')) {
   throw new Error(`Expected Leeds / Quranic Corpus in morphology source but got ${morphSource.name}`);
 }
+if (!morphSource.description.includes('termasuk aplikasi gratis')
+  || !morphSource.descriptionEnglish.includes('including free apps')) {
+  throw new Error('QAC source notes must keep the Play Store permission caveat for free and paid app distribution');
+}
 console.log('✅ Test passed: Morphology is correctly attributed to Quranic Arabic Corpus (University of Leeds)');
 
 const maqamSource = getSourceInfo('maqamGloss');
