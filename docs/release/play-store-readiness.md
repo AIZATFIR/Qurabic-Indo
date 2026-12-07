@@ -2,6 +2,13 @@
 
 Riwayat audit lama di bawah mencatat tanggal dan commit masing-masing. Lihat bagian status production terkini sebelum mengambil keputusan rilis. Ini bukan pernyataan bahwa aplikasi sudah siap dipublikasikan.
 
+## Latest production update (7 December 2026, `e5a30c8`)
+
+- Verse-search requests from the app now send the search phrase in a JSON `POST` body instead of the Qurabic API URL. The endpoint retains `GET` compatibility; both methods returned HTTP 200 with 30 results in local integration checks. The first-party POST rejects declared request bodies over 4 KiB and shares the existing rate limit.
+- The Indonesian and English Privacy Policy and Play Data safety draft now distinguish verse search from root/word lookups and search links that may still put terms in URLs. Actual Vercel request-body logging and the project's log configuration remain unverified; no claim is made that Vercel cannot process the phrase.
+- TypeScript passed; focused Playwright coverage passed 2/2 for body-vs-URL behavior and paginated retry. GitHub commit status reports Vercel **success** for `e5a30c8`.
+- This web-only change does not alter the signed Android AAB. It does not clear the open Play Console, rights, Data safety traffic/log review, or physical Android validation gates; Qurabic is not yet proven ready to publish.
+
 ## Signed Android candidate (7 December 2026)
 
 - **Repository data cleanup (7 December 2026):** removed 117 unused Quran.com WBW exports and five unreferenced legacy generation/sync scripts from the current tree after the user's cleanup request. The app's live Quran.com API word-gloss path is unchanged. A 2.5 MB recovery archive with 123 tar entries is stored outside the repository. This removes the data from future tree snapshots, not from existing Git history; do not rewrite public history without separate authorization.
