@@ -298,7 +298,7 @@ test('reader offers nine paper colours with an accessible selected state', async
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'bookpaper');
   await expect(page.locator('body')).toHaveCSS('background-image', /repeating-linear-gradient/);
   const readingPaper = page.locator('[data-ui="quran-reading-surface"]');
-  await expect(readingPaper).toHaveCSS('background-color', 'rgb(241, 229, 209)');
+  await expect(readingPaper).toHaveCSS('background-color', 'rgb(244, 227, 195)');
   await expect(readingPaper).toHaveCSS('background-image', /repeating-linear-gradient/);
 });
 
