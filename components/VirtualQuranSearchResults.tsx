@@ -271,7 +271,12 @@ export default function VirtualQuranSearchResults({
     const timer = window.setTimeout(async () => {
       try {
         const networkSignal = AbortSignal.any([controller.signal, AbortSignal.timeout(8_000)]);
-        const response = await fetch(`/api/search/ayah?q=${encodeURIComponent(query)}&language=${language}&page=1`, { signal: networkSignal });
+        const response = await fetch('/api/search/ayah', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ q: query, language, page: 1 }),
+          signal: networkSignal,
+        });
         if (!response.ok) {
           await response.json().catch(() => null);
           throw new Error('Ayah search unavailable');
@@ -321,8 +326,12 @@ export default function VirtualQuranSearchResults({
       } else if (ayahSearchSource === 'quran-com') {
         payload = await searchEnglishVersesWithQuranCom(query, requestedPage, controller.signal);
       } else {
-        const params = new URLSearchParams({ q: query, language, page: String(requestedPage) });
-        const response = await fetch(`/api/search/ayah?${params}`, { signal: controller.signal });
+        const response = await fetch('/api/search/ayah', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ q: query, language, page: requestedPage }),
+          signal: controller.signal,
+        });
         if (!response.ok) throw new Error('Ayah search page unavailable');
         payload = await response.json();
       }

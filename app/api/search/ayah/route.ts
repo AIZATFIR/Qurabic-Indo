@@ -35,14 +35,17 @@ function isRateLimited(request: NextRequest): boolean {
   return current.count > RATE_LIMIT;
 }
 
-export async function GET(request: NextRequest) {
-  if (isRateLimited(request)) {
-    return NextResponse.json({ error: 'Search is temporarily rate limited.' }, { status: 429 });
-  }
-  const query = (request.nextUrl.searchParams.get('q') || '').trim();
+function rateLimitResponse(request: NextRequest) {
+  return isRateLimited(request)
+    ? NextResponse.json({ error: 'Search is temporarily rate limited.' }, { status: 429 })
+    : null;
+}
+
+async function handleSearch(request: NextRequest, params: URLSearchParams) {
+  const query = (params.get('q') || '').trim();
   if (query.length < 2 || query.length > 80) return NextResponse.json({ results: [] });
-  const language = request.nextUrl.searchParams.get('language') === 'en' ? 'en' : 'id';
-  const requestedPage = Number(request.nextUrl.searchParams.get('page') || '1');
+  const language = params.get('language') === 'en' ? 'en' : 'id';
+  const requestedPage = Number(params.get('page') || '1');
   const page = Number.isInteger(requestedPage) ? Math.max(1, Math.min(requestedPage, 1000)) : 1;
 
   try {
@@ -111,4 +114,35 @@ export async function GET(request: NextRequest) {
       error: language === 'en' ? 'Verse search is unavailable.' : 'Pencarian ayat tidak tersedia.',
     }, { status: 500 });
   }
+}
+
+export function GET(request: NextRequest) {
+  const limited = rateLimitResponse(request);
+  if (limited) return limited;
+  return handleSearch(request, request.nextUrl.searchParams);
+}
+
+export async function POST(request: NextRequest) {
+  const limited = rateLimitResponse(request);
+  if (limited) return limited;
+  const contentLength = Number(request.headers.get('content-length') || 0);
+  if (contentLength > 4096) {
+    return NextResponse.json({ error: 'Search request is too large.' }, { status: 413 });
+  }
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: 'Invalid search request.' }, { status: 400 });
+  }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return NextResponse.json({ error: 'Invalid search request.' }, { status: 400 });
+  }
+  const values = body as Record<string, unknown>;
+  const params = new URLSearchParams({
+    q: typeof values.q === 'string' ? values.q : '',
+    language: values.language === 'en' ? 'en' : 'id',
+    page: String(values.page ?? 1),
+  });
+  return handleSearch(request, params);
 }

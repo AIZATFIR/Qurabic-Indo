@@ -28,7 +28,7 @@ export default function PrivacyPolicyContent() {
         },
         {
           title: 'Requests to Qurabic',
-          body: 'When you search verse text, an Arabic root, word, or particle, the search term is sent to a Qurabic API to find matching content. Search terms are included in the request URL. The app is hosted by Vercel, which processes the request and standard technical metadata under its own policies. Qurabic does not provide an account service or maintain a separate server-side search history.',
+          body: 'When you search verse text, an Arabic root, word, or particle, the search term is sent to a Qurabic API to find matching content. Verse searches sent from the app use a JSON request body; some root, word, and particle lookups or search links may include terms in the URL. Vercel processes requests and standard technical metadata under its own policies. Qurabic does not provide an account service or maintain a separate server-side search history.',
         },
         {
           title: 'External services',
@@ -36,7 +36,7 @@ export default function PrivacyPolicyContent() {
         },
         {
           title: 'Retention and deletion',
-          body: 'Qurabic does not keep a separate server-side search history. Search terms appear in request URLs and may be processed in Vercel runtime logs. Vercel lists runtime log retention as Hobby: 1 hour, Pro: 1 day, Enterprise: 3 days, and up to 30 days with Observability Plus. This project’s Vercel plan has not been confirmed, so its exact log-retention period is unknown. See Vercel’s runtime log documentation and Privacy Notice. To remove data stored on your device, follow Your choices and deletion below.',
+          body: 'Qurabic does not keep a separate server-side search history. Verse-search phrases sent from the app are in the request body; search links and some root, word, and particle lookups can include terms in request URLs and may be processed in Vercel runtime logs. Vercel lists runtime log retention as Hobby: 1 hour, Pro: 1 day, Enterprise: 3 days, and up to 30 days with Observability Plus. This project’s Vercel plan has not been confirmed, so its exact log-retention period is unknown. See Vercel’s runtime log documentation and Privacy Notice. To remove data stored on your device, follow Your choices and deletion below.',
         },
         {
           title: 'Your choices and deletion',
@@ -50,7 +50,7 @@ export default function PrivacyPolicyContent() {
         },
         {
           title: 'Permintaan ke Qurabic',
-          body: 'Saat mencari teks ayat, akar kata, kata Arab, atau partikel, istilah pencarian dikirim ke API Qurabic untuk menemukan konten yang cocok. Istilah pencarian tercantum di URL permintaan. Aplikasi di-host oleh Vercel, yang memproses permintaan dan metadata teknis standar sesuai kebijakannya. Qurabic tidak menyediakan akun atau membuat riwayat pencarian server tersendiri.',
+          body: 'Saat mencari teks ayat, akar kata, kata Arab, atau partikel, istilah pencarian dikirim ke API Qurabic untuk menemukan konten yang cocok. Pencarian ayat dari aplikasi memakai body permintaan JSON; pencarian akar kata, kata, partikel, atau tautan pencarian tertentu dapat mencantumkan istilah di URL. Vercel memproses permintaan dan metadata teknis standar sesuai kebijakannya. Qurabic tidak menyediakan akun atau membuat riwayat pencarian server tersendiri.',
         },
         {
           title: 'Layanan pihak ketiga',
@@ -58,7 +58,7 @@ export default function PrivacyPolicyContent() {
         },
         {
           title: 'Retensi dan penghapusan',
-          body: 'Qurabic tidak menyimpan riwayat pencarian tersendiri di server. Istilah pencarian muncul di URL permintaan dan dapat diproses dalam log runtime Vercel. Vercel mencantumkan masa simpan log runtime: Hobby: 1 jam, Pro: 1 hari, Enterprise: 3 hari, dan hingga 30 hari dengan Observability Plus. Paket Vercel yang dipakai proyek ini belum dikonfirmasi, jadi masa simpan log yang tepat belum diketahui. Lihat dokumentasi log runtime dan Pemberitahuan Privasi Vercel. Untuk menghapus data di perangkat, ikuti bagian Pilihan dan penghapusan data di bawah.',
+          body: 'Qurabic tidak menyimpan riwayat pencarian tersendiri di server. Pencarian ayat dari aplikasi dikirim dalam body permintaan; tautan pencarian dan beberapa pencarian akar, kata, atau partikel dapat mencantumkan istilah di URL dan diproses dalam log runtime Vercel. Vercel mencantumkan masa simpan log runtime: Hobby: 1 jam, Pro: 1 hari, Enterprise: 3 hari, dan hingga 30 hari dengan Observability Plus. Paket Vercel yang dipakai proyek ini belum dikonfirmasi, jadi masa simpan log yang tepat belum diketahui. Lihat dokumentasi log runtime dan Pemberitahuan Privasi Vercel. Untuk menghapus data di perangkat, ikuti bagian Pilihan dan penghapusan data di bawah.',
         },
         {
           title: 'Pilihan dan penghapusan data',

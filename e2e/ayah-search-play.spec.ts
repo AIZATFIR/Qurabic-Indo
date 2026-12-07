@@ -21,6 +21,24 @@ function silentWav(durationSeconds = 2): Buffer {
   return wav;
 }
 
+test('verse search sends the search phrase in the request body, not the URL', async ({ page }) => {
+  let requestUrl = '';
+  let requestMethod = '';
+  let requestBody: unknown;
+  await page.route('**/api/search/ayah**', async (route) => {
+    const request = route.request();
+    requestUrl = request.url();
+    requestMethod = request.method();
+    requestBody = request.postDataJSON();
+    await route.fulfill({ status: 200, json: { results: [] } });
+  });
+
+  await page.goto('/cari?q=privacy+phrase', { waitUntil: 'domcontentloaded' });
+  await expect.poll(() => requestMethod).toBe('POST');
+  expect(requestUrl).not.toContain('privacy');
+  expect(requestBody).toMatchObject({ q: 'privacy phrase', language: 'id', page: 1 });
+});
+
 test('ayah search starts the selected recitation in its compact player', async ({ page }) => {
   await mockQuranFoundationAudio(page);
   const fulfillAudio = (route: Route) => route.fulfill({
@@ -90,8 +108,11 @@ test('ayah search appends later pages and retries without losing the first page'
   }));
   let secondPageAttempts = 0;
   await page.route('**/api/search/ayah**', async (route) => {
-    const url = new URL(route.request().url());
-    if (url.searchParams.get('page') === '2') {
+    const request = route.request();
+    const pageNumber = request.method() === 'POST'
+      ? request.postDataJSON()?.page
+      : new URL(request.url()).searchParams.get('page');
+    if (String(pageNumber) === '2') {
       secondPageAttempts += 1;
       if (secondPageAttempts === 1) {
         await route.fulfill({ status: 503, json: { error: 'unavailable' } });
