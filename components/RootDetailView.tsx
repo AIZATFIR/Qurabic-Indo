@@ -353,10 +353,11 @@ export default function RootDetailView({ root: initialRoot, lemmaSamples: initia
               [t('Kemunculan', 'Occurrences'), number(statistics.totalOccurrences)],
               [t('Ayat', 'Verses'), number(statistics.uniqueAyahs)],
               [t('Surah', 'Surahs'), number(statistics.uniqueSurahs)],
-              [t('Lemma', 'Lemmas'), number(statistics.uniqueLemmas)],
+              [t('Kata dasar', 'Base forms'), number(statistics.uniqueLemmas)],
             ].map(([label, value]) => <div key={label} className="flex items-baseline gap-1.5"><dd className="font-semibold text-ink-primary">{rootDataLoading ? '…' : value}</dd><dt className="text-ink-secondary">{label}</dt></div>)}
           </dl>
-          <p className="mx-auto mt-5 max-w-3xl text-base leading-relaxed text-ink-secondary">{t('Data akar, lemma, dan frekuensi berasal dari anotasi Quranic Arabic Corpus (University of Leeds). Kutipan Lane ditampilkan sebagai sumber kamus tersendiri.', 'Root, lemma, and frequency data come from the Quranic Arabic Corpus (University of Leeds). Lane quotations are shown separately as dictionary sources.')}</p>
+          <p className="mx-auto mt-5 max-w-3xl text-base leading-relaxed text-ink-secondary">{t('Makna dasarnya berasal dari sumber yang ditampilkan di bawah. Setelah itu, lihat bentuk kata dan contoh ayatnya.', 'Start with the sourced root reading, then explore its Quranic forms and verse examples.')}</p>
+          <p className="mx-auto mt-3 max-w-3xl text-sm text-ink-secondary">{t('Sumber indeks akar dan frekuensi:', 'Root index and frequency source:')} <a href={SOURCES_REGISTRY.morphology.url} target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-4">Quranic Arabic Corpus</a></p>
           <nav aria-label={t('Bagian entri akar', 'Root entry sections')} className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-1 text-base font-medium text-primary">
             <a className="min-h-11 inline-flex items-center hover:underline underline-offset-4 focus-visible:outline-primary" href="#leksikon">{t('Leksikon Lane', "Lane's Lexicon")}</a>
             <a className="min-h-11 inline-flex items-center hover:underline underline-offset-4 focus-visible:outline-primary" href="#distribusi">{t('Distribusi', 'Distribution')}</a>
@@ -368,7 +369,8 @@ export default function RootDetailView({ root: initialRoot, lemmaSamples: initia
         <header>
           <h1 className="text-2xl font-semibold text-ink-primary">{t('Akar kata', 'Root')}: <span lang="ar" dir="rtl" className="mt-3 block font-arabic text-5xl leading-loose font-normal sm:text-6xl">{root.rootArabic}</span></h1>
           <p className="mt-2 text-lg text-ink-secondary">{rootTransliteration}</p>
-          <p className="mt-4 max-w-3xl text-base leading-relaxed text-ink-secondary">{t('Data akar, lemma, dan frekuensi berikut berasal dari anotasi Quranic Arabic Corpus (University of Leeds). Kutipan definisi Lane ditampilkan terpisah agar arti leksikal tidak tercampur dengan pemakaian kata di ayat.', 'Root, lemma, and frequency data below come from Quranic Arabic Corpus (University of Leeds). Lane quotations are kept separate so lexical definitions are not confused with a word’s use in a verse.')}</p>
+          <p className="mt-4 max-w-3xl text-base leading-relaxed text-ink-secondary">{t('Makna dasarnya berasal dari sumber yang ditampilkan di bawah. Setelah itu, lihat bentuk kata dan contoh ayatnya.', 'Start with the sourced root reading, then explore its Quranic forms and verse examples.')}</p>
+          <p className="mt-2 text-sm text-ink-secondary">{t('Sumber indeks akar dan frekuensi:', 'Root index and frequency source:')} <a href={SOURCES_REGISTRY.morphology.url} target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-4">Quranic Arabic Corpus</a></p>
         </header>
       )}
 
@@ -376,15 +378,17 @@ export default function RootDetailView({ root: initialRoot, lemmaSamples: initia
         <div className="flex flex-wrap items-center gap-3 border-b border-hairline pb-4">
           <BookOpen className="h-5 w-5 text-primary" aria-hidden="true" />
           <div>
-            <h2 id="root-meaning-heading" className="text-xl font-semibold text-ink-primary">{t('Makna leksikal dan sumber', 'Lexical meaning and sources')}</h2>
-            <p className="mt-1 text-sm text-ink-secondary">{meaningSource
+            <h2 id="root-meaning-heading" className="text-xl font-semibold text-ink-primary">{root.quranRootReading ? t('Makna dasar', 'Core meaning') : t('Makna kamus', 'Dictionary meaning')}</h2>
+            <p className="mt-1 text-sm text-ink-secondary">{root.quranRootReading
+              ? language === 'id' ? 'Pembacaan akar berbasis ayat · al-quran.fr · English' : 'Quran-based root reading · al-quran.fr · English'
+              : meaningSource
               ? `${language === 'id' ? 'Glos bentuk korpus · ' : 'Corpus word-form gloss · '}${meaningSource.name}`
               : laneDefinition
               ? language === 'id' ? 'Kutipan asli Lane · bahasa Inggris · belum diterjemahkan' : 'Original English dictionary entry · Lane, 1863'
                 : t('Definisi dari sumber leksikal belum tersedia', 'No sourced dictionary definition is indexed')}</p>
           </div>
         </div>
-        {meaningSource && root.coreMeaningEnglish ? (
+        {!root.quranRootReading && meaningSource && root.coreMeaningEnglish ? (
           <div className="max-w-4xl space-y-3">
             <p lang="en" className="text-lg leading-relaxed text-ink-primary">{root.coreMeaningEnglish}</p>
             {language === 'id' && root.coreMeaning && <p lang="id" className="text-base leading-relaxed text-ink-primary">{root.coreMeaning}</p>}
@@ -396,16 +400,16 @@ export default function RootDetailView({ root: initialRoot, lemmaSamples: initia
               <span>{language === 'id' ? meaningSource.relatedSourceLabelIndonesian : meaningSource.relatedSourceLabelEnglish}</span><ExternalLink className="h-4 w-4" aria-hidden="true" />
             </a>}
           </div>
-        ) : laneDefinition ? (
+        ) : !root.quranRootReading && laneDefinition ? (
           <div className="max-w-4xl space-y-2">
             <p className="text-base font-medium text-ink-secondary">Edward William Lane, <i>An Arabic-English Lexicon</i></p>
             <LaneSourceText text={lanePreview(laneDefinition.sense.englishText || laneDefinition.sense.text)} className="text-lg leading-relaxed text-ink-primary" />
             <p className="text-base text-ink-secondary">{language === 'en' ? `Book I, Part ${laneDefinition.sense.citation?.volume || laneDefinition.entry.volume}, p. ${laneDefinition.sense.citation?.page || laneDefinition.entry.page}` : `Buku I, Bagian ${laneDefinition.sense.citation?.volume || laneDefinition.entry.volume}, hlm. ${laneDefinition.sense.citation?.page || laneDefinition.entry.page}`}</p>
             <LaneSourceNote language={language} />
           </div>
-        ) : (
+        ) : !root.quranRootReading ? (
           <p className="max-w-4xl text-base leading-relaxed text-ink-secondary">{t('Definisi akar dari sumber kamus belum tersedia pada indeks lokal.', 'A sourced root definition is not available in the local index.')}</p>
-        )}
+        ) : null}
         {root.quranRootReading && <section className="max-w-4xl space-y-3 border-s-2 border-primary/40 ps-4 sm:ps-5">
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <h3 className="text-lg font-semibold text-ink-primary">{t('Pembacaan akar dalam Al-Qur’an', 'A Quran-based root reading')}</h3>
@@ -421,6 +425,13 @@ export default function RootDetailView({ root: initialRoot, lemmaSamples: initia
             </div>
           </details>
         </section>}
+        {root.quranRootReading && meaningSource && root.coreMeaningEnglish && <details className="max-w-4xl border-l-2 border-primary/40 pl-4 sm:pl-5">
+          <summary className="min-h-11 cursor-pointer py-2 text-base font-medium text-ink-secondary focus-visible:outline-primary">{t('Lihat glos indeks tambahan', 'View the additional index gloss')}</summary>
+          <p lang="en" className="py-2 text-base leading-relaxed text-ink-primary">{root.coreMeaningEnglish}</p>
+          {language === 'id' && root.coreMeaning && <p lang="id" className="text-base leading-relaxed text-ink-primary">{root.coreMeaning}</p>}
+          <p className="text-sm text-ink-secondary">{language === 'id' ? meaningSource.noteIndonesian : meaningSource.noteEnglish}</p>
+          <a href={meaningSource.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">{meaningSource.name}<ExternalLink className="h-4 w-4" aria-hidden="true" /></a>
+        </details>}
         {meaningSource && laneDefinition && <details className="max-w-4xl border-l-2 border-primary/40 pl-4 sm:pl-5">
           <summary className="min-h-11 cursor-pointer py-2 text-base font-medium text-ink-secondary focus-visible:outline-primary">{t('Baca entri Lane selengkapnya · bahasa Inggris', 'Read the Lane entry · English')}</summary>
           <p className="text-sm font-medium text-ink-secondary">Edward William Lane, <i>An Arabic-English Lexicon</i></p>
@@ -453,10 +464,10 @@ export default function RootDetailView({ root: initialRoot, lemmaSamples: initia
       {familyLemmas.length > 0 && <section aria-labelledby="word-family-heading" className={`scroll-mt-24 space-y-5 ${classic ? 'border-b border-hairline pb-10' : 'border-b border-hairline pb-8'}`}>
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 id="word-family-heading" className="text-2xl font-semibold tracking-tight text-ink-primary">{t('Keluarga kata dalam Al-Qur’an', 'Word family in the Quran')}</h2>
-            <p className="mt-2 max-w-3xl text-base leading-relaxed text-ink-secondary">{t('Lemma yang berbagi akar ini, diurutkan berdasarkan frekuensi Quranic Arabic Corpus. Glos per kata berasal dari Quran.com dan bukan definisi akar. Pilih bentuk untuk melihat ayatnya.', 'Lemmas sharing this root, ordered by Quranic Arabic Corpus frequency. Word glosses come from Quran.com and are not root definitions. Select a form to see its verse.')}</p>
+          <h2 id="word-family-heading" className="text-2xl font-semibold tracking-tight text-ink-primary">{t('Keluarga kata dalam Al-Qur’an', 'Word family in the Quran')}</h2>
+            <p className="mt-2 max-w-3xl text-base leading-relaxed text-ink-secondary">{t('Kata-kata ini berhubungan melalui akar, tetapi masing-masing bisa memiliki arti dan penggunaan yang berbeda. Glos mengikuti kata dalam ayat, bukan definisi seluruh akar. Pilih bentuk untuk melihat ayatnya.', 'These words share a root, but each can have a different meaning and use. The gloss follows the word in its verse; it is not a definition of the whole root. Select a form to open its verse.')}</p>
           </div>
-          <span className="text-sm text-ink-secondary">QAC · {number(statistics.uniqueLemmas)} {t('lemma', 'lemmas')}</span>
+          <span className="text-sm text-ink-secondary">{number(statistics.uniqueLemmas)} {t('bentuk', 'forms')}</span>
         </div>
         <div className="overflow-x-auto pb-2" aria-label={t('Diagram keluarga kata', 'Word family diagram')}>
           <div className="relative min-w-[42rem] px-4 pb-3 pt-2">
@@ -494,7 +505,7 @@ export default function RootDetailView({ root: initialRoot, lemmaSamples: initia
           <button type="button" onClick={() => setRetryLemmaGloss((value) => value + 1)} className="min-h-11 text-sm font-medium text-primary underline underline-offset-4 focus-visible:outline-primary">{t('Coba lagi', 'Retry')}</button>
         </div>}
         {familyPageCount > 1 && <nav aria-label={t('Halaman keluarga kata', 'Word family pages')} className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-ink-secondary">{number(familyPage * familyPageSize + 1)}–{number(Math.min((familyPage + 1) * familyPageSize, familyLemmas.length))} {t('dari', 'of')} {number(familyLemmas.length)} {t('lemma', 'lemmas')}</p>
+          <p className="text-sm text-ink-secondary">{number(familyPage * familyPageSize + 1)}–{number(Math.min((familyPage + 1) * familyPageSize, familyLemmas.length))} {t('dari', 'of')} {number(familyLemmas.length)} {t('bentuk', 'forms')}</p>
           <div className="flex items-center gap-2">
             <button type="button" disabled={familyPage === 0} onClick={() => setFamilyPage((page) => Math.max(0, page - 1))} className="min-h-11 rounded-sm border border-hairline px-4 text-base text-primary disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">{t('Sebelumnya', 'Previous')}</button>
             <button type="button" disabled={familyPage + 1 >= familyPageCount} onClick={() => setFamilyPage((page) => Math.min(familyPageCount - 1, page + 1))} className="min-h-11 rounded-sm border border-hairline px-4 text-base text-primary disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">{t('Berikutnya', 'Next')}</button>

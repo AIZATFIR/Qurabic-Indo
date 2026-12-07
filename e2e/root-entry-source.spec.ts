@@ -45,19 +45,41 @@ const qacRootExamples = [
   },
 ];
 
+test('root page leads with a readable source interpretation and tucks Lane text below it', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => localStorage.setItem('qurabic_language', 'en'));
+  await page.goto('/akar/S-b-r', { waitUntil: 'domcontentloaded' });
+
+  const meaningSection = page.locator('section[aria-labelledby="root-meaning-heading"]');
+  await expect(meaningSection.locator('#root-meaning-heading')).toHaveText('Core meaning');
+  await expect(meaningSection.getByText('To hold firm in waiting or in trial, without slackening or giving way.', { exact: true })).toBeVisible();
+  await expect(meaningSection.getByText('Edward William Lane, An Arabic-English Lexicon', { exact: false }).first()).toBeHidden();
+  await expect(page.getByRole('heading', { name: 'Word family in the Quran' })).toBeVisible();
+  await expect(page.getByText('Root, lemma, and frequency data below come from Quranic Arabic Corpus (University of Leeds).', { exact: false })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Quranic Arabic Corpus', exact: true }).first()).toHaveAttribute('href', 'https://corpus.quran.com');
+
+  await page.getByRole('combobox', { name: 'Language' }).selectOption('id');
+  await expect(meaningSection.locator('#root-meaning-heading')).toHaveText('Makna dasar');
+  await expect(meaningSection.getByText('Pembacaan akar berbasis ayat · al-quran.fr · English', { exact: true })).toBeVisible();
+  await expect(meaningSection.getByText(/Teks sumber berbahasa Inggris/)).toBeVisible();
+});
+
 test('roots without a Lane entry show their bilingual Quranic Arabic Corpus reading and source', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('qurabic_language', 'en'));
 
   for (const root of qacRootExamples) {
     await page.goto(`/akar/${root.slug}`, { waitUntil: 'domcontentloaded' });
+    await page.getByRole('combobox', { name: 'Language' }).selectOption('en');
     await expect(page.getByText(root.arabic, { exact: true }).first()).toBeVisible();
+    const additionalGloss = page.locator('summary').filter({ hasText: 'View the additional index gloss' });
+    if (await additionalGloss.isVisible()) await additionalGloss.click();
     await expect(page.getByText(root.english, { exact: false })).toBeVisible();
-    const sourceLink = page.getByRole('link', { name: 'Open source · Quranic Arabic Corpus' });
+    const sourceLink = page.locator(`a[href="${root.source}"]`).first();
     await expect(sourceLink).toHaveAttribute('href', root.source);
 
     await page.getByRole('combobox', { name: 'Language' }).selectOption('id');
     await expect(page.getByText(root.indonesian, { exact: false })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Buka sumber · Quranic Arabic Corpus' })).toHaveAttribute('href', root.source);
+    await expect(page.locator(`a[href="${root.source}"]`).first()).toHaveAttribute('href', root.source);
   }
 });
 
