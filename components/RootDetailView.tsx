@@ -509,6 +509,10 @@ export default function RootDetailView({ root: initialRoot, lemmaSamples: initia
           </span>
           <span className="whitespace-nowrap text-sm text-ink-secondary">{number(laneFamilyEntries.length)} {t('entri', 'entries')}</span>
         </summary>
+        <p className="max-w-3xl py-2 text-sm leading-relaxed text-ink-secondary">
+          {t('Transkripsi digital Perseus, dikoreksi Alpheios. Teks dan pencocokan akar dapat mengandung kesalahan; baca setiap sense dalam konteks.', 'Perseus digital transcription, corrected by Alpheios. The text and root matching may contain errors; read each sense in context.')}{' '}
+          <a href={SOURCES_REGISTRY.laneLexicon.url} target="_blank" rel="noopener noreferrer" className="font-medium text-primary underline underline-offset-4">Perseus / Alpheios</a>
+        </p>
         <ul className="divide-y divide-hairline border-y border-hairline">
           {visibleLaneFamilyEntries.map((entry) => {
             const firstSense = entry.senses.find((sense) => Boolean(sense.englishText || sense.text));
