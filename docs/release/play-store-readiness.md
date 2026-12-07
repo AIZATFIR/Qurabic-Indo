@@ -692,3 +692,8 @@ The implementation below was later narrowed: new native offline downloads are no
 
 - Katalog resmi QuranEnc mencantumkan audio ayat berbahasa English untuk edisi Rowwad Translation Center dan menyebut pelafalan terjemahan diawasi Islamic Content Association. Halamannya belum memastikan hak streaming aplikasi atau unduhan offline; sumber tersebut tetap dinonaktifkan. Katalog yang diperiksa tidak mencantumkan audio terjemahan Indonesia.
 - Draf pertanyaan hak streaming dan unduhan privat Android tersedia di [quranenc-audio-rights-request-draft.md](quranenc-audio-rights-request-draft.md). Draf belum dikirim; production tetap tanpa audio terjemahan sampai izin tertulis dan sifat rekamannya terkonfirmasi.
+
+## Status ekspor WBW legacy (7 Desember 2026)
+
+- Koreksi catatan lama di atas: commit `098c139` menghapus 117 ekspor JSON WBW dari working tree karena tidak dipakai aplikasi dan hak redistribusi bundel tidak tercatat. Salinan pemulihan terkompresi disimpan di luar repository; jangan redistribusikan.
+- Glos kata saat ini tetap diminta dari Quran.com API v4 saat runtime. Penghapusan tidak menghapus riwayat Git, dan tidak mengubah status kewajiban Developer Terms atau kesiapan Content Sync di production.
