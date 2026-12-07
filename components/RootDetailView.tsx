@@ -59,6 +59,7 @@ export default function RootDetailView({ root: initialRoot, lemmaSamples: initia
   const classic = layoutMode === 'classic';
   const [visibleVerses, setVisibleVerses] = useState(20);
   const [familyPage, setFamilyPage] = useState(0);
+  const [laneFamilyPage, setLaneFamilyPage] = useState(0);
   const [maqamFamilyPage, setMaqamFamilyPage] = useState(0);
   const [selectedPos, setSelectedPos] = useState<'all' | 'V' | 'N'>('all');
   const [root, setRoot] = useState(initialRoot);
@@ -110,6 +111,10 @@ export default function RootDetailView({ root: initialRoot, lemmaSamples: initia
   const familyLemmas = statistics.lemmaDistribution;
   const familyPageSize = 6;
   const familyPageCount = Math.ceil(familyLemmas.length / familyPageSize);
+  const laneFamilyEntries = lexicon?.entries ?? [];
+  const laneFamilyPageSize = 8;
+  const laneFamilyPageCount = Math.ceil(laneFamilyEntries.length / laneFamilyPageSize);
+  const visibleLaneFamilyEntries = laneFamilyEntries.slice(laneFamilyPage * laneFamilyPageSize, (laneFamilyPage + 1) * laneFamilyPageSize);
   const maqamFamilyPageSize = 8;
   const maqamFamilyPageCount = Math.ceil(maqamFamily.length / maqamFamilyPageSize);
   const visibleMaqamFamily = maqamFamily.slice(maqamFamilyPage * maqamFamilyPageSize, (maqamFamilyPage + 1) * maqamFamilyPageSize);
@@ -290,6 +295,7 @@ export default function RootDetailView({ root: initialRoot, lemmaSamples: initia
 
   useEffect(() => {
     setFamilyPage(0);
+    setLaneFamilyPage(0);
   }, [initialRoot.id]);
 
   useEffect(() => {
@@ -494,6 +500,45 @@ export default function RootDetailView({ root: initialRoot, lemmaSamples: initia
           </div>
         </nav>}
       </section>}
+
+      {laneFamilyEntries.length > 0 && <details data-testid="lane-root-family" className="scroll-mt-24 border-b border-hairline pb-4">
+        <summary id="lane-family-heading" className="flex min-h-14 cursor-pointer flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+          <span>
+            <span className="block text-xl font-semibold text-ink-primary">{t('Entri kamus klasik · Lane', 'Classical dictionary entries · Lane')}</span>
+            <span className="mt-1 block max-w-3xl text-base leading-relaxed text-ink-secondary">{t('Semua headword Lane untuk akar ini. Sebagian muncul di Al-Qur’an; sebagian merupakan bentuk lain dalam kamus. Teks sumber berbahasa Inggris.', 'Lane headwords indexed for this root. Some occur in the Quran; others are additional dictionary forms. Source text is in English.')}</span>
+          </span>
+          <span className="whitespace-nowrap text-sm text-ink-secondary">{number(laneFamilyEntries.length)} {t('entri', 'entries')}</span>
+        </summary>
+        <ul className="divide-y divide-hairline border-y border-hairline">
+          {visibleLaneFamilyEntries.map((entry) => {
+            const firstSense = entry.senses.find((sense) => Boolean(sense.englishText || sense.text));
+            return <li key={entry.entryId}>
+              <details className="py-3">
+                <summary className="flex min-h-11 cursor-pointer flex-col gap-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary sm:flex-row sm:items-start sm:gap-4">
+                  <bdi lang="ar" dir="rtl" className="shrink-0 font-arabic text-2xl leading-relaxed text-ink-primary">{entry.headwordArabic}</bdi>
+                  <span className="min-w-0 flex-1 text-base leading-relaxed text-ink-secondary">
+                    {firstSense ? lanePreview(firstSense.englishText || firstSense.text, 240) : t('Rujukan silang tanpa definisi langsung.', 'Cross-reference without a direct definition.')}
+                  </span>
+                  <span className="whitespace-nowrap text-sm text-ink-secondary">{language === 'en' ? `p. ${firstSense?.citation.page ?? entry.page}` : `hlm. ${firstSense?.citation.page ?? entry.page}`}</span>
+                </summary>
+                <div className="mt-3 space-y-4 border-s-2 border-primary/30 ps-4">
+                  {entry.senses.length > 0 ? entry.senses.map((sense) => <div key={`${entry.entryId}:${sense.senseIndex}`} className="space-y-1">
+                    <LaneSourceText text={sense.englishText || sense.text} className="text-base leading-relaxed text-ink-primary" />
+                    <p className="text-sm text-ink-secondary">{language === 'en' ? `Edward William Lane · Book I, Part ${sense.citation.volume}, p. ${sense.citation.page}` : `Edward William Lane · Buku I, Bagian ${sense.citation.volume}, hlm. ${sense.citation.page}`}</p>
+                  </div>) : <p className="text-base text-ink-secondary">{t('Indeks lokal tidak memuat teks sense untuk entri ini.', 'The local index contains no sense text for this entry.')}</p>}
+                </div>
+              </details>
+            </li>;
+          })}
+        </ul>
+        {laneFamilyPageCount > 1 && <nav aria-label={t('Halaman entri Lane', 'Lane entry pages')} className="flex flex-wrap items-center justify-between gap-3 pt-3">
+          <p className="text-sm text-ink-secondary">{number(laneFamilyPage * laneFamilyPageSize + 1)}–{number(Math.min((laneFamilyPage + 1) * laneFamilyPageSize, laneFamilyEntries.length))} {t('dari', 'of')} {number(laneFamilyEntries.length)} {t('entri', 'entries')}</p>
+          <div className="flex items-center gap-2">
+            <button type="button" disabled={laneFamilyPage === 0} onClick={() => setLaneFamilyPage((page) => Math.max(0, page - 1))} className="min-h-11 border border-hairline px-4 text-base text-primary disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">{t('Sebelumnya', 'Previous')}</button>
+            <button type="button" disabled={laneFamilyPage + 1 >= laneFamilyPageCount} onClick={() => setLaneFamilyPage((page) => Math.min(laneFamilyPageCount - 1, page + 1))} className="min-h-11 border border-hairline px-4 text-base text-primary disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">{t('Berikutnya', 'Next')}</button>
+          </div>
+        </nav>}
+      </details>}
 
       {maqamFamily.length > 0 && <section aria-labelledby="maqam-family-heading" className={`scroll-mt-24 space-y-4 ${classic ? 'border-b border-hairline pb-10' : 'border-b border-hairline pb-8'}`}>
         <div className="flex flex-wrap items-end justify-between gap-3">
