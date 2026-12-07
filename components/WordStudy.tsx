@@ -609,19 +609,23 @@ export default function WordStudy({ study, onClose, isModalMode = false }: WordS
             </div>
           ))}
           {morphology.isParticle && lexical.particleMeaning && !lexical.quranicReadings?.length && (
-            <div className="mx-auto max-w-2xl border-s-2 border-primary/40 ps-4 text-start">
-              <p className="text-sm font-medium text-ink-secondary">{t('Catatan berbantuan AI · belum ditelaah ahli', 'AI-assisted note · not scholar-reviewed')}</p>
-              <p className="mt-1 text-base leading-relaxed text-ink-primary">
-                {language === 'en' ? lexical.particleMeaning.en : lexical.particleMeaning.id}
-              </p>
-              <button
-                type="button"
-                onClick={() => openSourceDrawer(SOURCES_REGISTRY.particleGloss.id)}
-                className="mt-1 inline-flex min-h-11 items-center text-sm text-primary underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
-              >
-                {t('Tentang catatan ini', 'About this note')}
-              </button>
-            </div>
+            <details className="mx-auto w-full max-w-2xl border-s-2 border-primary/40 ps-4 text-start">
+              <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium text-ink-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+                {t('Catatan tambahan · berbantuan AI, belum ditelaah ahli', 'Additional note · AI-assisted, not scholar-reviewed')}
+              </summary>
+              <div className="pb-2">
+                <p className="text-base leading-relaxed text-ink-primary">
+                  {language === 'en' ? lexical.particleMeaning.en : lexical.particleMeaning.id}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => openSourceDrawer(SOURCES_REGISTRY.particleGloss.id)}
+                  className="mt-1 inline-flex min-h-11 items-center text-sm text-primary underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+                >
+                  {t('Tentang catatan ini', 'About this note')}
+                </button>
+              </div>
+            </details>
           )}
           {lexical.senses.length > 0 && (
             <a href="#lane-heading" onClick={() => setIsLexiconOpen(true)} className="inline-flex min-h-11 items-center justify-center gap-2 text-sm font-medium text-primary underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">

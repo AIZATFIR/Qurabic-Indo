@@ -5,7 +5,7 @@ Repository audit: 28 November 2026, with the latest lemma-source audit appended 
 ## Latest runtime-source audit (7 December 2026)
 
 - A coordinate-based pass using the current `getWordStudy` resolver counted a Lane status of `verified` or `source_excerpt_only` for 4,711 of 4,832 QAC lemmas (97.49%). The other 121 consist of 105 non-particle lemmas marked `not_indexed` and 16 particles marked `not_applicable` because they do not take a triliteral root entry. Those 16 use the separate particle-learning path; its concise explanations are AI-assisted and not scholar-reviewed. This is a runtime status count, not proof that Lane's sense fits every verse or that the particle notes are authoritative.
-- All 41 displayed particle-dictionary forms now return an English entry gloss; the regression test covers every form plus eight common spellings that previously returned none. These concise glosses are AI-assisted and explicitly labeled unreviewed; they are study aids, not classical dictionary quotations.
+- All 41 displayed particle-dictionary forms now return an English entry gloss; the regression test covers every form plus eight common spellings that previously returned none. Their concise AI-assisted function notes are labeled as unreviewed and collapsed by default; they remain study aids, not classical dictionary quotations. Cited Lane excerpts and the primary word gloss remain visible when available.
 
 ## Historical lemma-source audit (4 December 2026)
 

@@ -68,6 +68,18 @@ test.describe('Word Study (Qurabic Indo) Polish & Visual Regression', () => {
     }
   });
 
+  test('keeps the unreviewed particle function note collapsed until requested', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.addInitScript(() => localStorage.setItem('qurabic_language', 'en'));
+    await page.goto(`/kata/${encodeURIComponent('حتى')}`, { waitUntil: 'domcontentloaded' });
+
+    const note = page.locator('details').filter({ hasText: 'Additional note · AI-assisted, not scholar-reviewed' });
+    await expect(note).toBeVisible();
+    await expect(note.getByText(/A preposition links a following noun/)).toBeHidden();
+    await note.locator('summary').click();
+    await expect(note.getByText(/A preposition links a following noun/)).toBeVisible();
+  });
+
   test('English particle entries localize the Lane label and citation', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('qurabic_language', 'en'));
     for (const particle of ['فِي', 'لَا']) {
