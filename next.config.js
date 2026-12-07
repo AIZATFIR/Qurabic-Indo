@@ -10,14 +10,6 @@ const nextConfig = {
     cpus: 1,
   },
   outputFileTracingRoot: __dirname,
-  outputFileTracingExcludes: {
-    '*': [
-      './lib/data/wbw/**/*',
-      './lib/data/wbw-derivative-glosses.json',
-      './lib/data/wbw-english-glosses.json',
-      './lib/data/wbw-indonesian-glosses.json',
-    ],
-  },
   outputFileTracingIncludes: {
     '/akar/[slug]': [
       ...laneCorpusFiles,

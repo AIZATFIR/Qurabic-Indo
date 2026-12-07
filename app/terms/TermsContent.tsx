@@ -20,7 +20,7 @@ export default function TermsContent() {
         {
           title: 'Content and sources',
           body: [
-            'Arabic Quran text and word coordinates are identified in the app’s source notes. Whole-verse Indonesian translation is attributed to Kemenag RI; the English translation is Saheeh International. Quran.com word-by-word glosses are shown separately because the local export does not identify a translator for every word.',
+            'Arabic Quran text and word coordinates are identified in the app’s source notes. Whole-verse Indonesian translation is attributed to Kemenag RI; the English translation is Saheeh International. Quran.com word-by-word glosses are shown separately because its API response does not identify a translator for every word.',
             'Quranic Arabic Corpus supplies Quranic roots, lemmas, and grammatical annotations. Lane’s Arabic-English Lexicon is shown in its original English with printed citations when an indexed entry is available. Arramooz and Arabic Stop Words provide Arabic forms and classifications; Qurabic does not turn those classifications into dictionary definitions.',
             'Some root summaries come from the Quran bil-Quran dataset. Its project credits its lexical sources, but the export does not give a page citation for each root or document individual review of every summary. Treat those summaries as pointers and compare the cited source text when available.',
             'Tafsir, audio, and other linked material retain the attribution shown beside each item. Availability and source terms can differ by edition or provider. See the source notes for dataset versions, attribution, and known limits.',

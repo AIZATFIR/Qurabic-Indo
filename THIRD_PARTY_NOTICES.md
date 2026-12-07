@@ -61,7 +61,7 @@ The records in `lib/lexicon/data/al-quran-root-readings.json` come from the offi
 
 ## Quran.com word-by-word gloss exports
 
-The 117 legacy JSON exports under `lib/data/wbw/` and `lib/data/wbw-*-glosses.json` are retained in the Git repository at the user's request. Current application routes do not read them, and `next.config.js` excludes them from Next.js output tracing. They remain third-party API content; no redistribution grant for this repository copy has been recorded. Do not add them to a release bundle or claim they are open-licensed. Keep the exports until the user requests otherwise; resolve repository redistribution rights before publishing further Git history containing them.
+The 117 legacy JSON exports under `lib/data/wbw/` and `lib/data/wbw-*-glosses.json` were removed from the working tree on 7 December 2026 at the user's request because no application route used them and no repository redistribution grant was recorded. A compressed recovery copy is kept outside the repository; it is not licensed for redistribution. Current word-by-word meanings continue to load from Quran.com API v4 at runtime. Removing the files from the current tree does not erase their earlier Git history.
 
 - Runtime source: Quran.com API v4, requested for displayed verse/word coordinates.
 - Source docs: https://api-docs.quran.com/docs/content_apis_versioned/4.0.0/verses-by-chapter-number
