@@ -5,15 +5,13 @@ import { ArrowLeft, Search } from 'lucide-react';
 import { useLanguage } from '@/lib/context/LanguageContext';
 import { RootWord } from '@/lib/types/morphology';
 import VirtualQuranSearchResults from './VirtualQuranSearchResults';
-import AyahConcordance from './AyahConcordance';
 
 interface SearchResultsViewProps {
   query: string;
   localResults: RootWord[];
-  liveRoot: RootWord | null;
 }
 
-export default function SearchResultsView({ query, localResults, liveRoot }: SearchResultsViewProps) {
+export default function SearchResultsView({ query, localResults }: SearchResultsViewProps) {
   const { t } = useLanguage();
   return (
     <div className="mx-auto max-w-7xl px-5 sm:px-8 py-10 pb-24 space-y-8 font-sans">
@@ -39,14 +37,7 @@ export default function SearchResultsView({ query, localResults, liveRoot }: Sea
           {t('Buka kamus kata dan partikel Arab', 'Look up Arabic words and particles')}
         </Link>
       )}
-      {liveRoot && (
-        <section aria-labelledby="live-root-heading" className="space-y-5">
-          <h2 id="live-root-heading" className="text-2xl font-semibold text-ink-primary">{t('Akar ditemukan', 'Root found')}: <span lang="ar" dir="rtl" className="font-arabic">{liveRoot.rootArabic}</span></h2>
-          <p className="text-base text-ink-secondary">{t('Ayat yang memuat akar ini', 'Verses containing this root')}</p>
-          <AyahConcordance occurrences={liveRoot.occurrences} rootArabic={liveRoot.rootArabic} rootLatin={liveRoot.rootLatin} />
-        </section>
-      )}
-      <VirtualQuranSearchResults query={query} initialRoots={localResults} liveRoot={liveRoot} />
+      <VirtualQuranSearchResults query={query} initialRoots={localResults} />
     </div>
   );
 }

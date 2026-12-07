@@ -9,6 +9,12 @@ Riwayat audit lama di bawah mencatat tanggal dan commit masing-masing. Lihat bag
 - TypeScript passed; focused Playwright coverage passed 2/2 for body-vs-URL behavior and paginated retry. GitHub commit status reports Vercel **success** for `e5a30c8`.
 - This web-only change does not alter the signed Android AAB. It does not clear the open Play Console, rights, Data safety traffic/log review, or physical Android validation gates; Qurabic is not yet proven ready to publish.
 
+## Search result provenance and latency (7 December 2026)
+
+- Removed a server-render fallback that searched AlQuranCloud for every unmatched query, fabricated a `RootWord` with arbitrary 40/60 verb/noun counts, and displayed text matches as root occurrences with QAC labels. Unknown `/akar/...` slugs now return `404` without making those external calls.
+- Search-page results continue through the existing `/api/search/ayah` client flow, which handles the selected language, offline fallback, source labels, and ayah playback. This removes duplicate server-side searches and avoids sending unmatched queries to AlQuranCloud from that route.
+- Verification: the new search-page regression test passed; the focused ayah-search playback browser test passed 1/1 after the local Next dev server warmed; TypeScript passed.
+
 ## Signed Android candidate (7 December 2026)
 
 - **Repository data cleanup (7 December 2026):** removed 117 unused Quran.com WBW exports and five unreferenced legacy generation/sync scripts from the current tree after the user's cleanup request. The app's live Quran.com API word-gloss path is unchanged. A 2.5 MB recovery archive with 123 tar entries is stored outside the repository. This removes the data from future tree snapshots, not from existing Git history; do not rewrite public history without separate authorization.

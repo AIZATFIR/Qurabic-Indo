@@ -1,6 +1,5 @@
 import SearchResultsView from '@/components/SearchResultsView';
 import { searchRoots } from '@/lib/search/root-search';
-import { fetchLiveRoot } from '@/lib/api/quran-corpus-api';
 import { Metadata } from 'next';
 
 interface PageProps {
@@ -21,16 +20,8 @@ export async function generateMetadata({ searchParams: searchParamsPromise }: Pa
 export default async function SearchResultsPage({ searchParams: searchParamsPromise }: PageProps) {
   const searchParams = await searchParamsPromise;
   const query = (searchParams.q || '').trim();
-  let localResults = searchRoots(query);
-  let liveRoot = null;
+  const localResults = [...searchRoots(query)]
+    .sort((a, b) => b.totalOccurrences - a.totalOccurrences);
 
-  // Sort local results by frequency
-  localResults = [...localResults].sort((a, b) => b.totalOccurrences - a.totalOccurrences);
-
-  // If query exists and local results are sparse or query wasn't matched locally, attempt dynamic live fetch
-  if (query && localResults.length === 0) {
-    liveRoot = await fetchLiveRoot(query);
-  }
-
-  return <SearchResultsView query={query} localResults={localResults} liveRoot={liveRoot} />;
+  return <SearchResultsView query={query} localResults={localResults} />;
 }

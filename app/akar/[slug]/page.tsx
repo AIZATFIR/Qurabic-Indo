@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { getCanonicalRootDetail } from '@/lib/morphology/canonical-service';
 import { getQACRecordsByRoot } from '@/lib/morphology/qac-parser';
-import { fetchLiveRoot } from '@/lib/api/quran-corpus-api';
 import { notFound } from 'next/navigation';
 import RootDetailView, { type RootLemmaSample } from '@/components/RootDetailView';
 import { getQabasLemmaId } from '@/lib/lexicon/qabas-lemma-lookup';
@@ -39,13 +38,7 @@ export async function generateMetadata({ params: paramsPromise }: PageProps): Pr
       alternates: { canonical: `/akar/${maqamOnlyRoot.id}` },
     };
   }
-  let rootModel = getCanonicalRootDetail(params.slug, { includeOccurrences: false });
-  if (!rootModel) {
-    const liveRoot = await fetchLiveRoot(params.slug);
-    if (liveRoot) {
-      rootModel = getCanonicalRootDetail(liveRoot.id, { includeOccurrences: false });
-    }
-  }
+  const rootModel = getCanonicalRootDetail(params.slug, { includeOccurrences: false });
 
   if (!rootModel) {
     return {
@@ -81,15 +74,7 @@ export default async function RootDetailPage({ params: paramsPromise }: PageProp
     const quranRootReading = getAlQuranRootReading(maqamOnlyRoot.rootArabic);
     return <MaqamOnlyRootView root={maqamOnlyRoot} family={family} laneRoot={laneRoot} quranRootReading={quranRootReading} />;
   }
-  let rootModel = getCanonicalRootDetail(params.slug, { includeOccurrences: false });
-
-  // Real-time Live API Fallback if root is not in static bundle
-  if (!rootModel) {
-    const liveRoot = await fetchLiveRoot(params.slug);
-    if (liveRoot) {
-      rootModel = getCanonicalRootDetail(liveRoot.id, { includeOccurrences: false });
-    }
-  }
+  const rootModel = getCanonicalRootDetail(params.slug, { includeOccurrences: false });
 
   if (!rootModel) {
     notFound();

@@ -17,7 +17,6 @@ import { searchEnglishVersesWithQuranCom } from '@/lib/api/quran-com-verse-searc
 interface VirtualQuranSearchResultsProps {
   query: string;
   initialRoots: RootWord[];
-  liveRoot?: any;
 }
 
 type SearchFilterTab = 'all' | 'ayahs' | 'roots' | 'surahs';
@@ -156,7 +155,6 @@ function SearchAyahTafsir({ ayah, language }: { ayah: AyahSearchResult; language
 export default function VirtualQuranSearchResults({
   query,
   initialRoots,
-  liveRoot,
 }: VirtualQuranSearchResultsProps) {
   const { language, t } = useLanguage();
   const [activeFilter, setActiveFilter] = useState<SearchFilterTab>('all');
