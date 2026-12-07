@@ -10,6 +10,11 @@ Reviewed 4 December 2026. The production reader was opened in Playwright at a ph
 
 The production site can currently save the complete offline text pack from hash-verified, first-party Tanzil and QuranEnc snapshots when the Content Sync gate is unavailable. Do not add this offline claim to the Play listing until the same flow has passed on a physical Android device. Do not claim recitation downloads until storage and playback have passed a physical Android test and the source rights are confirmed.
 
+## Listing assets
+
+- Feature graphics are prepared in both locales: [English 1024×500](assets/qurabic-feature-en.png) and [Indonesian 1024×500](assets/qurabic-feature-id.png). The [512×512 Play icon](assets/qurabic-play-icon.png) is also ready.
+- Final phone screenshots are still missing. Capture them from the signed Android build after device testing; the feature graphics do not replace screenshots.
+
 ## English (United States)
 
 **Title**
