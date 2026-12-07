@@ -703,3 +703,9 @@ The implementation below was later narrowed: new native offline downloads are no
 - `GET /api/search/ayah?q=mercy&language=en` kini mengembalikan HTTP 200 dengan hasil berbahasa Inggris dari QuranEnc (`Noor International Center`, versi `1.1.2`); catatan 503 sebelumnya untuk endpoint ini sudah kedaluwarsa.
 - `GET /api/qf/recitations?language=en` dan `POST /api/content-sync` masih mengembalikan HTTP 503 `EDGE_RATE_LIMIT_REQUIRED`. Katalog Quran Foundation dan sinkronisasi paket offline tetap belum aktif sampai rate limit edge dikonfigurasi.
 - Deployment Vercel untuk `40725b4` berstatus sukses. Tes Playwright production untuk warna kertas Bookpaper lulus 1/1.
+
+## Entri kamus Lane di halaman akar (7 Desember 2026)
+
+- Commit `f56f642` menambahkan daftar lipat dan berpaginasi untuk headword Lane di bawah keluarga kata QAC. Setiap bentuk menampilkan teks Inggris sumber dan rujukan jilid/halaman; ini bukan klaim bahwa semua kata Arab atau semua akar sudah tercakup.
+- Production build menghasilkan 24 halaman dengan heap Node 1,5 GB; tes Playwright terarah lulus 1/1 untuk 42 entri akar ṣ-b-r dan kutipan pada halaman sumber. Deployment Vercel `f56f642` berstatus sukses, dan HTML production memuat bagian Lane.
+- Perubahan ini berasal dari pembaca web yang dimuat lewat origin Vercel, jadi AAB Android code 7 tidak perlu dibangun ulang untuk menampilkan UI tersebut. Sinkronisasi konten Quran Foundation, pengujian perangkat Android fisik, verifikasi Play Console, dan hak redistribusi data tetap menjadi gerbang rilis terbuka.
