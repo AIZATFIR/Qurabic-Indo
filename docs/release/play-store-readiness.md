@@ -697,3 +697,9 @@ The implementation below was later narrowed: new native offline downloads are no
 
 - Koreksi catatan lama di atas: commit `098c139` menghapus 117 ekspor JSON WBW dari working tree karena tidak dipakai aplikasi dan hak redistribusi bundel tidak tercatat. Salinan pemulihan terkompresi disimpan di luar repository; jangan redistribusikan.
 - Glos kata saat ini tetap diminta dari Quran.com API v4 saat runtime. Penghapusan tidak menghapus riwayat Git, dan tidak mengubah status kewajiban Developer Terms atau kesiapan Content Sync di production.
+
+## Revalidasi endpoint production setelah `40725b4` (7 Desember 2026)
+
+- `GET /api/search/ayah?q=mercy&language=en` kini mengembalikan HTTP 200 dengan hasil berbahasa Inggris dari QuranEnc (`Noor International Center`, versi `1.1.2`); catatan 503 sebelumnya untuk endpoint ini sudah kedaluwarsa.
+- `GET /api/qf/recitations?language=en` dan `POST /api/content-sync` masih mengembalikan HTTP 503 `EDGE_RATE_LIMIT_REQUIRED`. Katalog Quran Foundation dan sinkronisasi paket offline tetap belum aktif sampai rate limit edge dikonfigurasi.
+- Deployment Vercel untuk `40725b4` berstatus sukses. Tes Playwright production untuk warna kertas Bookpaper lulus 1/1.
