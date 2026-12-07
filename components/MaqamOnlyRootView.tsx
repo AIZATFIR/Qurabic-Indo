@@ -5,7 +5,7 @@ import { ExternalLink } from 'lucide-react';
 import { useLanguage } from '@/lib/context/LanguageContext';
 import { SOURCES_REGISTRY } from '@/lib/data/sources';
 import type { MaqamOnlyRoot as MaqamOnlyRootEntry } from '@/lib/data/maqam-only-roots';
-import { LaneSourceText } from '@/components/LaneSourceText';
+import { LaneSourceNote, LaneSourceText } from '@/components/LaneSourceText';
 import { AlQuranReadingText } from '@/components/AlQuranReadingText';
 import TajRootFormsPanel from '@/components/TajRootFormsPanel';
 import type { LaneRootLexicon } from '@/lib/lexicon/types';
@@ -104,6 +104,7 @@ export default function MaqamOnlyRootView({ root, family, laneRoot, quranRootRea
         <span className="text-sm text-ink-secondary">{laneRoot.sourceCitation}</span>
       </div>
       <p className="max-w-3xl text-base leading-relaxed text-ink-secondary">{t('Kutipan asli Lane ditampilkan dalam bahasa Inggris. Satu akar dapat mencakup beberapa bentuk dan makna; kutipan akar tidak otomatis menjelaskan setiap bentuk MAQAM.', 'Lane’s original English entries are shown here. One root can include several forms and senses; a root excerpt does not automatically define every MAQAM form.')}</p>
+      <LaneSourceNote language={language} className="max-w-3xl" />
       <div className="border-s-2 border-primary/40 ps-4">
         <p className="text-sm font-medium text-ink-secondary"><bdi lang="ar" dir="rtl" className="font-arabic text-lg">{firstLaneEntry.headwordArabic}</bdi> · {t('kutipan asli · belum diterjemahkan', 'original excerpt · not translated')}</p>
         <LaneSourceText text={firstLaneEntry.text.slice(0, 760)} className="mt-2 text-base leading-relaxed text-ink-primary" />

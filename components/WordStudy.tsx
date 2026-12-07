@@ -32,7 +32,7 @@ import { getOfflineMaqamGlosses } from '@/lib/offline/maqam-glosses';
 import { registerQuranAudio } from '@/lib/audio/active-audio-registry';
 import { MAX_QURAN_WORD_GLOSS_LOCATIONS } from '@/lib/api/quran-word-gloss-limits';
 import { AlQuranReadingText } from '@/components/AlQuranReadingText';
-import { LaneSourceText } from '@/components/LaneSourceText';
+import { LaneSourceNote, LaneSourceText } from '@/components/LaneSourceText';
 
 interface WordStudyProps {
   study: WordStudyViewModel;
@@ -588,6 +588,7 @@ export default function WordStudy({ study, onClose, isModalMode = false }: WordS
                 </span>
               </div>
               <LaneSourceText text={particleLaneSense.text} className="mt-1 text-base leading-relaxed text-ink-primary sm:text-lg" />
+              <LaneSourceNote language={language} className="mt-2" />
             </section>
           )}
           {lexical.quranicReadings?.map((reading, index) => (

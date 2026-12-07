@@ -10,7 +10,7 @@ import { WordStudyViewModel } from '@/lib/lexicon/types';
 import type { OfflineRootReading } from '@/lib/lexicon/offline-root-readings';
 import { getOfflineRootReading } from '@/lib/offline/al-quran-root-readings';
 import { AlQuranReadingText } from '@/components/AlQuranReadingText';
-import { LaneSourceText } from '@/components/LaneSourceText';
+import { LaneSourceNote, LaneSourceText } from '@/components/LaneSourceText';
 import { useModalBackHandler } from '@/lib/hooks/useModalBackHandler';
 import { getWordDetailUrl, loadWordDetail } from '@/lib/api/word-detail-client';
 
@@ -52,7 +52,7 @@ export default function WordEtymologyModal({
   surahNameIndo,
   entryMode = 'quran',
 }: WordEtymologyModalProps) {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const { layoutMode } = useTheme();
   const classic = layoutMode === 'classic';
   const [loadError, setLoadError] = useState(false);
@@ -245,7 +245,7 @@ export default function WordEtymologyModal({
             {offlineRootReading.source === 'Lane' && <>
               <LaneSourceText text={offlineRootReading.textEnglish} className="text-base leading-relaxed text-ink-primary" />
               {offlineRootReading.citation && <cite className="block text-sm not-italic text-ink-secondary">{offlineRootReading.citation}</cite>}
-              <p className="text-sm leading-relaxed text-ink-secondary">{t('Kutipan Lane berbahasa Inggris. Pemetaan akar dapat keliru; tidak semua sense selalu berlaku untuk bentuk Qur’an ini.', 'Lane excerpts are in English. Root indexing can be imperfect; not every sense necessarily applies to this Quranic form.')}</p>
+              <LaneSourceNote language={language} />
               {offlineRootReading.laneEntries && <details>
                 <summary className="min-h-11 cursor-pointer py-2 text-base font-medium text-primary">{t(`Tampilkan ${offlineRootReading.laneEntries.length} entri Lane`, `Show ${offlineRootReading.laneEntries.length} Lane entries`)}</summary>
                 <div className="space-y-4 py-2">

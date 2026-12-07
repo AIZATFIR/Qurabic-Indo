@@ -15,7 +15,7 @@ import { filterOtherArabicForms, type ArramoozForm } from '@/lib/lexicon/arramoo
 import { stripArabicHarakat } from '@/lib/search/arabic-normalization';
 import TajRootFormsPanel from '@/components/TajRootFormsPanel';
 import { AlQuranReadingText } from '@/components/AlQuranReadingText';
-import { LaneSourceText } from '@/components/LaneSourceText';
+import { LaneSourceNote, LaneSourceText } from '@/components/LaneSourceText';
 import type { MaqamRootFamilyLemma } from '@/lib/lexicon/maqam';
 
 export interface RootLemmaSample {
@@ -401,6 +401,7 @@ export default function RootDetailView({ root: initialRoot, lemmaSamples: initia
             <p className="text-base font-medium text-ink-secondary">Edward William Lane, <i>An Arabic-English Lexicon</i></p>
             <LaneSourceText text={lanePreview(laneDefinition.sense.englishText || laneDefinition.sense.text)} className="text-lg leading-relaxed text-ink-primary" />
             <p className="text-base text-ink-secondary">{language === 'en' ? `Book I, Part ${laneDefinition.sense.citation?.volume || laneDefinition.entry.volume}, p. ${laneDefinition.sense.citation?.page || laneDefinition.entry.page}` : `Buku I, Bagian ${laneDefinition.sense.citation?.volume || laneDefinition.entry.volume}, hlm. ${laneDefinition.sense.citation?.page || laneDefinition.entry.page}`}</p>
+            <LaneSourceNote language={language} />
           </div>
         ) : (
           <p className="max-w-4xl text-base leading-relaxed text-ink-secondary">{t('Definisi akar dari sumber kamus belum tersedia pada indeks lokal.', 'A sourced root definition is not available in the local index.')}</p>
@@ -509,10 +510,7 @@ export default function RootDetailView({ root: initialRoot, lemmaSamples: initia
           </span>
           <span className="whitespace-nowrap text-sm text-ink-secondary">{number(laneFamilyEntries.length)} {t('entri', 'entries')}</span>
         </summary>
-        <p className="max-w-3xl py-2 text-sm leading-relaxed text-ink-secondary">
-          {t('Transkripsi digital Perseus, dikoreksi Alpheios. Teks dan pencocokan akar dapat mengandung kesalahan; baca setiap sense dalam konteks.', 'Perseus digital transcription, corrected by Alpheios. The text and root matching may contain errors; read each sense in context.')}{' '}
-          <a href={SOURCES_REGISTRY.laneLexicon.url} target="_blank" rel="noopener noreferrer" className="font-medium text-primary underline underline-offset-4">Perseus / Alpheios</a>
-        </p>
+        <LaneSourceNote language={language} className="max-w-3xl py-2" />
         <ul className="divide-y divide-hairline border-y border-hairline">
           {visibleLaneFamilyEntries.map((entry) => {
             const firstSense = entry.senses.find((sense) => Boolean(sense.englishText || sense.text));
