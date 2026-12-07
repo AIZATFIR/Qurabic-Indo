@@ -11,6 +11,11 @@
 
 The interface preserves the transcribed English text. It no longer guesses which Latin tokens are Buckwalter: that heuristic corrupted ordinary words such as “Hence” and “English”. Arabic already encoded as Unicode receives direction and font formatting only.
 
+## Verb-form guide
+
+- The `/morfologi` disclosure summarizes triliteral verb patterns and common tendencies from William Wright, *A Grammar of the Arabic Language*, vol. I, Part II, §§ 39–65, pp. 31–45 ([digital copy](https://www.wilbourhall.org/pdfs/wrightarabicgrammarvolume_i.pdf#page=54)). Qurabic writes its own short bilingual summaries; it does not reproduce the book's prose.
+- Pattern notes are explicitly tendencies, not automatic meanings. The entry's lexeme and verse context remain the basis for a word's meaning.
+
 ## Word translations and morphology
 
 - Primary Indonesian and English word glosses: requested at runtime from Quran.com API v4, keyed by `surah:ayah:word`. The API response does not include an individual translator attribution; do not label them Kemenag translations. The 117 unused legacy JSON exports were removed from the current repository tree on 7 December 2026 after the user's cleanup request; a compressed recovery copy remains outside the repo. Their earlier Git history is unchanged, and the recovery copy must not be redistributed without a documented rights basis.

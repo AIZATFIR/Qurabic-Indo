@@ -7,6 +7,7 @@ import { ROOT_SEARCH_INDEX, searchRoots } from '@/lib/search/root-index-search';
 import { stripArabicHarakat } from '@/lib/search/arabic-normalization';
 import RootCard from '@/components/RootCard';
 import { useLanguage } from '@/lib/context/LanguageContext';
+import { TRILITERAL_VERB_FORM_GUIDE, TRILITERAL_VERB_FORM_SOURCE } from '@/lib/morphology/verb-form-guide';
 
 const HIJAIYYAH_LETTERS = [
   'أ', 'ب', 'ت', 'ث', 'ج', 'ح', 'خ', 'د', 'ذ', 'ر', 'ز', 'س', 'ش', 'ص', 'ض', 'ط', 'ظ', 'ع', 'غ', 'ف', 'ق', 'ك', 'ل', 'م', 'ن', 'هـ', 'و', 'ي'
@@ -76,6 +77,35 @@ export default function MorfologiPage() {
           <Link href="/kamus" className="inline-flex min-h-11 items-center border-b border-primary text-base font-medium text-primary hover:text-primary-deep focus-visible:outline-primary">{t('Cari kata Arab di kamus Arramooz →', 'Search Arabic words in Arramooz →')}</Link>
           <Link href="/kamus/akar-quran-fr" className="inline-flex min-h-11 items-center border-b border-primary text-base font-medium text-primary hover:text-primary-deep focus-visible:outline-primary">{t('Jelajahi pembacaan akar · al-Quran.fr →', 'Browse root readings · al-Quran.fr →')}</Link>
         </div>
+
+        <details className="border-y border-hairline py-1">
+          <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-4 text-base font-semibold text-ink-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+            {t('Pola kata kerja (wazan)', 'Verb forms (awzān)')}
+            <span className="text-sm font-normal text-ink-secondary">{t('Buka panduan', 'Open guide')}</span>
+          </summary>
+          <div className="space-y-3 pb-4 pt-2">
+            <p className="max-w-3xl text-sm leading-relaxed text-ink-secondary">
+              {t('Wazan menjelaskan pola pembentukan, bukan terjemahan otomatis. Makna tiap verba harus dibaca dari lema dan konteks ayat.', 'A wazan describes a word pattern, not an automatic translation. Read each verb’s meaning from its lexeme and verse context.')}
+            </p>
+            <dl className="divide-y divide-hairline border-y border-hairline">
+              {TRILITERAL_VERB_FORM_GUIDE.map((item) => (
+                <div key={item.form} className="grid gap-x-5 gap-y-1 py-3 sm:grid-cols-[minmax(10rem,0.7fr)_minmax(0,1.3fr)] sm:items-baseline">
+                  <dt className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                    <span className="text-sm font-semibold text-ink-secondary">Form {item.form}</span>
+                    <bdi dir="rtl" lang="ar" className="font-arabic text-lg text-ink-primary">{item.pattern}</bdi>
+                  </dt>
+                  <dd className="text-sm leading-relaxed text-ink-primary">{t(item.id, item.en)}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="text-xs leading-relaxed text-ink-secondary">
+              {t('Ringkasan kecenderungan, bukan aturan makna yang selalu berlaku. Rujukan: ', 'These are tendencies, not fixed meanings. Reference: ')}
+              <a href={TRILITERAL_VERB_FORM_SOURCE.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+                {TRILITERAL_VERB_FORM_SOURCE.title} · {t(TRILITERAL_VERB_FORM_SOURCE.citationId, TRILITERAL_VERB_FORM_SOURCE.citationEn)}
+              </a>
+            </p>
+          </div>
+        </details>
 
         {/* Filter & Search Bar */}
         <div className="pt-2 flex flex-col sm:flex-row items-center gap-3 font-sans">
