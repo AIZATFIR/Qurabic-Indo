@@ -211,8 +211,8 @@ export const SOURCES_REGISTRY: Record<
     version: 'Production recitation catalog · Quran Foundation recitation 7',
     license: 'Quran Foundation Developer Terms; maintain required attribution and Content Sync updates.',
     language: 'ar',
-    description: 'Audio per ayat Al-Afasy memakai Quran Foundation/Quran.com; 12 qari bawaan lain dan katalog qari tambahan memakai streaming surat penuh MP3Quran. Unduhan offline terbatas pada tilawah Al-Afasy setelah metadata Quran Foundation tersinkron. EveryAyah tidak digunakan untuk tilawah Arab; audio terjemahan lisan tetap nonaktif sampai haknya terverifikasi. Rekaman tidak dibundel di APK.',
-    descriptionEnglish: 'Al-Afasy verse audio uses Quran Foundation/Quran.com; the other 12 built-in reciters and additional catalog choices stream full surahs from MP3Quran. Offline downloads are limited to Al-Afasy after Quran Foundation metadata syncs. EveryAyah is not used for Arabic recitation; spoken translation audio stays disabled until its rights are confirmed. Recordings are not bundled in the APK.',
+    description: 'Audio per ayat Al-Afasy memakai Quran Foundation/Quran.com; qari bawaan lain dan katalog tambahan memakai streaming surat penuh MP3Quran. Di Android, pengguna dapat menyimpan tilawah Al-Afasy setelah metadata tersinkron atau satu rekaman surat penuh MP3Quran ke penyimpanan privat aplikasi. Di web, MP3Quran tetap streaming. EveryAyah tidak digunakan untuk tilawah Arab; audio terjemahan lisan nonaktif sampai haknya terverifikasi. Rekaman tidak dibundel di APK.',
+    descriptionEnglish: 'Al-Afasy verse audio uses Quran Foundation/Quran.com; the other built-in reciters and additional catalog choices stream full surahs from MP3Quran. On Android, users can save Al-Afasy recitation after its metadata syncs or one MP3Quran full-surah recording to private app storage. MP3Quran remains streaming-only on the web. EveryAyah is not used for Arabic recitation; spoken translation audio stays disabled until its rights are confirmed. Recordings are not bundled in the APK.',
   },
 };
 
