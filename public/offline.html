@@ -42,6 +42,7 @@
           language: 'English',
           languageLabel: 'Ganti bahasa',
           status: 'Perangkat sedang offline.',
+          online: 'Koneksi tersedia. Tekan “Coba lagi” untuk membuka pembaca.',
         },
         en: {
           title: 'Can’t connect to Qurabic',
@@ -50,6 +51,7 @@
           language: 'Bahasa Indonesia',
           languageLabel: 'Switch language',
           status: 'This device is offline.',
+          online: 'Connection is available. Tap “Try again” to open the reader.',
         },
       };
       let language;
@@ -63,7 +65,7 @@
         document.getElementById('retry').textContent = text.retry;
         document.getElementById('language').textContent = text.language;
         document.getElementById('language').setAttribute('aria-label', text.languageLabel);
-        document.getElementById('status').textContent = navigator.onLine ? '' : text.status;
+        document.getElementById('status').textContent = navigator.onLine ? text.online : text.status;
       };
       document.getElementById('retry').addEventListener('click', () => location.replace('https://qurabic-indo-corpus.vercel.app/baca'));
       document.getElementById('language').addEventListener('click', () => {
@@ -71,7 +73,7 @@
         try { localStorage.setItem('qurabic_language', language); } catch {}
         render();
       });
-      window.addEventListener('online', () => location.replace('https://qurabic-indo-corpus.vercel.app/baca'));
+      window.addEventListener('online', render);
       window.addEventListener('offline', render);
       render();
     })();
