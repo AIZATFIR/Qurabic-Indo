@@ -45,7 +45,7 @@ test('falls back to a human recitation mirror when Quran Foundation audio lookup
       const url = this.src;
       (window as AudioWindow).__audioAttempts?.push(url);
       queueMicrotask(() => {
-        if (url.includes('everyayah.com')) this.dispatchEvent(new Event('playing'));
+        if (url.includes('audio.qurancdn.com')) this.dispatchEvent(new Event('playing'));
         else this.dispatchEvent(new Event('error'));
       });
       return Promise.resolve();
@@ -76,6 +76,8 @@ test('falls back to a human recitation mirror when Quran Foundation audio lookup
 
   await page.goto('/baca?surah=18&ayah=1&play=1', { waitUntil: 'domcontentloaded' });
   await expect.poll(() => page.evaluate(() => (window as Window & { __audioAttempts?: string[] }).__audioAttempts || []))
-    .toContain('https://everyayah.com/data/Alafasy_128kbps/018001.mp3');
+    .toContain('https://verses.quran.com/Alafasy/mp3/018001.mp3');
+  await expect.poll(() => page.evaluate(() => (window as Window & { __audioAttempts?: string[] }).__audioAttempts || []))
+    .toContain('https://audio.qurancdn.com/Alafasy/mp3/018001.mp3');
   await expect(page.getByRole('button', { name: /Jeda Tilawah/ })).toBeVisible();
 });
