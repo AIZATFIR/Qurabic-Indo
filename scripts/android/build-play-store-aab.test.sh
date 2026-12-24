@@ -23,4 +23,18 @@ if [[ "$output" != *'Refusing to overwrite existing release artifact'* ]]; then
 fi
 after="$(sha256sum "$artifact")"
 [[ "$before" == "$after" ]]
-echo 'Android release script refuses to overwrite an existing AAB before building.'
+
+override_artifact="$artifact_dir/qurabic-1.0.9-code10.aab"
+printf 'existing newer release candidate\n' > "$override_artifact"
+before_override="$(sha256sum "$override_artifact")"
+if output="$(QURABIC_ANDROID_RELEASE_ENV="$release_env" QURABIC_ANDROID_ARTIFACT_DIR="$artifact_dir" QURABIC_ANDROID_VERSION_CODE=10 QURABIC_ANDROID_VERSION_NAME=1.0.9 bash "$repo_root/scripts/android/build-play-store-aab.sh" 2>&1)"; then
+  echo 'Expected the explicit version override to select the newer existing AAB.' >&2
+  exit 1
+fi
+if [[ "$output" != *"Refusing to overwrite existing release artifact: $override_artifact"* ]]; then
+  printf 'Version override was not applied after reading private config:\n%s\n' "$output" >&2
+  exit 1
+fi
+after_override="$(sha256sum "$override_artifact")"
+[[ "$before_override" == "$after_override" ]]
+echo 'Android release script preserves existing candidates and honors explicit version overrides.'

@@ -4,6 +4,8 @@ set -euo pipefail
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 release_env="${QURABIC_ANDROID_RELEASE_ENV:-$HOME/.local/share/qurabic-android-upload/release.env}"
 artifact_dir="${QURABIC_ANDROID_ARTIFACT_DIR:-$HOME/.local/share/qurabic-android-upload}"
+requested_version_code="${QURABIC_ANDROID_VERSION_CODE:-}"
+requested_version_name="${QURABIC_ANDROID_VERSION_NAME:-}"
 
 if [[ ! -r "$release_env" ]]; then
   printf 'Missing private Android release configuration: %s\n' "$release_env" >&2
@@ -14,8 +16,14 @@ set -a
 # shellcheck disable=SC1090
 source "$release_env"
 set +a
-: "${QURABIC_ANDROID_VERSION_CODE:?Set QURABIC_ANDROID_VERSION_CODE in the private release config.}"
-: "${QURABIC_ANDROID_VERSION_NAME:?Set QURABIC_ANDROID_VERSION_NAME in the private release config.}"
+if [[ -n "$requested_version_code" ]]; then
+  export QURABIC_ANDROID_VERSION_CODE="$requested_version_code"
+fi
+if [[ -n "$requested_version_name" ]]; then
+  export QURABIC_ANDROID_VERSION_NAME="$requested_version_name"
+fi
+: "${QURABIC_ANDROID_VERSION_CODE:?Set QURABIC_ANDROID_VERSION_CODE in the private release config or environment.}"
+: "${QURABIC_ANDROID_VERSION_NAME:?Set QURABIC_ANDROID_VERSION_NAME in the private release config or environment.}"
 
 artifact="$artifact_dir/qurabic-$QURABIC_ANDROID_VERSION_NAME-code$QURABIC_ANDROID_VERSION_CODE.aab"
 if [[ -e "$artifact" ]]; then
