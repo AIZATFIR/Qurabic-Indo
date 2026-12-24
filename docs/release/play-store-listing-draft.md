@@ -82,6 +82,7 @@ Qurabic adalah alat bantu membaca dan belajar bahasa. Untuk bimbingan agama, ruj
 ## Release checks before publishing
 
 - Recheck character counts in Play Console after localization; punctuation and Quranic characters count toward the limits.
+- Add a public support email in Play Console. Google requires this email on the store listing; the current GitHub issues link is not a substitute. Add the Qurabic website as the recommended contact site. See [Google Play contact details](https://support.google.com/googleplay/android-developer/answer/9859152).
 - Verify every listed feature against the signed build, production API access, and a physical Android device.
 - Replace browser-captured phone screenshots with captures from the final Android build. Do not use screenshots from the currently deployed site as evidence for a different build.
 - Keep this draft unpublished until rights, source disclosures, account declarations, signing, and closed testing are verified in Play Console.
