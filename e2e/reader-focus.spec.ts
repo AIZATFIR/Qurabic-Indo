@@ -266,6 +266,18 @@ test('verse audio can be saved to persistent app storage', async ({ page }) => {
 
 test('short surahs can be saved one verse at a time before playback', async ({ page }) => {
   await mockQuranFoundationAudio(page);
+  await page.route('**/api/quran-reader/surah*', route => route.fulfill({
+    json: {
+      language: 'id',
+      ayahs: Array.from({ length: 4 }, (_, index) => ({
+        ayahNumber: index + 1,
+        verseKey: `112:${index + 1}`,
+        textArabic: `نَصّ اختبار الآية ${index + 1}`,
+        textIndo: `Ayat uji ${index + 1}`,
+        words: [],
+      })),
+    },
+  }));
   await page.route('**/verses.quran.com/Alafasy/mp3/112*.mp3', route => route.fulfill({
     status: 200,
     headers: { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'audio/wav' },
