@@ -82,6 +82,7 @@ java -jar "$bundletool" dump manifest --bundle="$bundle" --module=base >"$manife
 grep -F "android:versionCode=\"$QURABIC_ANDROID_VERSION_CODE\"" "$manifest_file" >/dev/null
 grep -F "android:versionName=\"$QURABIC_ANDROID_VERSION_NAME\"" "$manifest_file" >/dev/null
 grep -F 'package="com.qurabic.indo"' "$manifest_file" >/dev/null
+bash "$repo_root/scripts/android/check-aab-permissions.sh" "$manifest_file"
 jarsigner -verify "$bundle" >"$validation_log" 2>&1
 java -jar "$bundletool" validate --bundle="$bundle" >>"$validation_log" 2>&1
 bash "$repo_root/scripts/android/aab-offline-fallback.test.sh" "$bundle"
