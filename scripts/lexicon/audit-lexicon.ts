@@ -28,6 +28,7 @@ export function runLexiconQualityAudit() {
   let particlesWithSource = 0;
   let unresolvedParticles = 0;
   let unresolvedNonParticles = 0;
+  const unresolvedDetails: Array<{ lemmaBw: string; lemmaArabic: string; rootArabic: string; pos: string; location: string }> = [];
 
   for (const lemma of allLemmas) {
     const records = qacIndex.recordsByLemma.get(lemma);
@@ -37,6 +38,15 @@ export function runLexiconQualityAudit() {
     const status = study.lexical.status;
 
     const hasSourceSense = status === 'verified' || status === 'source_excerpt_only';
+    if (!hasSourceSense) {
+      unresolvedDetails.push({
+        lemmaBw: lemma,
+        lemmaArabic: sampleRecord?.lemmaArabic || '',
+        rootArabic: sampleRecord?.rootArabic || '',
+        pos: sampleRecord?.pos || '',
+        location: sampleRecord?.wordLocationKey || '',
+      });
+    }
     if (study.morphology.isParticle) {
       particlesNotApplicable++;
       if (hasSourceSense) particlesWithSource++;
@@ -74,7 +84,14 @@ export function runLexiconQualityAudit() {
   console.log(`  ├─ Exact Lemma Headwords      : ${exactLemmaMatches}`);
   console.log(`  └─ Root Fallback Headwords    : ${rootFallbackMatches}`);
   console.log(`• QAC Particle / Mabni Lemmas   : ${particlesNotApplicable} (${particlesWithSource} with Lane senses)`);
-  console.log(`• Unresolved Lexical Entries    : ${levelD_NoSource} (${unresolvedParticles} particles, ${unresolvedNonParticles} non-particles)`);
+  console.log(`• QAC lemmas without Lane sense : ${levelD_NoSource} (${unresolvedParticles} particles, ${unresolvedNonParticles} non-particles)`);
+
+  if (process.argv.includes('--details')) {
+    console.log('\n--- QAC LEMMAS WITHOUT LANE SENSE ---');
+    for (const item of unresolvedDetails) {
+      console.log(`${item.lemmaArabic || item.lemmaBw}\troot=${item.rootArabic || '—'}\tpos=${item.pos || '—'}\t${item.location}`);
+    }
+  }
 
   console.log('\n--- SOURCE MATCH STATUS ---');
   console.log(`[Lane sense match]       : ${levelA_VerifiedSenses} (${((levelA_VerifiedSenses / totalLemmas) * 100).toFixed(2)}%)`);
