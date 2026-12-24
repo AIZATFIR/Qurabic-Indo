@@ -18,6 +18,7 @@ We see that the download terms permit use in a website or application with attri
 4. Whether future advertising, donations, or paid features would change the permission, and which of these uses would require separate written approval.
 5. Which exact license version, attribution/citation, source-link, copyright-notice, and source-code obligations apply to our app and repository.
 6. Whether a user-requested offline copy would be permitted in the future, or should remain excluded.
+7. QUL's current [Word root resource licence page](https://qul.tarteel.ai/resources/morphology/quran-word-roots?tab=licence) describes the resource as GNU GPL plus Quranic Arabic Corpus terms, says app use is allowed with credit and a link, and says derived work must use GNU GPL. Does this accurately state the current terms for QAC v0.4, and what exactly counts as a derived work here: the transformed annotation data, the parser/display source code, the full application, or some combination? Does QUL's summary resolve the FAQ's non-commercial research wording for this free public learning app?
 
 We will keep the QAC data attributed and will not add offline QAC data. We will not present morphology tags as dictionary definitions or claim that every root profile is a scholarly lexical consensus. We are seeking to follow the source's terms before submitting the app.
 
