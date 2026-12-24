@@ -2,7 +2,14 @@
 
 Riwayat audit lama di bawah mencatat tanggal dan commit masing-masing. Lihat bagian status production terkini sebelum mengambil keputusan rilis. Ini bukan pernyataan bahwa aplikasi sudah siap dipublikasikan.
 
-## Android release candidate and latest web source (24 December 2026, `4fd9083` / `0c73236`)
+## Latest Android local candidate (24 December 2026, source `81fac1c`)
+
+- Built local signed AAB `com.qurabic.indo` version `1.0.9` / code `10`, min SDK `24`, target SDK `36`. Gradle completed 157 tasks; `jarsigner` and bundletool 1.18.3 validation passed. Artifact: `~/.local/share/qurabic-android-upload/qurabic-1.0.9-code10.aab` (3,086,734 bytes), SHA-256 `90b767f8bdc92e02cee3cd26987cbde44977f7b6f978d91bc30a8f0cc8b3e0bb`, mode `600`.
+- The AAB contains `base/assets/public/offline.html`. A Playwright regression test passed 1/1: regaining network leaves the fallback visible, offers Indonesian and English retry guidance, and opens the reader only after the user taps retry. This verifies the local fallback in Chromium and its presence in the bundle, not Android WebView runtime behavior.
+- The preceding `1.0.8` candidate omitted `offline.html` even though bundle validation passed. Gradle now explicitly wires the generated native shell assets into `preBuild`, and the release script checks for the fallback before copying any AAB into private storage.
+- This candidate is local and has not been uploaded. The Play Console account remains deferred. Source-rights review, production Quran Foundation access, required Play listing support email, account/package/signing verification, declarations, and Android device behavior remain open; this is not approval to publish.
+
+## Previous Android release candidate and latest web source at that time (24 December 2026, `4fd9083` / `0c73236`)
 
 - Built a signed AAB from commit `4fd9083` with the existing private upload keystore: package `com.qurabic.indo`, version `1.0.7` / code `8`, min SDK `24`, target SDK `36`. The latest web source commit is `0c73236`; it adds a cited Lisān al-ʿArab excerpt for root و ج ل, includes that record in the offline root index, and bumps the service-worker shell cache to v3. Android and Capacitor native source did not change, so the existing AAB binary and upload certificate are unchanged. Its WebView loads the live Qurabic site. Gradle previously completed all 156 tasks; the release script verified the signature and bundle. The SHA-256 upload certificate matches the prior local `1.0.6` / code `7` candidate. Artifact: `~/.local/share/qurabic-android-upload/qurabic-1.0.7-code8.aab` (3,082,453 bytes), SHA-256 `b76337c51d3860da31baa4c9057a9268d4afcaf01afdc219916c413104cec213`. It remains local and has not been uploaded.
 - **Play Console account deferred:** the user chose to postpone account creation because Google charges a one-time US$25 registration fee. No Play Console account setup or payment has been started. App development and local release preparation continue independently; package availability, upload-key match, declarations, and store listing cannot be confirmed until an account exists.
