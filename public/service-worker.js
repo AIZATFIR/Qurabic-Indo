@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'qurabic-reader-shell-v2';
+const SHELL_CACHE = 'qurabic-reader-shell-v3';
 const RUNTIME_CACHE = 'qurabic-static-runtime-v1';
 const SHELL_PATHS = ['/', '/baca', '/offline.html'];
 const SHELL_DATA_PATHS = ['/data/maqam-glosses.json', '/api/offline/root-readings'];

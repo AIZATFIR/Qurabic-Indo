@@ -263,6 +263,17 @@ export default function WordEtymologyModal({
               <AlQuranReadingText text={t(offlineRootReading.textIndonesian || offlineRootReading.textEnglish, offlineRootReading.textEnglish)} />
               <p className="text-sm leading-relaxed text-ink-secondary">{t(offlineRootReading.noteIndonesian || '', offlineRootReading.noteEnglish || '')}</p>
             </>}
+            {offlineRootReading.classicalReading && <details className="border-t border-hairline pt-2">
+              <summary className="min-h-11 cursor-pointer py-2 text-base font-medium text-primary">{t('Kutipan Lisān al-ʿArab', 'Lisān al-ʿArab excerpt')}</summary>
+              <blockquote lang="ar" dir="rtl" className="py-2 font-arabic text-xl leading-loose text-ink-primary">{offlineRootReading.classicalReading.excerptArabic}</blockquote>
+              <p lang={language === 'id' ? 'id' : 'en'} className="text-base leading-relaxed text-ink-primary">{language === 'id' ? offlineRootReading.classicalReading.glossIndonesian : offlineRootReading.classicalReading.glossEnglish}</p>
+              <p className="mt-2 text-sm leading-relaxed text-ink-secondary">{language === 'id' ? offlineRootReading.classicalReading.translationDisclosureIndonesian : offlineRootReading.classicalReading.translationDisclosureEnglish}</p>
+              <p className="mt-2 text-sm leading-relaxed text-ink-secondary">{offlineRootReading.classicalReading.sourceEdition}</p>
+              <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
+                <a href={offlineRootReading.classicalReading.sourceUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">{offlineRootReading.classicalReading.sourceName}</a>
+                <a href={offlineRootReading.classicalReading.licenseUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">{offlineRootReading.classicalReading.license}</a>
+              </div>
+            </details>}
           </section>}
 
           <div className="py-5 text-center" role={loadError ? 'alert' : 'status'} aria-live="polite">

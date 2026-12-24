@@ -15,4 +15,7 @@ test('provides a sourced offline reading for every indexed Quran root', () => {
   assert.ok(readings.every((reading) => reading.sourceUrl && reading.textEnglish.trim()));
   assert.ok(readings.every((reading) => reading.source !== 'al-quran.fr' || reading.aiDisclosure));
   assert.ok(readings.every((reading) => reading.source !== 'Lane' || reading.citation));
+  const wjl = readings.find((reading) => reading.rootSlug === 'w-j-l');
+  assert.equal(wjl?.classicalReading?.excerptArabic, 'الوجل: الفزع والخوف');
+  assert.equal(wjl?.classicalReading?.license, 'CC BY-NC-SA 4.0');
 });

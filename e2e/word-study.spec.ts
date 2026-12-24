@@ -283,7 +283,7 @@ test.describe('Word Study (Qurabic Indo) Polish & Visual Regression', () => {
       await navigator.serviceWorker.ready;
     });
     await expect.poll(() => page.evaluate(async () => {
-      const cache = await caches.open('qurabic-reader-shell-v2');
+      const cache = await caches.open('qurabic-reader-shell-v3');
       return Boolean(await cache.match(new URL('/data/maqam-glosses.json', location.origin)));
     }), { timeout: 20000 }).toBe(true);
 

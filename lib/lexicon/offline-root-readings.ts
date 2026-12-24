@@ -3,6 +3,7 @@ import { ROOT_DATABASE } from '@/lib/data/roots';
 import { getRootSemanticProfile } from '@/lib/data/root-semantics';
 import { getAlQuranRootReading } from '@/lib/lexicon/al-quran-root-readings';
 import { getLaneRootRecord } from '@/lib/lexicon/lane-loader';
+import { getClassicalRootReading, type ClassicalRootReading } from '@/lib/lexicon/classical-root-readings';
 import type { AlQuranReading } from '@/lib/lexicon/al-quran-root-readings';
 
 export interface OfflineLaneEntry {
@@ -23,11 +24,13 @@ export interface OfflineRootReading {
   citation?: string;
   alQuranReading?: AlQuranReading;
   laneEntries?: OfflineLaneEntry[];
+  classicalReading?: ClassicalRootReading;
 }
 
 export function getAllOfflineRootReadings(): OfflineRootReading[] {
   return ROOT_DATABASE.map((root) => {
     const alQuranReading = getAlQuranRootReading(root.id);
+    const classicalReading = getClassicalRootReading(root.id) || undefined;
     if (alQuranReading) {
       return {
         rootSlug: root.id,
@@ -37,6 +40,7 @@ export function getAllOfflineRootReadings(): OfflineRootReading[] {
         textEnglish: alQuranReading.definition_en,
         aiDisclosure: true,
         alQuranReading,
+        classicalReading,
       };
     }
 
@@ -58,6 +62,7 @@ export function getAllOfflineRootReadings(): OfflineRootReading[] {
         textEnglish: laneEntries[0]?.senses[0]?.text || laneRoot.sourceCitation,
         citation: laneRoot.sourceCitation,
         laneEntries,
+        classicalReading,
       };
     }
 
@@ -72,6 +77,7 @@ export function getAllOfflineRootReadings(): OfflineRootReading[] {
         textIndonesian: qacProfile.coreMeaning,
         noteEnglish: qacProfile.meaningSource.noteEnglish,
         noteIndonesian: qacProfile.meaningSource.noteIndonesian,
+        classicalReading,
       };
     }
 
