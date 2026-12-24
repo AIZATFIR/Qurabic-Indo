@@ -53,7 +53,7 @@ android {
             assets {
                 // The app loads Vercel; only its local entry and connection fallback belong in the APK.
                 setSrcDirs([])
-                srcDir(prepareNativeShellAssets)
+                srcDir(nativeShellAssetsDir)
             }
         }
         release {
@@ -88,6 +88,10 @@ android {
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
     }
+}
+
+tasks.named('preBuild').configure {
+    dependsOn(prepareNativeShellAssets)
 }
 
 repositories {

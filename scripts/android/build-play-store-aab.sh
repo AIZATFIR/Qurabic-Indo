@@ -76,6 +76,7 @@ grep -F "android:versionName=\"$QURABIC_ANDROID_VERSION_NAME\"" "$manifest_file"
 grep -F 'package="com.qurabic.indo"' "$manifest_file" >/dev/null
 jarsigner -verify "$bundle" >"$validation_log" 2>&1
 java -jar "$bundletool" validate --bundle="$bundle" >>"$validation_log" 2>&1
+bash "$repo_root/scripts/android/aab-offline-fallback.test.sh" "$bundle"
 
 install -m 600 "$bundle" "$artifact"
 printf 'Validated signed AAB: %s\n' "$artifact"
