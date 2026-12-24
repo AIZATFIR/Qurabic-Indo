@@ -30,8 +30,25 @@ async function mockVerseAudio(page: import('@playwright/test').Page, ayah: numbe
 }
 
 async function waitForReader(page: import('@playwright/test').Page) {
-  await expect(page.getByRole('button', { name: 'Masuk mode fokus' })).toBeVisible();
   await expect(page.locator('#ayah-1')).toBeVisible();
+}
+
+async function observeAudioPlayback(page: import('@playwright/test').Page) {
+  await page.evaluate(() => {
+    const audioWindow = window as typeof window & { __audioPlaySources?: string[]; __audioPauseCount?: number };
+    audioWindow.__audioPlaySources = [];
+    audioWindow.__audioPauseCount = 0;
+    const originalPlay = HTMLMediaElement.prototype.play;
+    const originalPause = HTMLMediaElement.prototype.pause;
+    HTMLMediaElement.prototype.play = function () {
+      if (this instanceof HTMLAudioElement) audioWindow.__audioPlaySources?.push(this.currentSrc || this.src);
+      return originalPlay.call(this);
+    };
+    HTMLMediaElement.prototype.pause = function () {
+      if (this instanceof HTMLAudioElement) audioWindow.__audioPauseCount = (audioWindow.__audioPauseCount || 0) + 1;
+      return originalPause.call(this);
+    };
+  });
 }
 
 test('tafsir load failure offers a retry and recovers without reopening the verse', async ({ page }) => {
@@ -68,19 +85,25 @@ test('word meanings can be hidden and restored from reading settings', async ({ 
   await expect(meanings.first()).toBeVisible();
 });
 
-test('focus mode leaves the reader and a compact header visible', async ({ page }) => {
+test('focus mode keeps the reader visible without interrupting hidden playback', async ({ page }) => {
   await mockQuranFoundationAudio(page);
   await mockVerseAudio(page, 1);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/baca?surah=18', { waitUntil: 'domcontentloaded' });
   await waitForReader(page);
+  await observeAudioPlayback(page);
   await page.getByRole('button', { name: 'Putar Tilawah Ayat 1', exact: true }).click();
+  await expect.poll(() => page.evaluate(() => (window as typeof window & { __audioPlaySources?: string[] }).__audioPlaySources?.length || 0)).toBeGreaterThan(0);
+  const playbackBeforeFocus = await page.evaluate(() => (window as typeof window & { __audioPauseCount?: number }).__audioPauseCount || 0);
   await page.getByRole('button', { name: 'Masuk mode fokus' }).click();
 
   await expect(page.locator('[data-reader-focus="true"]')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Lompat Ayat' })).toHaveCount(0);
   await expect(page.locator('#ayah-1')).toBeVisible();
-  await expect(page.getByLabel('Pemutar audio Al-Qur’an')).toHaveAttribute('data-player-mode', 'compact');
+  const player = page.getByLabel('Pemutar audio Al-Qur’an');
+  await expect(player).toHaveAttribute('data-player-mode', 'hidden');
+  await expect(page.getByRole('button', { name: 'Tampilkan pemutar audio' })).toBeVisible();
+  expect(await page.evaluate(() => (window as typeof window & { __audioPauseCount?: number }).__audioPauseCount || 0)).toBe(playbackBeforeFocus);
   const headerFits = await page.locator('#reader-headbar > div').evaluate(element => element.scrollWidth <= element.clientWidth);
   expect(headerFits).toBe(true);
   await page.getByRole('button', { name: 'Keluar dari mode fokus' }).click();
@@ -108,7 +131,7 @@ test('Bookpaper changes the central Quran reading surface visibly', async ({ pag
     page: getComputedStyle(document.body).backgroundColor,
     reading: getComputedStyle(document.querySelector('[data-ui="quran-reading-surface"]')!).backgroundColor,
   }));
-  expect(colors).toEqual({ page: 'rgb(250, 245, 237)', reading: 'rgb(242, 231, 213)' });
+  expect(colors).toEqual({ page: 'rgb(250, 245, 237)', reading: 'rgb(244, 227, 195)' });
 });
 
 test('reader does not create horizontal page overflow on narrow phones', async ({ page }) => {
@@ -145,16 +168,25 @@ test('audio player can shrink to a small control and hide without stopping', asy
   await mockVerseAudio(page, 1);
   await page.goto('/baca?surah=18', { waitUntil: 'domcontentloaded' });
   await waitForReader(page);
+  await observeAudioPlayback(page);
   await page.getByRole('button', { name: 'Putar Tilawah Ayat 1', exact: true }).click();
   const player = page.getByLabel('Pemutar audio Al-Qur’an');
-  await page.getByRole('button', { name: 'Ringkas pemutar' }).click();
+  await expect(player).toHaveAttribute('data-player-mode', 'hidden');
+  await page.getByRole('button', { name: 'Tampilkan pemutar audio' }).click();
   await expect(player).toHaveAttribute('data-player-mode', 'compact');
   expect(await player.evaluate(element => element.getBoundingClientRect().width)).toBeLessThanOrEqual(280);
   await expect(page.getByRole('button', { name: 'Ayat sebelumnya' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Ayat selanjutnya' })).toBeVisible();
 
+  await page.getByRole('button', { name: 'Pengaturan audio' }).click();
+  await expect(player).toHaveAttribute('data-player-mode', 'expanded');
+  await page.getByRole('button', { name: 'Ringkas pemutar' }).click();
+  await expect(player).toHaveAttribute('data-player-mode', 'compact');
+  const pauseCountBeforeHide = await page.evaluate(() => (window as typeof window & { __audioPauseCount?: number }).__audioPauseCount || 0);
+
   await page.getByRole('button', { name: 'Sembunyikan pemutar' }).click();
   await expect(player).toHaveAttribute('data-player-mode', 'hidden');
+  expect(await page.evaluate(() => (window as typeof window & { __audioPauseCount?: number }).__audioPauseCount || 0)).toBe(pauseCountBeforeHide);
   await expect(page.getByRole('button', { name: 'Tampilkan pemutar audio' })).toBeVisible();
   await page.getByRole('button', { name: 'Tampilkan pemutar audio' }).click();
   await expect(page.getByRole('button', { name: 'Jeda', exact: true })).toBeVisible();
@@ -166,9 +198,12 @@ test('ayah repeat offers a chosen total play count', async ({ page }) => {
   await page.goto('/baca?surah=18', { waitUntil: 'domcontentloaded' });
   await waitForReader(page);
   await page.getByRole('button', { name: 'Putar Tilawah Ayat 1', exact: true }).click();
-  const repeatMode = page.getByRole('combobox', { name: 'Ulangi' });
+  const player = page.getByLabel('Pemutar audio Al-Qur’an');
+  await player.getByRole('button', { name: 'Tampilkan pemutar audio' }).click();
+  await player.getByRole('button', { name: 'Pengaturan audio' }).click();
+  const repeatMode = player.getByRole('combobox', { name: 'Ulangi' });
   await repeatMode.selectOption('ayah');
-  const repeatCount = page.getByRole('combobox', { name: 'Jumlah pengulangan ayat' });
+  const repeatCount = player.getByRole('combobox', { name: 'Jumlah pengulangan ayat' });
   await expect(repeatCount).toBeVisible();
   await repeatCount.selectOption('5');
   await expect(repeatCount).toHaveValue('5');
@@ -183,22 +218,16 @@ test('ayah repeat plays the selected verse twice before advancing', async ({ pag
   }));
   await page.goto('/baca?surah=18', { waitUntil: 'domcontentloaded' });
   await waitForReader(page);
-  await page.evaluate(() => {
-    const audioWindow = window as typeof window & { __audioPlaySources?: string[] };
-    audioWindow.__audioPlaySources = [];
-    const originalPlay = HTMLMediaElement.prototype.play;
-    HTMLMediaElement.prototype.play = function () {
-      if (this instanceof HTMLAudioElement) audioWindow.__audioPlaySources?.push(this.currentSrc || this.src);
-      return originalPlay.call(this);
-    };
-  });
+  await observeAudioPlayback(page);
   await page.getByRole('button', { name: 'Putar Tilawah Ayat 1', exact: true }).click();
   const player = page.getByLabel('Pemutar audio Al-Qur’an');
+  await page.getByRole('button', { name: 'Tampilkan pemutar audio' }).click();
   const pause = player.getByRole('button', { name: 'Jeda', exact: true });
   await expect(pause).toBeVisible();
   await pause.click();
   const resume = player.getByRole('button', { name: 'Putar', exact: true });
   await expect(resume).toBeVisible();
+  await player.getByRole('button', { name: 'Pengaturan audio' }).click();
   await player.getByRole('combobox', { name: 'Ulangi' }).selectOption('ayah');
   await player.getByRole('combobox', { name: 'Jumlah pengulangan ayat' }).selectOption('2');
 
