@@ -13,6 +13,7 @@ import { getAlQuranRootReading, getAlQuranWordReadings, type AlQuranReading } fr
 import { LexicalLookupResult, LaneRootLexicon } from '../lexicon/types';
 import { transliterateArabic, isRawBuckwalterRoot } from './transliteration';
 import { getAuthenticWordMeaning, getRootTranslationProfile } from './root-dictionary';
+import { getClassicalRootReading, type ClassicalRootReading } from '../lexicon/classical-root-readings';
 
 export interface WordDetailModel {
   identity: {
@@ -98,6 +99,7 @@ export interface RootDetailModel {
   occurrences: VerseOccurrence[];
   lexicon?: LaneRootLexicon | null;
   quranRootReading?: AlQuranReading | null;
+  classicalReading?: ClassicalRootReading | null;
 }
 
 /**
@@ -739,7 +741,8 @@ export function getCanonicalRootDetail(slug: string, options: { includeOccurrenc
     nouns: enrichedNouns,
     occurrences,
     lexicon: getLaneRootRecord(rootBw, true),
-    quranRootReading: getAlQuranRootReading(rootBw)
+    quranRootReading: getAlQuranRootReading(rootBw),
+    classicalReading: getClassicalRootReading(matchedRoot.id),
   };
 }
 

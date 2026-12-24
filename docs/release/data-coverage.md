@@ -52,6 +52,8 @@ Repository audit: 28 November 2026, with the latest lemma-source audit appended 
 
 ## Lexical material
 
+- The root و ج ل now has a short Arabic quotation from *Lisān al-ʿArab* (“الوجل: الفزع والخوف”), with a concise English/Indonesian Qurabic translation explicitly labeled AI-assisted and not scholar-reviewed. It supplements the existing Quran-based root reading; it does not change the Lane-coverage audit. The adapted OpenITI excerpt is CC BY-NC-SA 4.0, so this use is limited to non-commercial distribution and must keep attribution and share-alike terms.
+
 Arramooz full database: 30,213 noun rows and 10,637 verb rows across 5,573 non-empty Arabic roots. Arabic Stop Words 0.9 adds 24,841 source form records, including 1,924 rows tagged by the source as particles (`حرف`) across 72 source lemmas. Kamus pagination exposes Arramooz root matches in pages of eight, Tāj al-ʿArūs lookup matches in pages of 12, and Arabic Stop Words forms in pages of 60; loaded source rows remain visible if a later page fails. These are classifications and affix analyses, not lexical definitions; see `lib/lexicon/SOURCES.md`. The /kamus page searches Arabic forms and roots and displays original Arabic entries; it does not invent English translations. The source version is pinned in lib/data/ARRAMOOZ-ATTRIBUTION.md under GPL-2.
 
 Arramooz definitions shown on root and word entries remain in Arabic. Display formatting converts paired doubled quote marks to guillemets and marks an unmatched quote with an ellipsis when the source text has no final punctuation. This changes punctuation only; it does not fill missing definitions or translate, paraphrase, or certify that a source entry is complete.

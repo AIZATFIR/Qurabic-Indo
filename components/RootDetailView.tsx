@@ -425,6 +425,29 @@ export default function RootDetailView({ root: initialRoot, lemmaSamples: initia
             </div>
           </details>
         </section>}
+        {root.classicalReading && <details className="max-w-4xl border-l-2 border-primary/40 pl-4 sm:pl-5">
+          <summary className="min-h-11 cursor-pointer py-2 text-base font-medium text-ink-secondary focus-visible:outline-primary">
+            {language === 'id' ? 'Baca kutipan Lisān al-ʿArab' : 'Read the Lisān al-ʿArab excerpt'}
+          </summary>
+          <blockquote lang="ar" dir="rtl" className="py-2 font-arabic text-xl leading-loose text-ink-primary">
+            {root.classicalReading.excerptArabic}
+          </blockquote>
+          <p lang={language === 'id' ? 'id' : 'en'} className="text-base leading-relaxed text-ink-primary">
+            {language === 'id' ? root.classicalReading.glossIndonesian : root.classicalReading.glossEnglish}
+          </p>
+          <p className="text-sm leading-relaxed text-ink-secondary">
+            {language === 'id' ? root.classicalReading.translationDisclosureIndonesian : root.classicalReading.translationDisclosureEnglish}
+          </p>
+          <p className="text-sm leading-relaxed text-ink-secondary">{root.classicalReading.sourceEdition}</p>
+          <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
+            <a href={root.classicalReading.sourceUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1 font-medium text-primary underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+              {root.classicalReading.sourceName}<ExternalLink aria-hidden="true" className="h-4 w-4" />
+            </a>
+            <a href={root.classicalReading.licenseUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1 font-medium text-primary underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+              {root.classicalReading.license}<ExternalLink aria-hidden="true" className="h-4 w-4" />
+            </a>
+          </div>
+        </details>}
         {root.quranRootReading && meaningSource && root.coreMeaningEnglish && <details className="max-w-4xl border-l-2 border-primary/40 pl-4 sm:pl-5">
           <summary className="min-h-11 cursor-pointer py-2 text-base font-medium text-ink-secondary focus-visible:outline-primary">{t('Lihat glos indeks tambahan', 'View the additional index gloss')}</summary>
           <p lang="en" className="py-2 text-base leading-relaxed text-ink-primary">{root.coreMeaningEnglish}</p>

@@ -85,6 +85,10 @@ The following datasets are used in root study or are retained in the public sour
 - **Tafsir archive**: runtime data is requested from pinned `rioastamal/quran-json@73b1d52`; the repository declares MIT, but the underlying tafsir text's rights and provenance are not independently documented. Source: https://github.com/rioastamal/quran-json/tree/73b1d5262f30695f5d17d9a61ce6b6af9b74aeda
 - **Quran Foundation content**: production text, translations, and recitations are requested through Quran Foundation APIs and Content Sync, under its [Developer Terms](https://api-docs.quran.com/legal/developer-terms/). Keep required source/version attribution and synchronization behavior; do not redistribute raw API responses as a data package.
 
+## Lisān al-ʿArab excerpt
+
+The root و ج ل entry displays the short Arabic excerpt “الوجل: الفزع والخوف” from Ibn Manẓūr's *Lisān al-ʿArab*. Qurabic uses the OpenITI Shamela0001687-ara1 / Dār Ṣādir extract, annotated by SP Loynes, reviewed by HRH, and adapted by ByteFlowers. The adapted extract is made available under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Qurabic's short English and Indonesian glosses are AI-assisted translations of that excerpt, not translations published by Ibn Manẓūr, and have not been reviewed by a scholar. Source: https://lissan.byteflowers.com/root/%D9%88%D8%AC%D9%84 · License: https://creativecommons.org/licenses/by-nc-sa/4.0/
+
 ## QuranMorph and Qabas lemma links
 
 The local `lib/lexicon/data/qabas-lemma-ids.json` file maps Quran word positions to Qabas lemma IDs using QuranMorph by Akra, Hammouda, and Jarrar. SinaLab identifies QuranMorph as [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); retain the paper citation and author attribution. Qurabic stores IDs/links, not Qabas dictionary definitions. Qabas definitions remain at Birzeit University and are not copied into Qurabic.
